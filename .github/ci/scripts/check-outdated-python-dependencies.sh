@@ -59,13 +59,7 @@ python3 "$SCRIPT_DIR/strip_python_upper_bounds.py" "$PROBE/pyproject.toml"
 
 ( cd "$PROBE" && uv lock --upgrade --quiet )
 
-python3 "$SCRIPT_DIR/compare_python_resolved_versions.py" uv.lock "$PROBE/uv.lock"
-status=$?
-
-if [[ "$status" -eq 0 ]]; then
-  echo "All $NAME dependencies are at their latest, including majors."
-  exit 0
-fi
-
-echo "Python dependencies (including major versions) must be updated before creating a major version branch."
-exit 1
+# The program prints both verdicts and chooses the exit status, and it is the
+# last command, so the step ends with whatever the program reports.
+python3 "$SCRIPT_DIR/compare_python_resolved_versions.py" \
+  "$NAME" uv.lock "$PROBE/uv.lock"

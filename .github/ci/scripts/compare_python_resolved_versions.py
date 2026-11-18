@@ -11,8 +11,8 @@
 # Reads two lock files and reports each package the second resolves to a
 # different version, which is the equivalent of npm's `wanted` vs `latest`.
 #
-# Takes both lock files' paths as arguments. Exits 1 when a package moved, and
-# 0 when none did.
+# Takes the project name and both lock files' paths as arguments. Prints the
+# verdict, and exits 1 when a package moved and 0 when none did.
 # ---------------------------------------------------------------------------
 
 import sys, tomllib
@@ -24,14 +24,20 @@ def resolved(path):
             for package in tomllib.load(handle).get("package", [])
         }
 
-current, unbounded = resolved(sys.argv[1]), resolved(sys.argv[2])
+name = sys.argv[1]
+current, unbounded = resolved(sys.argv[2]), resolved(sys.argv[3])
 moved = sorted(
-    (name, current[name], unbounded[name])
-    for name in current
-    if name in unbounded and current[name] != unbounded[name]
+    (package, current[package], unbounded[package])
+    for package in current
+    if package in unbounded and current[package] != unbounded[package]
 )
 
-for name, was, now in moved:
-    print(f"  {name}: {was} -> {now}")
+for package, was, now in moved:
+    print(f"  {package}: {was} -> {now}")
 
-sys.exit(1 if moved else 0)
+if moved:
+    print("Python dependencies (including major versions) must be updated before creating a major version branch.")
+    sys.exit(1)
+
+print(f"All {name} dependencies are at their latest, including majors.")
+sys.exit(0)
