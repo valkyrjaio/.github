@@ -19,6 +19,6 @@ import re, sys
 
 path = sys.argv[1]
 source = open(path).read()
-# Drop any upper bound (",<2" / ", <= 2.1") from a dependency specifier,
-# leaving the floor and any environment marker untouched.
+# Drop any upper bound (",<2" / ", <= 2.1") from the manifest. The substitution
+# is file-wide, so it also reaches `requires-python` and `required-version`.
 open(path, "w").write(re.sub(r",\s*<=?\s*[0-9][^,;\"'\]\s]*", "", source))
