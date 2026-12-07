@@ -28,7 +28,7 @@ set -e
 # `npm outdated` ends with status 1 once it finds an outdated package, which is
 # an answer this check asks for rather than a failure, so `|| true` keeps
 # `set -e` from ending the script on the ordinary case. The verdict reads stdout
-# alone, and the redirect drops whatever npm writes to stderr along with it.
+# alone, and the redirect drops whatever npm writes to stderr.
 outdated=$(npm outdated --json 2>/dev/null || true)
 
 if [[ -z "$outdated" ]] || [[ "$outdated" == "{}" ]]; then
@@ -49,8 +49,7 @@ else
 fi
 
 if [[ -n "$blocking" ]]; then
-  # The same report in the form a person reads. `npm outdated` ends with
-  # status 1 on the package this leg reports, so `|| true` is needed here for
+  # The same report in the form a person reads. `|| true` is needed here for
   # the reason it is needed above.
   npm outdated || true
   echo ""
