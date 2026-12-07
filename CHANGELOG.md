@@ -1,6 +1,11 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.26.7...26.x)
+## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.26.8...26.x)
+
+## [v26.26.8](https://github.com/valkyrjaio/.github/compare/v26.26.7...v26.26.8) - 2026-12-07
+
+* [Workflow] fix: Pin the changelog action to an image that has mbstring by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/365
+* [Workflow] refactor: Extract the outdated Python dependency check by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/364
 
 ## [v26.26.7](https://github.com/valkyrjaio/.github/compare/v26.26.6...v26.26.7) - 2026-11-18
 
