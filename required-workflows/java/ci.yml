@@ -27,7 +27,7 @@ jobs:
   trailing-newline-check:
     name: Trailing Newline Check
     if: github.event_name == 'pull_request'
-    uses: valkyrjaio/.github/.github/workflows/_trailing-newline-check.yml@fa6e8c999a5fbad492448d2097fdeb573313eef7
+    uses: valkyrjaio/.github/.github/workflows/_trailing-newline-check.yml@c04a4f8e865056af93500e8b2a0beab460681128
     permissions:
       pull-requests: write
       contents: read
@@ -38,7 +38,7 @@ jobs:
   markdown-check:
     name: Markdown Check
     if: github.event_name == 'pull_request'
-    uses: valkyrjaio/.github/.github/workflows/_markdown-check.yml@fa6e8c999a5fbad492448d2097fdeb573313eef7
+    uses: valkyrjaio/.github/.github/workflows/_markdown-check.yml@c04a4f8e865056af93500e8b2a0beab460681128
     permissions:
       pull-requests: write
       contents: read
@@ -50,7 +50,7 @@ jobs:
   # this composes as `CI / Tools / <Tool> / <version>`.
   tools:
     name: Tools
-    uses: valkyrjaio/.github/.github/workflows/_java-ci-tools.yml@fa6e8c999a5fbad492448d2097fdeb573313eef7
+    uses: valkyrjaio/.github/.github/workflows/_java-ci-tools.yml@c04a4f8e865056af93500e8b2a0beab460681128
     with:
       java-version: '21'
       source-paths: |
