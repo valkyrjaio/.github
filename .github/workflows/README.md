@@ -789,8 +789,8 @@ around either constraint. That step accepts the weaker guarantee, and the job's 
 is what it has. The steps that run `checkout-existing-pr-branch.sh`, `read-review-prompt.sh`,
 `read-review-verdict.sh`, `derive-path-filters.sh`, `compute-release-version.sh`,
 `check-outdated-go-dependencies.sh`, `check-outdated-java-dependencies.sh`,
-`check-outdated-python-dependencies.sh`, `check-outdated-ts-dependencies.sh`, and
-`resolve-php-ci-tool-defaults.sh` are that shape.
+`check-outdated-python-dependencies.sh`, `check-outdated-ts-dependencies.sh`,
+`resolve-go-ci-tool-defaults.sh`, and `resolve-php-ci-tool-defaults.sh` are that shape.
 `derive-path-filters.sh` writes the spec that gates the expensive steps of a job. Every workflow
 with a path filter carries that step. `compute-release-version.sh` writes the version that a release
 publishes.

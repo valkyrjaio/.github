@@ -48,42 +48,6 @@ jobs:
       contents: read
 
     steps:
-      - name: Resolve tool defaults
-        id: tool
-        env:
-          TOOL: ${{ inputs.tool }}
-          CI_DIRECTORY: ${{ inputs.ci-directory }}
-          PATHS: ${{ inputs.paths }}
-          SOURCE_PATHS: ${{ inputs.source-paths }}
-        run: |
-          # DIR is the tool's CI directory, TARGETS the Make targets to run in
-          # order, EXTRA_PATHS the config files that must be restored from the
-          # base branch alongside DIR, and COMMENT the PR comment on failure.
-          case "$TOOL" in
-            golangci-lint)
-              DIR='lint'; TARGETS='fmt-check lint'; EXTRA_PATHS='.golangci.yml Makefile'
-              COMMENT='golangci-lint failed. Please run `make fmt` and `make lint` locally, fix all the issues, and commit the changes.'
-              ;;
-            *)
-              echo "Unknown tool '$TOOL'."
-              echo "Expected one of: golangci-lint."
-              exit 1
-              ;;
-          esac
-
-          if [ -z "$PATHS" ] && [ -z "$SOURCE_PATHS" ]; then
-            echo 'One of `paths` or `source-paths` is required.'
-            exit 1
-          fi
-
-          {
-            echo "ci-directory=${CI_DIRECTORY:-.github/ci/$DIR}"
-            echo "targets=$TARGETS"
-            echo "extra-paths=$EXTRA_PATHS"
-            echo "marker=$TOOL"
-            echo "comment=$COMMENT"
-          } >> "$GITHUB_OUTPUT"
-
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -97,6 +61,15 @@ jobs:
           repository: valkyrjaio/.github
           ref: ${{ job.workflow_sha }}
           path: dot-github
+
+      - name: Resolve tool defaults
+        id: tool
+        env:
+          TOOL: ${{ inputs.tool }}
+          CI_DIRECTORY: ${{ inputs.ci-directory }}
+          PATHS: ${{ inputs.paths }}
+          SOURCE_PATHS: ${{ inputs.source-paths }}
+        run: dot-github/.github/ci/scripts/resolve-go-ci-tool-defaults.sh
 
       - name: Derive the path filters
         id: filters
