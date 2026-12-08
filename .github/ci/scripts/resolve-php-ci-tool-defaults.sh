@@ -18,10 +18,11 @@
 #
 # Writes ci-directory, run-script, marker, and comment to GITHUB_OUTPUT.
 #
-# TOOL, PATHS and SOURCE_PATHS carry no `:?` guard. The case below fails on an
-# unknown TOOL, and the check under it fails when PATHS and SOURCE_PATHS are
-# both empty. Each message names the workflow input that is missing, which is
-# what a caller gives, rather than the environment variable a guard would name.
+# TOOL, PATHS, and SOURCE_PATHS carry no `:?` guard. The case below fails on an
+# unknown or empty TOOL, and it prints the value it got with the values it
+# accepts. The check under the case fails when PATHS and SOURCE_PATHS are both
+# empty. That message names the `paths` and `source-paths` inputs, which is what
+# a caller gives, rather than the environment variable a guard would name.
 #
 # Usage:
 #
