@@ -11,21 +11,21 @@
 #
 # Resolves what the job needs to run one PHP CI tool and to report it: the CI
 # directory, the Composer script, the comment marker, and the failure comment.
-# The tool name is the only thing a caller must give.
 #
-# Reads TOOL, which names the tool. CI_DIRECTORY and RUN_SCRIPT override the
-# tool's own defaults, and both are optional. One of PATHS or SOURCE_PATHS is
-# required, because a job with neither filters nothing.
+# Reads TOOL, one of PATHS or SOURCE_PATHS, and GITHUB_OUTPUT from the
+# environment. CI_DIRECTORY and RUN_SCRIPT override the tool's own defaults,
+# and both are optional.
 #
 # Writes ci-directory, run-script, marker, and comment to GITHUB_OUTPUT.
 #
-# The script guards none of these with `:?`. An absent value already fails the
-# script with a message that names what is missing: an unknown TOOL falls to the
-# case below, and an empty PATHS and SOURCE_PATHS fail the check further down.
+# TOOL, PATHS and SOURCE_PATHS carry no `:?` guard. The case below fails on an
+# unknown TOOL, and the check under it fails when PATHS and SOURCE_PATHS are
+# both empty. Each message names the workflow input that is missing, which is
+# what a caller gives, rather than the environment variable a guard would name.
 #
 # Usage:
 #
-#     TOOL=phpstan SOURCE_PATHS='src/**/*.php' \
+#     GITHUB_OUTPUT=/dev/stdout TOOL=phpstan SOURCE_PATHS='src/**/*.php' \
 #         .github/ci/scripts/resolve-php-ci-tool-defaults.sh
 # ---------------------------------------------------------------------------
 
