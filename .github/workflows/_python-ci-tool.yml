@@ -55,52 +55,6 @@ jobs:
       contents: read
 
     steps:
-      - name: Resolve tool defaults
-        id: tool
-        env:
-          TOOL: ${{ inputs.tool }}
-          CI_DIRECTORY: ${{ inputs.ci-directory }}
-          PATHS: ${{ inputs.paths }}
-          SOURCE_PATHS: ${{ inputs.source-paths }}
-        run: |
-          # DIR is the tool's CI directory, TASKS the poe tasks to run in order,
-          # and COMMENT the PR comment posted when the tool fails.
-          case "$TOOL" in
-            bandit)
-              DIR='bandit'; TASKS='bandit'
-              COMMENT='Bandit failed. Please run `uv run poe bandit` locally, fix all the issues, and commit the changes.'
-              ;;
-            import-linter)
-              DIR='importlinter'; TASKS='import-linter'
-              COMMENT='import-linter failed. Please run `uv run poe import-linter` locally, fix all the issues, and commit the changes.'
-              ;;
-            mypy)
-              DIR='mypy'; TASKS='mypy'
-              COMMENT='mypy failed. Please run `uv run poe mypy` locally, fix all the issues, and commit the changes.'
-              ;;
-            ruff)
-              DIR='ruff'; TASKS='ruff-format-check ruff'
-              COMMENT='Ruff failed. Please run `uv run poe ruff-format` and `uv run poe ruff` locally, fix all the issues, and commit the changes.'
-              ;;
-            *)
-              echo "Unknown tool '$TOOL'."
-              echo "Expected one of: bandit, import-linter, mypy, ruff."
-              exit 1
-              ;;
-          esac
-
-          if [ -z "$PATHS" ] && [ -z "$SOURCE_PATHS" ]; then
-            echo 'One of `paths` or `source-paths` is required.'
-            exit 1
-          fi
-
-          {
-            echo "ci-directory=${CI_DIRECTORY:-.github/ci/$DIR}"
-            echo "tasks=$TASKS"
-            echo "marker=$TOOL"
-            echo "comment=$COMMENT"
-          } >> "$GITHUB_OUTPUT"
-
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -114,6 +68,15 @@ jobs:
           repository: valkyrjaio/.github
           ref: ${{ job.workflow_sha }}
           path: dot-github
+
+      - name: Resolve tool defaults
+        id: tool
+        env:
+          TOOL: ${{ inputs.tool }}
+          CI_DIRECTORY: ${{ inputs.ci-directory }}
+          PATHS: ${{ inputs.paths }}
+          SOURCE_PATHS: ${{ inputs.source-paths }}
+        run: dot-github/.github/ci/scripts/resolve-python-ci-tool-defaults.sh
 
       - name: Derive the path filters
         id: filters
