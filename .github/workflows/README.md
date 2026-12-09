@@ -791,7 +791,8 @@ is what it has. The steps that run `checkout-existing-pr-branch.sh`, `read-revie
 `check-outdated-go-dependencies.sh`, `check-outdated-java-dependencies.sh`,
 `check-outdated-python-dependencies.sh`, `check-outdated-ts-dependencies.sh`,
 `resolve-go-ci-tool-defaults.sh`, `resolve-java-ci-tool-defaults.sh`,
-`resolve-php-ci-tool-defaults.sh`, and `resolve-python-ci-tool-defaults.sh` are that shape.
+`resolve-php-ci-tool-defaults.sh`, `resolve-python-ci-tool-defaults.sh`, and
+`resolve-ts-ci-tool-defaults.sh` are that shape.
 `derive-path-filters.sh` writes the spec that gates the expensive steps of a job. Every workflow
 with a path filter carries that step. `compute-release-version.sh` writes the version that a release
 publishes.
