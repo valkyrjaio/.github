@@ -1,6 +1,14 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.26.8...26.x)
+## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.26.9...26.x)
+
+## [v26.26.9](https://github.com/valkyrjaio/.github/compare/v26.26.8...v26.26.9) - 2026-12-09
+
+* [Workflow] refactor: Extract the outdated TypeScript dependency check by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/366
+* [Workflow] refactor: Extract the PHP CI tool defaults by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/369
+* [Workflow] refactor: Extract the Go CI tool defaults by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/370
+* [Workflow] refactor: Extract the Java CI tool defaults by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/371
+* [Workflow] refactor: Extract the Python CI tool defaults by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/372
 
 ## [v26.26.8](https://github.com/valkyrjaio/.github/compare/v26.26.7...v26.26.8) - 2026-12-07
 
