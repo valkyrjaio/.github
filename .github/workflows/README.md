@@ -799,7 +799,7 @@ publishes.
 
 The steps that run `run-go-ci-tool-targets.sh` and `run-python-ci-tool-tasks.sh` take the direct
 form on the first preference alone, and no constraint reaches them. A person reads the tool's output
-while the tool runs, and the action would hold that output back until the tool finished. Each one
+while the tool runs, and the action would hold that output back until the tool finished. Each step
 gives up the proof that `expected-ref` carries, which no constraint forces here, and the job's own
 pinned checkout is what it has.
 
