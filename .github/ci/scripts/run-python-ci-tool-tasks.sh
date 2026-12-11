@@ -16,14 +16,16 @@
 # Reads TASKS, the space-separated poe tasks.
 #
 # TASKS carries a `:?` guard, which names it when it is unset or empty. The
-# check under the split tests the list instead, because a value of spaces
+# check under the split tests the list instead, because a value of whitespace
 # alone passes the guard and splits into nothing. A gate that runs nothing
 # and succeeds is the failure this pair of checks exists to prevent.
 #
 # The list goes into an array before the loop reads it. An unquoted string in a
 # `for` list is split on spaces and then matched as a glob, so a name holding a
 # glob character would be replaced by whatever it matched in the working
-# directory. `read -r -a` splits on spaces and matches nothing.
+# directory. `read -r -a` splits on spaces and matches nothing. It
+# reads one line, so the expansion under it turns each newline into a space
+# first, and the whole value splits the way the `for` list split it.
 #
 # Usage:
 #
@@ -37,7 +39,10 @@ set -e
 
 : "${TASKS:?TASKS must name at least one poe task}"
 
-read -r -a tasks <<< "$TASKS"
+# `read` reads one line, so a newline in the value would end the list early.
+# The expansion turns each newline into a space, which is the split that the
+# unquoted `for` list got from IFS.
+read -r -a tasks <<< "${TASKS//$'\n'/ }"
 
 if [[ "${#tasks[@]}" -eq 0 ]]; then
   echo 'TASKS must name at least one poe task.' >&2

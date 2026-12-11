@@ -16,14 +16,16 @@
 # Reads TARGETS, the space-separated Make targets.
 #
 # TARGETS carries a `:?` guard, which names it when it is unset or empty. The
-# check under the split tests the list instead, because a value of spaces
+# check under the split tests the list instead, because a value of whitespace
 # alone passes the guard and splits into nothing. A gate that runs nothing
 # and succeeds is the failure this pair of checks exists to prevent.
 #
 # The list goes into an array before the loop reads it. An unquoted string in a
 # `for` list is split on spaces and then matched as a glob, so a name holding a
 # glob character would be replaced by whatever it matched in the working
-# directory. `read -r -a` splits on spaces and matches nothing.
+# directory. `read -r -a` splits on spaces and matches nothing. It
+# reads one line, so the expansion under it turns each newline into a space
+# first, and the whole value splits the way the `for` list split it.
 #
 # Usage:
 #
@@ -36,7 +38,10 @@ set -e
 
 : "${TARGETS:?TARGETS must name at least one Make target}"
 
-read -r -a targets <<< "$TARGETS"
+# `read` reads one line, so a newline in the value would end the list early.
+# The expansion turns each newline into a space, which is the split that the
+# unquoted `for` list got from IFS.
+read -r -a targets <<< "${TARGETS//$'\n'/ }"
 
 if [[ "${#targets[@]}" -eq 0 ]]; then
   echo 'TARGETS must name at least one Make target.' >&2
