@@ -112,10 +112,7 @@ jobs:
         if: steps.changes.outputs.files == 'true'
         env:
           TASKS: ${{ steps.tool.outputs.tasks }}
-        run: |
-          for task in $TASKS; do
-            uv run poe "$task"
-          done
+        run: dot-github/.github/ci/scripts/run-python-ci-tool-tasks.sh
 
       # The gate is the tool run step's own outcome, never `failure()`. `failure()` is true for any
       # failed step, so a broken checkout, a failed dependency install, or a failed token mint
