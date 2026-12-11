@@ -13,7 +13,7 @@
 # them. `set -e` ends the script on the first task that fails, and the step's
 # own status is what the job reports.
 #
-# Reads TASKS, the space-separated poe tasks.
+# Reads TASKS, the whitespace-separated poe tasks.
 #
 # TASKS carries a `:?` guard, which names it when it is unset or empty. The
 # check under the split tests the list instead, because a value of whitespace
@@ -21,11 +21,11 @@
 # and succeeds is the failure this pair of checks exists to prevent.
 #
 # The list goes into an array before the loop reads it. An unquoted string in a
-# `for` list is split on spaces and then matched as a glob, so a name holding a
+# `for` list is split on `IFS` and then matched as a glob, so a name holding a
 # glob character would be replaced by whatever it matched in the working
 # directory. `read -r -a` splits on `IFS` and matches nothing, and it reads one
-# line, so each newline becomes a space before the split and the whole value
-# splits the way the `for` list split it.
+# line, so the expansion turns each newline into a space before the split, and
+# the whole value splits the way the `for` list split it.
 #
 # Usage:
 #
