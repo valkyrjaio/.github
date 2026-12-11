@@ -58,55 +58,6 @@ jobs:
       contents: read
 
     steps:
-      - name: Resolve tool defaults
-        id: tool
-        env:
-          TOOL: ${{ inputs.tool }}
-          CI_DIRECTORY: ${{ inputs.ci-directory }}
-          PATHS: ${{ inputs.paths }}
-          SOURCE_PATHS: ${{ inputs.source-paths }}
-        run: |
-          # SCRIPT is the npm script CI runs, ROOT_DEPS whether the repository's
-          # own dependencies are needed to run it, and COMMENT the PR comment
-          # posted when the tool fails.
-          case "$TOOL" in
-            # Warning: this runs `eslint-check`, which never writes, and not `eslint`, which fixes.
-            # A gate that fixes cannot fail on anything it can fix. ESLint rewrote the copyright
-            # header of every file it read, reported each file as correct because the file and the
-            # configuration then agreed, and exited 0. The repository stayed wrong and the gate
-            # stayed green. `prettier-check` below is the same shape, for the same reason.
-            eslint)
-              SCRIPT='eslint-check'; ROOT_DEPS=1
-              COMMENT='ESLint failed. Please run `npm run eslint` locally, fix all the issues, and commit the changes.'
-              ;;
-            prettier)
-              SCRIPT='prettier-check'; ROOT_DEPS=0
-              COMMENT='Prettier check failed. Please run `npm run prettier` locally, fix all the issues, and commit the changes.'
-              ;;
-            typescript)
-              SCRIPT='typescript'; ROOT_DEPS=1
-              COMMENT='TypeScript check failed. Please run `npm run typescript` locally, fix all the issues, and commit the changes.'
-              ;;
-            *)
-              echo "Unknown tool '$TOOL'."
-              echo "Expected one of: eslint, prettier, typescript."
-              exit 1
-              ;;
-          esac
-
-          if [ -z "$PATHS" ] && [ -z "$SOURCE_PATHS" ]; then
-            echo 'One of `paths` or `source-paths` is required.'
-            exit 1
-          fi
-
-          {
-            echo "ci-directory=${CI_DIRECTORY:-.github/ci/$TOOL}"
-            echo "script=$SCRIPT"
-            echo "root-deps=$ROOT_DEPS"
-            echo "marker=$TOOL"
-            echo "comment=$COMMENT"
-          } >> "$GITHUB_OUTPUT"
-
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -120,6 +71,15 @@ jobs:
           repository: valkyrjaio/.github
           ref: ${{ job.workflow_sha }}
           path: dot-github
+
+      - name: Resolve tool defaults
+        id: tool
+        env:
+          TOOL: ${{ inputs.tool }}
+          CI_DIRECTORY: ${{ inputs.ci-directory }}
+          PATHS: ${{ inputs.paths }}
+          SOURCE_PATHS: ${{ inputs.source-paths }}
+        run: dot-github/.github/ci/scripts/resolve-ts-ci-tool-defaults.sh
 
       - name: Derive the path filters
         id: filters
