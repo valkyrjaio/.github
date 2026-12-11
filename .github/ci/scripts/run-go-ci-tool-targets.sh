@@ -23,9 +23,9 @@
 # The list goes into an array before the loop reads it. An unquoted string in a
 # `for` list is split on spaces and then matched as a glob, so a name holding a
 # glob character would be replaced by whatever it matched in the working
-# directory. `read -r -a` splits on spaces and matches nothing. It
-# reads one line, so the expansion under it turns each newline into a space
-# first, and the whole value splits the way the `for` list split it.
+# directory. `read -r -a` splits on `IFS` and matches nothing, and it reads one
+# line, so each newline becomes a space before the split and the whole value
+# splits the way the `for` list split it.
 #
 # Usage:
 #
