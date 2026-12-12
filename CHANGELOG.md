@@ -1,6 +1,10 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.26.9...26.x)
+## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.26.10...26.x)
+
+## [v26.26.10](https://github.com/valkyrjaio/.github/compare/v26.26.9...v26.26.10) - 2026-12-11
+
+* [Workflow] refactor: Extract the TypeScript CI tool defaults by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/373
 
 ## [v26.26.9](https://github.com/valkyrjaio/.github/compare/v26.26.8...v26.26.9) - 2026-12-09
 
