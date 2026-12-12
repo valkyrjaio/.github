@@ -12,7 +12,7 @@ run-name: "Rebase ${{ github.ref_name }} to master"
 
 jobs:
   rebase:
-    uses: valkyrjaio/.github/.github/workflows/_rebase-to-master.yml@fa7913f78b7315bccf835044b890b6a18ff15538
+    uses: valkyrjaio/.github/.github/workflows/_rebase-to-master.yml@de88b2c3d73a9f8f4a4a65cc6fae5edca3189f8e
     permissions:
       contents: write
     secrets:
