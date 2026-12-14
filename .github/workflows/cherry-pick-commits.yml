@@ -10,12 +10,23 @@ on:
       hash:
         description: 'Hash to cherry-pick'
         required: true
+  # The merge commit of a pull request into a version branch goes to every supported version branch
+  # above it. `pull_request_target` runs the base branch's copy of this file with the secrets, and
+  # the job checks out no code from the pull request.
+  pull_request_target:
+    types: [closed]
+    branches:
+      - '[0-9][0-9].x'
 
-run-name: Cherry Pick ${{ inputs.hash }} To ${{ inputs.destination }}
+run-name: >-
+  ${{ github.event_name == 'workflow_dispatch'
+  && format('Cherry Pick {0} To {1}', inputs.hash, inputs.destination)
+  || format('Cherry Pick #{0} Forward', github.event.pull_request.number) }}
 
 jobs:
   cherry-pick:
     name: Cherry-pick
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
     uses: ./.github/workflows/_cherry-pick-commits.yml
     permissions:
       contents: write
@@ -25,4 +36,5 @@ jobs:
     with:
       destination: ${{ inputs.destination }}
       hash: ${{ inputs.hash }}
+      pull-request: ${{ github.event.pull_request.number && format('{0}', github.event.pull_request.number) || '' }}
       valid-branch-pattern: '^2([6-9]).x$'
