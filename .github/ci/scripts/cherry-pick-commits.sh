@@ -199,7 +199,7 @@ run_manual() {
 
 run_merged_pull_request() {
   local pr_json merged base hash title author head_ref labels
-  local version_pattern base_major branch major destination
+  local base_major branch major destination
   local destinations=()
 
   pr_json=$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER")
@@ -237,7 +237,6 @@ run_merged_pull_request() {
     return 0
   fi
 
-  version_pattern="^(${SUPPORTED_VERSIONS:-[0-9]+})\.x$"
   base_major="${base%%.*}"
 
   # Master is not a destination. `rebase-to-master` moves master onto the latest version branch,
@@ -245,7 +244,8 @@ run_merged_pull_request() {
   while IFS= read -r branch; do
     major="${branch%%.*}"
 
-    if [[ "$branch" =~ $version_pattern ]] && [[ "$major" -gt "$base_major" ]]; then
+    if [[ "$branch" =~ ^[0-9]+\.x$ ]] && [[ "$major" -gt "$base_major" ]] \
+      && { [[ -z "$SUPPORTED_VERSIONS" ]] || [[ "$major" =~ $SUPPORTED_VERSIONS ]]; }; then
       destinations+=("$branch")
     fi
   done < <(git for-each-ref --format='%(refname:lstrip=3)' refs/remotes/origin/ | sort -n)
