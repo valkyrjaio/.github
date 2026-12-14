@@ -33,7 +33,7 @@
 # `.github/workflows/README.md` holds the rule for each family, under Scripts.
 set -euo pipefail
 
-find . -name '*.example.java' -print0 | while read -r -d '' example; do
+find . -name '*.example.java' -print0 | while IFS= read -r -d '' example; do
   target="${example%.example.java}.java"
 
   [[ -e "$target" ]] || cp "$example" "$target"
