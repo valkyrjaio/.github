@@ -117,11 +117,10 @@ jobs:
 
       - name: Copy example sources
         if: steps.changes.outputs.files == 'true' && inputs.copy-example-sources
-        run: |
-          find . -name '*.example.java' | while read -r f; do
-            target="${f%.example.java}.java"
-            [ -e "$target" ] || cp "$f" "$target"
-          done
+        uses: ./dot-github/.github/actions/run-script
+        with:
+          script: copy-java-example-sources.sh
+          expected-ref: ${{ job.workflow_sha }}
 
       - name: Run ${{ inputs.tool }}
         if: steps.changes.outputs.files == 'true'
