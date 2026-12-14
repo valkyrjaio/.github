@@ -44,10 +44,8 @@ RUN_URL="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-$GH_REPO}
 RESULTS=()
 FAILED=0
 
-# Picks the commit onto a fresh copy of the destination. Returns 0 for a pick, 1 for a
-# conflict, 2 when the destination holds the change already, and 3 when git itself failed. Git
-# leaves an empty pick in progress rather than failing it, so an empty status after the failure
-# is the third case.
+# Returns 0 for a pick, 1 for a conflict, 2 when the change is there already, 3 on a git failure.
+# Git leaves an empty pick in progress, so a clean status after the failure means case 2.
 pick_onto() {
   local destination="$1"
   local hash="$2"
@@ -68,9 +66,7 @@ pick_onto() {
   return 1
 }
 
-# Picks and pushes, and picks again when another push moved the destination first. Two merges
-# that land together each start a run, and the second push of the pair is refused.
-#
+# Picks and pushes, and picks again when a concurrent merge moved the destination first.
 # Sets PICK_STATUS to `picked`, `present`, `conflict`, or `failed`.
 pick_and_push() {
   local destination="$1"
@@ -99,12 +95,8 @@ pick_and_push() {
   PICK_STATUS="failed"
 }
 
-# Opens a pull request that holds the conflict markers, or finds the one an earlier run opened.
-# A branch that exists already is never pushed again, because a person may have resolved the
-# conflict on it.
-#
-# Sets CONFLICT_URL to the pull request, or to an empty string when the work failed. The caller
-# runs it in a condition, which turns `set -e` off, so every step that can fail returns.
+# Opens the conflict pull request. It never pushes a branch that exists, since a person may fix it.
+# Sets CONFLICT_URL, or returns 1. The caller runs it in a condition, so `set -e` is off here.
 open_conflict_pull_request() {
   local destination="$1"
   local hash="$2"
@@ -124,10 +116,8 @@ open_conflict_pull_request() {
       # A delete that conflicts writes no marker, so the body names every conflicted path.
       conflicted=$(git -c core.quotePath=false diff --name-only --diff-filter=U)
 
-      # `-u`, because the job checks the CI scripts out inside this tree. The pick staged every
-      # file it added already. `--allow-empty`, because a delete that conflicts can leave the
-      # index equal to the destination.
-      # The commit check wants a period on every branch commit, and the squash subject has none.
+      # `-u` skips the nested `dot-github` checkout. `--allow-empty` covers a conflicting delete.
+      # The commit check wants a period on every branch commit.
       if ! git add -u \
         || ! git commit -q --no-verify --allow-empty -m "$title." -m "(cherry picked from commit $hash)"; then
         git cherry-pick --abort || git reset -q --hard

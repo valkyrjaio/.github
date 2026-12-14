@@ -10,9 +10,7 @@ on:
       hash:
         description: 'Hash to cherry-pick'
         required: true
-  # The merge commit of a pull request into a version branch goes to every supported version branch
-  # above it. `pull_request_target` runs the base branch's copy of this file with the secrets, and
-  # the job checks out no code from the pull request.
+  # `pull_request_target` gives the run the secrets. The job checks out no pull request code.
   pull_request_target:
     types: [closed]
     branches:
