@@ -4,13 +4,20 @@ on:
   workflow_call:
     inputs:
       destination:
-        description: 'Destination branch to cherry-pick to'
-        required: true
+        description: 'Destination branch to cherry-pick to. A manual run sets it with `hash`.'
         type: string
+        default: ''
       hash:
-        description: 'Hash to cherry-pick'
-        required: true
+        description: 'Hash to cherry-pick. A manual run sets it with `destination`.'
         type: string
+        default: ''
+      pull-request:
+        description: >
+          Number of a merged pull request. Its merge commit goes to every supported version
+          branch above its base, and a conflict opens a pull request. Replaces `destination` and
+          `hash`.
+        type: string
+        default: ''
       valid-branch-pattern:
         description: 'Regex pattern for valid non-master destination branches. Leave empty to allow any branch.'
         type: string
@@ -25,7 +32,7 @@ on:
 
 jobs:
   cherry-pick:
-    name: Cherry Pick ${{ inputs.hash }} to ${{ inputs.destination }}
+    name: Cherry Pick ${{ inputs.pull-request && format('#{0} Forward', inputs.pull-request) || format('{0} to {1}', inputs.hash, inputs.destination) }}
 
     runs-on: ubuntu-latest
 
@@ -33,23 +40,6 @@ jobs:
       contents: write
 
     steps:
-      - name: Ensure using valid destination branch
-        env:
-          BRANCH: ${{ inputs.destination }}
-          PATTERN: ${{ inputs.valid-branch-pattern }}
-        run: |
-          if [ -n "$PATTERN" ]; then
-            if [ "$BRANCH" == "master" ] || [[ $BRANCH =~ $PATTERN ]]; then
-              echo "Using valid branch. Proceed."
-              exit 0
-            fi
-
-            echo "Using invalid branch. Exiting."
-            exit 1
-          fi
-
-          echo "No branch restriction. Proceed."
-
       - name: Generate a token
         id: generate-token
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
@@ -63,17 +53,30 @@ jobs:
           fetch-depth: 0
           token: ${{ steps.generate-token.outputs.token }}
 
+      - name: Checkout CI scripts
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: valkyrjaio/.github
+          ref: ${{ job.workflow_sha }}
+          path: dot-github
+
       - name: Set up Git user
+        env:
+          USER_EMAIL: ${{ vars.USER_EMAIL }}
+          USER_NAME: ${{ vars.USER_NAME }}
         run: |
-          git config --global user.email "${{ vars.USER_EMAIL }}"
-          git config --global user.name "${{ vars.USER_NAME }}"
+          git config --global user.email "$USER_EMAIL"
+          git config --global user.name "$USER_NAME"
 
-      - name: Backup ${{ inputs.destination }}
-        run: |
-          git checkout ${{ inputs.destination }}
-          git push --force-with-lease origin ${{ inputs.destination }}:${{ inputs.destination }}-backup
-
-      - name: Cherry Pick ${{ inputs.hash }} to ${{ inputs.destination }}
-        run: |
-          git cherry-pick ${{ inputs.hash }}
-          git push origin ${{ inputs.destination }}
+      # The token is the app's, not `GITHUB_TOKEN`, so a push and a conflict pull request each
+      # start the CI of the branch they reach.
+      - name: Cherry-pick
+        env:
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ inputs.pull-request }}
+          HASH: ${{ inputs.hash }}
+          DESTINATION: ${{ inputs.destination }}
+          VALID_BRANCH_PATTERN: ${{ inputs.valid-branch-pattern }}
+          SUPPORTED_VERSIONS: ${{ vars.SUPPORTED_VERSIONS }}
+        run: dot-github/.github/ci/scripts/cherry-pick-commits.sh

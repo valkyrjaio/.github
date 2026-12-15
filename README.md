@@ -142,16 +142,16 @@ version-branch workflows are consumed by the corresponding language repos.
 
 ### Branch Management
 
-| Workflow                                                                               | Description                                                                                                                                                 |
-| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`cherry-pick-commits.yml`](.github/workflows/cherry-pick-commits.yml)                 | Manually cherry-picks a commit hash to a target branch. Validates the destination against a configurable branch pattern and creates a backup before picking |
-| [`_cherry-pick-commits.yml`](.github/workflows/_cherry-pick-commits.yml)               | Reusable implementation of the above. Inputs: `destination`, `hash`, `valid-branch-pattern`.                                                                |
-| [`rebase-to-master.yml`](.github/workflows/rebase-to-master.yml)                       | Rebases `master` onto the current branch (must be the latest major version branch). Delegates to `_rebase-to-master.yml`.                                   |
-| [`_rebase-to-master.yml`](.github/workflows/_rebase-to-master.yml)                     | Reusable implementation of the above. Backs up `master` first, validates the source branch is the latest major version, then force-pushes `master`.         |
-| [`rebase-from-master.yml`](.github/workflows/rebase-from-master.yml)                   | Rebases the current branch onto `master`. Delegates to `_rebase-from-master.yml`.                                                                           |
-| [`_rebase-from-master.yml`](.github/workflows/_rebase-from-master.yml)                 | Reusable implementation of the above. Backs up the current branch first, then rebases it onto `master` and force-pushes.                                    |
-| [`restore-branch-from-backup.yml`](.github/workflows/restore-branch-from-backup.yml)   | Restores the current branch from its `<branch>-backup` counterpart. Delegates to `_restore-branch-from-backup.yml`.                                         |
-| [`_restore-branch-from-backup.yml`](.github/workflows/_restore-branch-from-backup.yml) | Reusable implementation of the above. Force-pushes the `<branch>-backup` ref onto the current branch to restore it.                                         |
+| Workflow                                                                               | Description                                                                                                                                                      |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`cherry-pick-commits.yml`](.github/workflows/cherry-pick-commits.yml)                 | Cherry-picks a commit hash to a target branch on a manual run. Picks a merged pull request to every later version branch, and opens a pull request on a conflict |
+| [`_cherry-pick-commits.yml`](.github/workflows/_cherry-pick-commits.yml)               | Reusable implementation of the above. Inputs: `destination`, `hash`, `valid-branch-pattern`, `pull-request`.                                                     |
+| [`rebase-to-master.yml`](.github/workflows/rebase-to-master.yml)                       | Rebases `master` onto the current branch (must be the latest major version branch). Delegates to `_rebase-to-master.yml`.                                        |
+| [`_rebase-to-master.yml`](.github/workflows/_rebase-to-master.yml)                     | Reusable implementation of the above. Backs up `master` first, validates the source branch is the latest major version, then force-pushes `master`.              |
+| [`rebase-from-master.yml`](.github/workflows/rebase-from-master.yml)                   | Rebases the current branch onto `master`. Delegates to `_rebase-from-master.yml`.                                                                                |
+| [`_rebase-from-master.yml`](.github/workflows/_rebase-from-master.yml)                 | Reusable implementation of the above. Backs up the current branch first, then rebases it onto `master` and force-pushes.                                         |
+| [`restore-branch-from-backup.yml`](.github/workflows/restore-branch-from-backup.yml)   | Restores the current branch from its `<branch>-backup` counterpart. Delegates to `_restore-branch-from-backup.yml`.                                              |
+| [`_restore-branch-from-backup.yml`](.github/workflows/_restore-branch-from-backup.yml) | Reusable implementation of the above. Force-pushes the `<branch>-backup` ref onto the current branch to restore it.                                              |
 
 ### Workflow Reference Pinning
 

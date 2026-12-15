@@ -1573,8 +1573,40 @@ anything, optionally narrowed to one repo with `repo`.
 
 ### `cherry-pick-commits.yml`
 
-Manually cherry-picks a commit hash to a destination branch. Valid destination
-branches must match `^2([6-9]).x$` (supported version branches only).
+Cherry-picks a commit, and pushes the pick straight to its destination. The workflow has two
+triggers:
+
+- **A manual run** picks one hash to one destination. The destination must be `master`, or it must
+  match `^2([6-9]).x$`. The run first copies the destination to `<destination>-backup`. A conflict
+  fails the run, and the destination does not change.
+- **A merged pull request** into a version branch picks its merge commit to every supported version
+  branch above that base. `SUPPORTED_VERSIONS` selects the supported branches. A pull request into
+  `26.x` goes to `27.x` and `28.x`, when those branches exist.
+
+The merge trigger never picks to `master`. `rebase-to-master.yml` moves `master` onto the latest
+version branch, and it refuses to run while `master` holds a commit of its own.
+
+The merge trigger skips three kinds of pull request:
+
+| Pull request                           | Why it is skipped                                   |
+| -------------------------------------- | --------------------------------------------------- |
+| Head branch starts with `deps/`        | Automation opens one pull request per base branch   |
+| Head branch starts with `cherry-pick/` | The pull request is a pick already                  |
+| Carries the `no-cherry-pick` label     | The author keeps the change on its base branch only |
+
+The label must be on the pull request before the merge. Each merge run creates the label in the
+repository when it is missing.
+
+A pick that conflicts opens a pull request against the destination. Its branch is
+`cherry-pick/<number>-to-<destination>`, and its one commit holds the conflict markers. The pull
+request carries the `cherry-pick-conflict` label, and the workflow assigns it to the author of the
+merged pull request. Resolve the markers on that branch, then merge it.
+
+The workflow then comments on the merged pull request, with the result for each destination. The run
+fails only when a destination holds neither the change nor a conflict pull request.
+
+Warning: the workflow uses the app token, not `GITHUB_TOKEN`. A push made with `GITHUB_TOKEN` starts
+no other workflow, so the destination's CI would not run.
 
 ### `rebase-to-master.yml` / `rebase-from-master.yml`
 
@@ -1640,7 +1672,7 @@ reusable workflows (leading `_`) are `workflow_call` only.
 | `update-php-dependencies.yml`        | `workflow_dispatch`                   | Fan out PHP dependency updates across all PHP repos                   |
 | `update-dependencies-all-repos.yml`  | cron (04:00) + dispatch               | Fan out dependency updates across every cohort and version branch     |
 | `auto-merge-bot-prs.yml`             | cron (hourly :30) + dispatch          | Merge qualifying bot pull requests across all repos                   |
-| `cherry-pick-commits.yml`            | `workflow_dispatch`                   | Cherry-pick a commit to a target branch                               |
+| `cherry-pick-commits.yml`            | `workflow_dispatch`, merged PR        | Cherry-pick a commit to a target branch, or a merge to later branches |
 | `rebase-to-master.yml`               | `workflow_dispatch`                   | Rebase `master` onto the current (latest major) version branch        |
 | `rebase-from-master.yml`             | `workflow_dispatch`                   | Rebase the current branch onto `master`                               |
 | `restore-branch-from-backup.yml`     | `workflow_dispatch`                   | Restore a branch from its `<branch>-backup` counterpart               |
@@ -1719,7 +1751,7 @@ reusable workflows (leading `_`) are `workflow_call` only.
 
 | File                              | Description                                                        |
 | --------------------------------- | ------------------------------------------------------------------ |
-| `_cherry-pick-commits.yml`        | Cherry-pick logic with branch validation                           |
+| `_cherry-pick-commits.yml`        | Cherry-pick logic, and the conflict pull request for a merge       |
 | `_rebase-to-master.yml`           | Rebase `master` onto the current branch (with backup + validation) |
 | `_rebase-from-master.yml`         | Rebase the current branch onto `master` (with backup)              |
 | `_restore-branch-from-backup.yml` | Restore branch logic using its backup counterpart                  |
