@@ -48,6 +48,7 @@ on:
           `src/**/*.php`. The filter spec is derived from these plus the tool's CI directory,
           so a caller declares its sources once instead of repeating a filter per tool.
           Ignored when `paths` is given.
+          A caller must give this input or `paths`.
         type: string
         default: ''
       paths:
@@ -57,6 +58,7 @@ on:
           (all files that should trigger the check). The "ci" key controls whether the base-branch
           CI directory is fetched; "files" controls whether the expensive steps run at all.
           Takes precedence over `source-paths`.
+          A caller must give this input or `source-paths`.
         type: string
         default: ''
     secrets:
