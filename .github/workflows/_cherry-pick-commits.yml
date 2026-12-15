@@ -14,8 +14,8 @@ on:
       pull-request:
         description: >
           Number of a merged pull request. Its merge commit goes to every supported version
-          branch above its base, and a conflict opens a pull request. Replaces `destination` and
-          `hash`.
+          branch above its base and to master, and a conflict opens a pull request. Replaces
+          `destination` and `hash`.
         type: string
         default: ''
       valid-branch-pattern:

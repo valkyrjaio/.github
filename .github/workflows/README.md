@@ -517,7 +517,7 @@ Behavior:
   `SUPPORTED_VERSIONS`). Falls back to `master` only if no supported version
   branches exist in that repo.
 - **`master` is intentionally skipped when version branches exist.** Master
-  should be kept in sync via rebase or cherry-pick from the version branch —
+  receives the change through the cherry-pick from the top version branch —
   not via a direct dependency PR.
 - Scans every workflow file for `valkyrjaio/.github/.github/workflows/*@<sha>`.
 - Updates the SHA to the latest stable release's commit SHA.
@@ -1580,27 +1580,40 @@ triggers:
   match `^2([6-9]).x$`. The run first copies the destination to `<destination>-backup`. A conflict
   fails the run, and the destination does not change.
 - **A merged pull request** into a version branch picks its merge commit to every supported version
-  branch above that base. `SUPPORTED_VERSIONS` selects the supported branches. A pull request into
-  `26.x` goes to `27.x` and `28.x`, when those branches exist.
+  branch above that base, then to `master`. `SUPPORTED_VERSIONS` selects the supported branches. A
+  pull request into `26.x` goes to `27.x`, `28.x`, and `master`, when those branches exist.
 
-The merge trigger never picks to `master`. `rebase-to-master.yml` moves `master` onto the latest
-version branch, and it refuses to run while `master` holds a commit of its own.
+Each destination receives the same merge commit, so a conflict on one branch does not stop the
+picks to the others. A pick keeps the author and the subject of the merge commit, and the `-x`
+trailer names the commit it came from. Once a pick lands on `master`, `rebase-to-master.yml` refuses to run there unless `allow_diverged`
+is set, because `master` then holds commits of its own.
 
-The merge trigger skips three kinds of pull request:
+The merge trigger skips four kinds of pull request:
 
-| Pull request                           | Why it is skipped                                   |
-| -------------------------------------- | --------------------------------------------------- |
-| Head branch starts with `deps/`        | Automation opens one pull request per base branch   |
-| Head branch starts with `cherry-pick/` | The pull request is a pick already                  |
-| Carries the `no-cherry-pick` label     | The author keeps the change on its base branch only |
+| Pull request                                                            | Why it is skipped                                    |
+| ----------------------------------------------------------------------- | ---------------------------------------------------- |
+| Opened by a bot, or from a `deps/` branch, below the top version branch | Automation opens its own pull request on each branch |
+| Head branch starts with `cherry-pick/`                                  | The pull request is a pick already                   |
+| Carries the `no-cherry-pick` label                                      | The author keeps the change on its base branch only  |
+| Checks "Keep this change on its base branch" in its body                | The author keeps the change on its base branch only  |
 
-The label must be on the pull request before the merge. Each merge run creates the label in the
+A bot or `deps/` pull request into the top version branch goes to `master` only. The dependency and
+workflow-reference sweeps skip `master` while version branches exist, so this pick keeps `master`
+current.
+
+A person's pull request goes forward from any version branch, a dependency fix on a lower branch
+included. Check the box or set the label when the change must stay on its base branch.
+
+The label and the checkbox must be set before the merge. Each merge run creates the label in the
 repository when it is missing.
 
 A pick that conflicts opens a pull request against the destination. Its branch is
 `cherry-pick/<number>-to-<destination>`, and its one commit holds the conflict markers. The pull
 request carries the `cherry-pick-conflict` label, and the workflow assigns it to the author of the
-merged pull request. Resolve the markers on that branch, then merge it.
+merged pull request. The squash merge copies the description into the commit body, so the
+description holds only the `cherry picked from` line and a `Co-authored-by` trailer for that author.
+A comment on the pull request lists the conflicted paths. Resolve the markers on that branch, then
+merge it.
 
 The workflow then comments on the merged pull request, with the result for each destination. The run
 fails only when a destination holds neither the change nor a conflict pull request.

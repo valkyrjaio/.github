@@ -15,9 +15,9 @@
 # - A manual run sets HASH and DESTINATION. The script picks HASH onto
 #   DESTINATION, and a conflict fails the run.
 # - A merged pull request sets PR_NUMBER. The script picks the merge commit onto
-#   every supported version branch above the base branch. A conflict opens a
-#   pull request that holds the conflict markers. A comment on the merged pull
-#   request then lists the result for each branch.
+#   every supported version branch above the base branch, then onto master. A
+#   conflict opens a pull request that holds the conflict markers. A comment on
+#   the merged pull request then lists the result for each branch.
 #
 # Reads GH_TOKEN, GH_REPO, PR_NUMBER, HASH, DESTINATION, VALID_BRANCH_PATTERN,
 # and SUPPORTED_VERSIONS from the environment. The working directory is a full
@@ -35,6 +35,8 @@ set -e
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 SKIP_LABEL="no-cherry-pick"
+# The pull request template carries this line as a checkbox.
+SKIP_CHECKBOX="Keep this change on its base branch"
 CONFLICT_LABEL="cherry-pick-conflict"
 MARKER="cherry-pick-commits"
 RUN_URL="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-$GH_REPO}/actions/runs/${GITHUB_RUN_ID:-}"
@@ -102,8 +104,9 @@ open_conflict_pull_request() {
   local hash="$2"
   local title="$3"
   local author="$4"
+  local author_id="$5"
   local branch="cherry-pick/$PR_NUMBER-to-$destination"
-  local body conflicted="" reused=""
+  local body notes conflicted="" reused=""
 
   CONFLICT_URL=""
 
@@ -138,25 +141,34 @@ open_conflict_pull_request() {
   gh label create "$CONFLICT_LABEL" --color B60205 \
     --description 'A cherry-pick that needs its conflicts resolved' > /dev/null 2>&1 || true
 
+  # The squash merge takes this body as the commit body, so it holds only what stays true after
+  # the merge: the ledger trailer and the author's credit. The instructions go in a comment.
   body="Cherry-pick of #$PR_NUMBER to \`$destination\`.
 
-The pick conflicted, so the commit holds the conflict markers. Resolve them on this branch, then merge."
+(cherry picked from commit $hash)
+
+Co-authored-by: $author <$author_id+$author@users.noreply.github.com>"
+
+  notes="The pick conflicted, so the commit holds the conflict markers. Resolve them on this branch, then merge."
 
   if [[ -n "$conflicted" ]]; then
-    # shellcheck disable=SC2016 # The backticks are Markdown for the pull request body.
-    body+="
+    # shellcheck disable=SC2016 # The backticks are Markdown for the comment.
+    notes+="
 
 Check each conflicted path. A path the pick deletes holds the destination's copy and no marker.
 
 $(sed 's/^/- `/; s/$/`/' <<< "$conflicted")"
   elif [[ -n "$reused" ]]; then
-    body+="
+    notes+="
 
-An earlier run made this branch, so this body lists no conflicted paths. Compare the branch with #$PR_NUMBER, because a path the pick deletes holds no marker."
+An earlier run made this branch, so this comment lists no conflicted paths. Compare the branch with #$PR_NUMBER, because a path the pick deletes holds no marker."
   fi
 
   CONFLICT_URL=$(gh pr create --head "$branch" --base "$destination" --title "$title" \
     --body "$body" --label "$CONFLICT_LABEL") || { CONFLICT_URL=""; return 1; }
+
+  gh pr comment "$CONFLICT_URL" --body "$notes" > /dev/null \
+    || echo "Could not comment on $CONFLICT_URL."
 
   # A bot or an outside contributor cannot take an assignment, and the pull request stands
   # without one.
@@ -198,7 +210,7 @@ run_manual() {
 }
 
 run_merged_pull_request() {
-  local pr_json merged base hash title author head_ref labels
+  local pr_json merged base hash title author author_id author_type head_ref labels pr_body automated
   local base_major branch major destination
   local destinations=()
 
@@ -208,20 +220,29 @@ run_merged_pull_request() {
   hash=$(jq -r '.merge_commit_sha' <<< "$pr_json")
   title=$(jq -r '.title' <<< "$pr_json")
   author=$(jq -r '.user.login' <<< "$pr_json")
+  author_id=$(jq -r '.user.id' <<< "$pr_json")
+  author_type=$(jq -r '.user.type' <<< "$pr_json")
   head_ref=$(jq -r '.head.ref' <<< "$pr_json")
   labels=$(jq -r '.labels[].name' <<< "$pr_json")
+  pr_body=$(jq -r '.body // ""' <<< "$pr_json")
 
   if [[ "$merged" != "true" ]]; then
     echo "#$PR_NUMBER did not merge. Nothing to pick."
     return 0
   fi
 
-  # An automation branch opens one pull request for each base branch, so each version branch
-  # receives the change already. A conflict pull request is the pick itself.
+  # A conflict pull request is the pick itself.
   case "$head_ref" in
-    deps/*|cherry-pick/*) echo "#$PR_NUMBER comes from $head_ref. Nothing to pick."; return 0 ;;
+    cherry-pick/*) echo "#$PR_NUMBER comes from $head_ref. Nothing to pick."; return 0 ;;
     *) ;;
   esac
+
+  # Automation opens its own pull request on each version branch, so only the top branch's
+  # change carries forward, to master.
+  automated=""
+  if [[ "$author_type" == "Bot" ]] || [[ "$head_ref" == deps/* ]]; then
+    automated="yes"
+  fi
 
   # The label must exist before an author can put it on the next pull request.
   gh label create "$SKIP_LABEL" --color C5DEF5 \
@@ -232,6 +253,12 @@ run_merged_pull_request() {
     return 0
   fi
 
+  # Anchored to the line start, so a blockquoted or indented copy of the line does not count.
+  if grep -qiE "^[-*+] \[x\] $SKIP_CHECKBOX" <<< "$pr_body"; then
+    echo "#$PR_NUMBER checks \"$SKIP_CHECKBOX\". Nothing to pick."
+    return 0
+  fi
+
   if ! [[ "$base" =~ ^[0-9]+\.x$ ]]; then
     echo "#$PR_NUMBER merged into $base, which is not a version branch. Nothing to pick."
     return 0
@@ -239,8 +266,6 @@ run_merged_pull_request() {
 
   base_major="${base%%.*}"
 
-  # Master is not a destination. `rebase-to-master` moves master onto the latest version branch,
-  # and it refuses to run while master holds a commit of its own.
   while IFS= read -r branch; do
     major="${branch%%.*}"
 
@@ -250,8 +275,17 @@ run_merged_pull_request() {
     fi
   done < <(git for-each-ref --format='%(refname:lstrip=3)' refs/remotes/origin/ | sort -n)
 
+  if [[ -n "$automated" ]] && [[ "${#destinations[@]}" -gt 0 ]]; then
+    echo "#$PR_NUMBER is automation on $base, below the top version branch. Nothing to pick."
+    return 0
+  fi
+
+  if git show-ref -q --verify refs/remotes/origin/master; then
+    destinations+=("master")
+  fi
+
   if [[ "${#destinations[@]}" -eq 0 ]]; then
-    echo "No supported version branch sits above $base. Nothing to pick."
+    echo "No branch sits above $base. Nothing to pick."
     return 0
   fi
 
@@ -266,7 +300,7 @@ run_merged_pull_request() {
         record "$destination" "Holds the change already"
         ;;
       conflict)
-        if open_conflict_pull_request "$destination" "$hash" "$title" "$author"; then
+        if open_conflict_pull_request "$destination" "$hash" "$title" "$author" "$author_id"; then
           record "$destination" "Conflict, resolve it in $CONFLICT_URL"
         else
           record "$destination" "Conflict, and the pull request for it failed. See $RUN_URL"
@@ -280,7 +314,7 @@ run_merged_pull_request() {
     esac
   done
 
-  BODY="### Cherry-pick to later version branches
+  BODY="### Cherry-pick to later branches
 
 | Branch | Result |
 | ------ | ------ |
