@@ -116,7 +116,7 @@ open_conflict_pull_request() {
     git checkout -q -B "$branch" "origin/$destination" || return 1
 
     if ! git cherry-pick -x "$hash"; then
-      # A delete that conflicts writes no marker, so the body names every conflicted path.
+      # A delete that conflicts writes no marker, so the comment names every conflicted path.
       conflicted=$(git -c core.quotePath=false diff --name-only --diff-filter=U)
 
       # `-u` skips the nested `dot-github` checkout. `--allow-empty` covers a conflicting delete.
