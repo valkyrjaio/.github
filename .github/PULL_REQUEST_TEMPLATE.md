@@ -48,7 +48,8 @@ Writing your changes list:
 - Bold the file path or component, then say what changed.
 - Example: **`_release.yml`** — marks a release candidate as a prerelease
 
-Put an `x` in all the boxes that apply in the types of changes section.
+Put an `x` in all the boxes that apply in the types of changes section. Check
+the carry forward box only when the change must not reach later branches.
 
 By submitting a PR you grant the project the right to include and distribute
 your written code under the MIT license.
@@ -69,6 +70,10 @@ Delete this entire comment block before submitting.
 - [ ] Deprecation _(breaking change which removes functionality)_
 - [ ] Breaking change _(fix or feature that would cause existing functionality to change)_
 - [ ] Documentation improvement
+
+## Carry forward
+
+- [ ] Keep this change on its base branch _(skip the automatic cherry-pick to later branches and master)_
 
 ## Changes
 
