@@ -1,6 +1,12 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.27.0...26.x)
+## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.28.0...26.x)
+
+## [v26.28.0](https://github.com/valkyrjaio/.github/compare/v26.27.0...v26.28.0) - 2026-12-15
+
+* [Workflow] refactor: Extract the Java example source copy by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/376
+* [Workflow] feat: Pick a merged pull request to master as well by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/377
+* [Workflow] feat: Give master its own automation, and keep automation off the cherry-pick by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/378
 
 ## [v26.27.0](https://github.com/valkyrjaio/.github/compare/v26.26.10...v26.27.0) - 2026-12-14
 
