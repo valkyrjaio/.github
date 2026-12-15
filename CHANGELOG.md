@@ -1,6 +1,11 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.26.10...26.x)
+## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.27.0...26.x)
+
+## [v26.27.0](https://github.com/valkyrjaio/.github/compare/v26.26.10...v26.27.0) - 2026-12-14
+
+* [Workflow] refactor: Extract the CI tool run loops by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/374
+* [Workflow] feat: Pick a merged pull request to the later version branches by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/375
 
 ## [v26.26.10](https://github.com/valkyrjaio/.github/compare/v26.26.9...v26.26.10) - 2026-12-11
 
