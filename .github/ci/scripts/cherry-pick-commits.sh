@@ -210,7 +210,7 @@ run_manual() {
 }
 
 run_merged_pull_request() {
-  local pr_json merged base hash title author author_id author_type head_ref labels pr_body automated
+  local pr_json merged base hash title author author_id author_type head_ref labels pr_body
   local base_major branch major destination
   local destinations=()
 
@@ -237,11 +237,10 @@ run_merged_pull_request() {
     *) ;;
   esac
 
-  # Automation opens its own pull request on each version branch, so only the top branch's
-  # change carries forward, to master.
-  automated=""
+  # Automation opens its own pull request on each version branch and on master.
   if [[ "$author_type" == "Bot" ]] || [[ "$head_ref" == deps/* ]]; then
-    automated="yes"
+    echo "#$PR_NUMBER is automation. Nothing to pick."
+    return 0
   fi
 
   # The label must exist before an author can put it on the next pull request.
@@ -274,11 +273,6 @@ run_merged_pull_request() {
       destinations+=("$branch")
     fi
   done < <(git for-each-ref --format='%(refname:lstrip=3)' refs/remotes/origin/ | sort -n)
-
-  if [[ -n "$automated" ]] && [[ "${#destinations[@]}" -gt 0 ]]; then
-    echo "#$PR_NUMBER is automation on $base, below the top version branch. Nothing to pick."
-    return 0
-  fi
 
   if git show-ref -q --verify refs/remotes/origin/master; then
     destinations+=("master")

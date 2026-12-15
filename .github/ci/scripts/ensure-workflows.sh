@@ -779,8 +779,11 @@ while IFS= read -r REPO_NAME; do
     fi
   done <<< "$ALL_BRANCHES"
 
+  # Master takes the same maintenance as each supported version branch.
   if [[ -z "$BASE_BRANCHES" ]]; then
     BASE_BRANCHES="master"
+  elif grep -qx master <<< "$ALL_BRANCHES"; then
+    BASE_BRANCHES="$BASE_BRANCHES"$'\n'"master"
   fi
 
   # Which required-workflows/<lang>/ directory this repo draws from.

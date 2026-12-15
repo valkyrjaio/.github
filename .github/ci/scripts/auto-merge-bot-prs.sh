@@ -302,15 +302,14 @@ sweep_once() {
         continue
       fi
 
-      # Release branches only. A release is never cut from master, and
-      # nothing should land there unattended either.
-      if [[ ! "$BASE_BRANCH" =~ ^([0-9]+)\.x$ ]]; then
+      # Master takes the same maintenance as each supported version branch.
+      if [[ "$BASE_BRANCH" =~ ^([0-9]+)\.x$ ]]; then
+        if [[ -n "$SUPPORTED_VERSIONS" ]] && [[ ! "${BASH_REMATCH[1]}" =~ $SUPPORTED_VERSIONS ]]; then
+          echo "  #$PR_NUMBER targets unsupported $BASE_BRANCH, skipping."
+          continue
+        fi
+      elif [[ "$BASE_BRANCH" != "master" ]]; then
         echo "  #$PR_NUMBER targets $BASE_BRANCH, skipping."
-        continue
-      fi
-
-      if [[ -n "$SUPPORTED_VERSIONS" ]] && [[ ! "${BASH_REMATCH[1]}" =~ $SUPPORTED_VERSIONS ]]; then
-        echo "  #$PR_NUMBER targets unsupported $BASE_BRANCH, skipping."
         continue
       fi
 
