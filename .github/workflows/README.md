@@ -1612,7 +1612,8 @@ A pick that conflicts opens a pull request against the destination. Its branch i
 request carries the `cherry-pick-conflict` label, and the workflow assigns it to the author of the
 merged pull request. The squash merge copies the description into the commit body, so the
 description holds only the `cherry picked from` line and a `Co-authored-by` trailer for that author.
-A comment on the pull request lists the conflicted paths. Resolve the markers on that branch, then
+A comment on the pull request lists the conflicted paths. When an earlier run made the branch,
+the comment lists no paths, so compare the branch with the merged pull request. Resolve the markers on that branch, then
 merge it.
 
 The workflow then comments on the merged pull request, with the result for each destination. The run
