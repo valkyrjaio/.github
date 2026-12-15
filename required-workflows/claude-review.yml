@@ -11,7 +11,7 @@ concurrency:
 jobs:
   claude-review:
     name: Claude Review
-    uses: valkyrjaio/.github/.github/workflows/_claude-review.yml@82b80c0541b48446c91b1ddb44d88d4367489349
+    uses: valkyrjaio/.github/.github/workflows/_claude-review.yml@5e611be2e5a141a84aced29d2046b0c800156444
     permissions:
       contents: read
       pull-requests: write
