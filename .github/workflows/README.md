@@ -242,12 +242,10 @@ sweep dispatched every repository at once in `gh repo list` order, so `sindri`
 released before or after `valkyrja` by chance. When it lost the toss it either
 shipped against a stale framework or failed its outdated-dependency gate.
 
-It **never dispatches to `master`.** The sibling cross-repo sweeps fall back to
-`master` when a repo has no version branch; this one skips the repo instead, because a
-release must never be cut from `master` — that is where the next year is prepared, and
-`rc` is the only release type that comes from there. Keeping `master` out of reach here
-is what makes the RC path unreachable from automation by construction rather than by a
-conditional.
+A release slot **never dispatches to `master`.** A release must never be cut from `master`,
+because that is where the next year is prepared, and `rc` is the only release type that comes from
+there. A dependency slot dispatches to `master` as well as to each supported version branch, so
+`master` takes the same dependency updates.
 
 A dispatched run still decides for itself whether to release: `auto` exits without
 releasing when nothing is pending, so quiet branches cost a workflow run and produce
@@ -514,16 +512,14 @@ Behavior:
 - Iterates all non-archived repos in the org. It excludes `.github`, because the
   release above already pinned that repository's own references.
 - For each repo: targets all supported `??.x` branches (filtered by
-  `SUPPORTED_VERSIONS`). Falls back to `master` only if no supported version
-  branches exist in that repo.
-- **`master` is intentionally skipped when version branches exist.** Master
-  receives the change through the cherry-pick from the top version branch —
-  not via a direct dependency PR.
+  `SUPPORTED_VERSIONS`), and `master` when it exists.
+- **`master` takes its own pull request.** Each branch receives its own update,
+  because each branch can pin a different release.
 - Scans every workflow file for `valkyrjaio/.github/.github/workflows/*@<sha>`.
 - Updates the SHA to the latest stable release's commit SHA.
 - Creates a PR per base branch, named for the source repo
   (`deps/update-.github-workflow-refs-26.x` for version branches,
-  `deps/update-.github-workflow-refs` for master fallback).
+  `deps/update-.github-workflow-refs` for master).
 - If branch creation or file update is blocked by a ruleset, logs a clean
   message and continues — treats protection as expected, not a failure.
 - If a PR already exists for that branch, skips PR creation (does not force
@@ -1422,7 +1418,7 @@ Trigger: cron (04:00 UTC) + `workflow_dispatch`.
 The org-level entry point for every language. Reuses
 `_auto-release-supported-versions.yml` with a single `all-deps` slot naming
 every cohort, so one pass dispatches each repo's own `update-dependencies`
-workflow on every supported `??.x` branch.
+workflow on every supported `??.x` branch and on `master`.
 
 It names the slot rather than resolving it from the fired cron, so a scheduled
 run and a manual one take the same path — a one-slot table has no second slot
@@ -1447,7 +1443,8 @@ Trigger: `workflow_dispatch`.
 PHP-only fan-out, kept for a manual run against the PHP repos alone. Delegates
 to `_php-update-dependencies-across-repos.yml`, which iterates every
 non-archived `*-php` repo and triggers that repo's own `update-dependencies`
-workflow across its supported `??.x` branches (per `SUPPORTED_VERSIONS`).
+workflow across its supported `??.x` branches (per `SUPPORTED_VERSIONS`) and
+`master`.
 
 `update-dependencies-all-repos.yml` is the org-level entry point for every
 language, and it runs on a schedule. Reach for this one only when the target is
@@ -1501,7 +1498,7 @@ A pull request merges only when **all** of the following hold:
 | ------------- | ------------------------------------------------------------------- |
 | Author        | Matches the `bot-login` input exactly, and is a bot                 |
 | Title root    | Listed in the `types` input (`Dependency`, `Workflow`)              |
-| Base branch   | A `??.x` branch matching `SUPPORTED_VERSIONS` — never `master`      |
+| Base branch   | A `??.x` branch matching `SUPPORTED_VERSIONS`, or `master`          |
 | Head branch   | Begins with `deps/`                                                 |
 | Changed files | Every path falls inside that type's allowlist                       |
 | Status checks | Every context the branch's ruleset requires has concluded `SUCCESS` |
@@ -1590,16 +1587,12 @@ is set, because `master` then holds commits of its own.
 
 The merge trigger skips four kinds of pull request:
 
-| Pull request                                                            | Why it is skipped                                    |
-| ----------------------------------------------------------------------- | ---------------------------------------------------- |
-| Opened by a bot, or from a `deps/` branch, below the top version branch | Automation opens its own pull request on each branch |
-| Head branch starts with `cherry-pick/`                                  | The pull request is a pick already                   |
-| Carries the `no-cherry-pick` label                                      | The author keeps the change on its base branch only  |
-| Checks "Keep this change on its base branch" in its body                | The author keeps the change on its base branch only  |
-
-A bot or `deps/` pull request into the top version branch goes to `master` only. The dependency and
-workflow-reference sweeps skip `master` while version branches exist, so this pick keeps `master`
-current.
+| Pull request                                             | Why it is skipped                                                    |
+| -------------------------------------------------------- | -------------------------------------------------------------------- |
+| Opened by a bot, or from a `deps/` branch                | Automation opens its own pull request on each branch and on `master` |
+| Head branch starts with `cherry-pick/`                   | The pull request is a pick already                                   |
+| Carries the `no-cherry-pick` label                       | The author keeps the change on its base branch only                  |
+| Checks "Keep this change on its base branch" in its body | The author keeps the change on its base branch only                  |
 
 A person's pull request goes forward from any version branch, a dependency fix on a lower branch
 included. Check the box or set the label when the change must stay on its base branch.

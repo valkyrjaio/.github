@@ -11,8 +11,9 @@
 #
 # The day is divided into slots. Each slot dispatches one action — a
 # dependency refresh or a release — to one cohort of repositories, on every
-# `??.x` branch whose major matches SUPPORTED_VERSIONS. It never dispatches to
-# `master`, because a release is never cut from `master`.
+# `??.x` branch whose major matches SUPPORTED_VERSIONS. A dependency refresh also
+# runs on `master`. A release never does, because a release is never cut from
+# `master`.
 #
 # The release slots carry the day's plan, and a release refreshes its own
 # dependencies as its first step. No slot refreshes them beforehand, and no
@@ -286,8 +287,8 @@ wait_for_dispatch() {
   if [[ -n "$run_id" ]]; then echo "timeout"; else echo "missing"; fi
 }
 
-release_branches_for() {
-  local repo="$1" all b major out=""
+action_branches_for() {
+  local repo="$1" action="$2" all b major out=""
 
   # Warning: read the exit status. `gh api --jq` leaves an error body unfiltered, so a
   # failed read arrives as JSON that matches no branch pattern below — and an empty result
@@ -310,12 +311,12 @@ release_branches_for() {
     fi
   done <<< "$all"
 
-  # Deliberately no fallback to master. The sibling sweeps fall back to it
-  # when a repo has no version branch, but a release must never be cut from
-  # master: master is where the next year is prepared, and `rc` is the only
-  # release type that comes from there. Keeping master out of reach here is
-  # what makes the RC path unreachable from automation by construction
-  # rather than by a conditional someone could get wrong.
+  # A release never runs on master, where `rc` is the only release type. A dependency refresh
+  # is not a release, so it runs on master as well.
+  if [[ "$action" == "deps" ]] && grep -qx master <<< "$all"; then
+    out="$out"$'\n'"master"
+  fi
+
   printf '%s' "$out"
 }
 
@@ -385,7 +386,7 @@ while IFS= read -r REPO_NAME; do
     echo "$ORG/$REPO_NAME: could not check for $ACTION_WORKFLOW, dispatching anyway: $WORKFLOW_ERR"
   fi
 
-  if ! BRANCHES=$(release_branches_for "$REPO_NAME"); then
+  if ! BRANCHES=$(action_branches_for "$REPO_NAME" "$SLOT_ACTION"); then
     echo "$ORG/$REPO_NAME: could not read the branch list. This fails the slot."
     UNREADABLE_BRANCHES=$((UNREADABLE_BRANCHES + 1))
     UNREADABLE_BRANCH_REPOS="$UNREADABLE_BRANCH_REPOS"$'\n'"$REPO_NAME"
