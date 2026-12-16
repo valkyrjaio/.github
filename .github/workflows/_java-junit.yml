@@ -16,10 +16,13 @@ on:
           The repository's own source globs, one per line and unquoted. The filter spec is derived
           from these plus the CI directory, so a caller declares its sources once. Ignored when
           `paths` is given.
+          A caller must give this input or `paths`.
         type: string
         default: ''
       paths:
-        description: 'Path filters in dorny/paths-filter format (must define ci and files keys)'
+        description: >
+          Path filters in dorny/paths-filter format (must define ci and files keys). A caller must
+          give this input or `source-paths`.
         type: string
         default: ''
       copy-example-sources:

@@ -47,6 +47,7 @@ on:
           The repository's own source globs, one per line and unquoted — for example
           `src/**/*.php`. The filter spec is derived from these plus the CI directory, so a caller
           declares its sources once. Ignored when `paths` is given.
+          A caller must give this input or `paths`.
         type: string
         default: ''
       paths:
@@ -55,6 +56,7 @@ on:
           Must define two keys: "ci" (the CI config files) and "files" (all files that should
           trigger the check). The "ci" key controls whether the base-branch CI directory is
           fetched; "files" controls whether the expensive steps run at all.
+          A caller must give this input or `source-paths`.
         type: string
         default: ''
     secrets:
