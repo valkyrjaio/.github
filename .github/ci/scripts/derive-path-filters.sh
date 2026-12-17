@@ -69,7 +69,8 @@ fi
   printf '%s\n' "$CONFIG"
   echo 'files:'
   printf '%s\n' "$CONFIG"
-  # The test vector pin decides what the tests check, so a change to the pin runs them.
+  # The test vector pin decides what a test suite checks. Every workflow with a path filter
+  # reads this spec, so a change to the pin runs the gated steps of each of them.
   printf "  - 'parity.json'\n"
   printf '%s\n' "$GLOBS"
   echo 'PATH_FILTERS_EOF'
