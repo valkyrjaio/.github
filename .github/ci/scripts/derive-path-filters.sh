@@ -22,6 +22,12 @@
 # request that changes sources alone would then skip every expensive step and
 # report success. The script fails when no line holds a glob.
 #
+# A workflow that runs this script must gate the step on an empty `paths`. An
+# empty SOURCE_PATHS then means the caller gave neither input, and this script
+# holds that rule for every workflow with a path filter. The message names the
+# `paths` and `source-paths` inputs, which is what a caller gives, rather than
+# the environment variable a guard would name.
+#
 # Reads CI_DIR, SOURCE_PATHS, and GITHUB_OUTPUT from the environment.
 # ADDITIONAL_DIR is optional, and a workflow that takes no
 # `additional-directory` input leaves it unset.
@@ -37,7 +43,12 @@
 set -e
 
 : "${CI_DIR:?CI_DIR must name the CI directory}"
-: "${SOURCE_PATHS:?SOURCE_PATHS must name the source globs}"
+
+if [[ -z "$SOURCE_PATHS" ]]; then
+  # shellcheck disable=SC2016 # The backticks are Markdown, not a command substitution.
+  echo 'One of `paths` or `source-paths` is required.' >&2
+  exit 1
+fi
 
 CONFIG=$(
   printf "  - '%s/**'\n" "$CI_DIR"

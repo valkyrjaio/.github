@@ -82,8 +82,6 @@ jobs:
         env:
           TOOL: ${{ inputs.tool }}
           CI_DIRECTORY: ${{ inputs.ci-directory }}
-          PATHS: ${{ inputs.paths }}
-          SOURCE_PATHS: ${{ inputs.source-paths }}
         run: dot-github/.github/ci/scripts/resolve-java-ci-tool-defaults.sh
 
       - name: Derive the path filters

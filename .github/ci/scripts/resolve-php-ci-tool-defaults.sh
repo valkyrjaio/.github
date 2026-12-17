@@ -12,21 +12,17 @@
 # Resolves what the job needs to run one PHP CI tool and to report it: the CI
 # directory, the Composer script, the comment marker, and the failure comment.
 #
-# Reads TOOL, one of PATHS or SOURCE_PATHS, and GITHUB_OUTPUT from the
-# environment. CI_DIRECTORY and RUN_SCRIPT override the tool's own defaults,
-# and both are optional.
+# Reads TOOL and GITHUB_OUTPUT from the environment. CI_DIRECTORY and
+# RUN_SCRIPT override the tool's own defaults, and both are optional.
 #
 # Writes ci-directory, run-script, marker, and comment to GITHUB_OUTPUT.
 #
-# TOOL, PATHS, and SOURCE_PATHS carry no `:?` guard. The case below fails on an
-# unknown or empty TOOL, and it prints the value it got with the values it
-# accepts. The check under the case fails when PATHS and SOURCE_PATHS are both
-# empty. That message names the `paths` and `source-paths` inputs, which is what
-# a caller gives, rather than the environment variable a guard would name.
+# TOOL carries no `:?` guard. The case below fails on an unknown or empty TOOL,
+# and it prints the value it got with the values it accepts.
 #
 # Usage:
 #
-#     GITHUB_OUTPUT=/dev/stdout TOOL=phpstan SOURCE_PATHS='src/**/*.php' \
+#     GITHUB_OUTPUT=/dev/stdout TOOL=phpstan \
 #         .github/ci/scripts/resolve-php-ci-tool-defaults.sh
 # ---------------------------------------------------------------------------
 
@@ -55,12 +51,6 @@ if [[ "$FIXABLE" -eq 1 ]]; then
   REMEDY="Please run \`composer $FIX\` locally and commit the changes."
 else
   REMEDY="Please run \`composer $FIX\` locally, fix all the issues, and commit the changes."
-fi
-
-if [[ -z "$PATHS" ]] && [[ -z "$SOURCE_PATHS" ]]; then
-  # shellcheck disable=SC2016 # The backticks are Markdown, not a command substitution.
-  echo 'One of `paths` or `source-paths` is required.'
-  exit 1
 fi
 
 {

@@ -100,8 +100,6 @@ jobs:
           TOOL: ${{ inputs.tool }}
           CI_DIRECTORY: ${{ inputs.ci-directory }}
           RUN_SCRIPT: ${{ inputs.run-script }}
-          PATHS: ${{ inputs.paths }}
-          SOURCE_PATHS: ${{ inputs.source-paths }}
         run: dot-github/.github/ci/scripts/resolve-php-ci-tool-defaults.sh
 
       - name: Derive the path filters
