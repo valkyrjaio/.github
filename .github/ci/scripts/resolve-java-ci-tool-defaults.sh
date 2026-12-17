@@ -13,21 +13,17 @@
 # directory, the Gradle task, and the failure comment. The job builds the
 # comment marker from its own input, so this script writes none.
 #
-# Reads TOOL, one of PATHS or SOURCE_PATHS, and GITHUB_OUTPUT from the
-# environment. CI_DIRECTORY overrides the tool's own CI directory, and it is
-# optional.
+# Reads TOOL and GITHUB_OUTPUT from the environment. CI_DIRECTORY overrides the
+# tool's own CI directory, and it is optional.
 #
 # Writes ci-directory, task, and comment to GITHUB_OUTPUT.
 #
-# TOOL, PATHS, and SOURCE_PATHS carry no `:?` guard. The case below fails on an
-# unknown or empty TOOL, and it prints the value it got with the values it
-# accepts. The check under the case fails when PATHS and SOURCE_PATHS are both
-# empty. That message names the `paths` and `source-paths` inputs, which is what
-# a caller gives, rather than the environment variable a guard would name.
+# TOOL carries no `:?` guard. The case below fails on an unknown or empty TOOL,
+# and it prints the value it got with the values it accepts.
 #
 # Usage:
 #
-#     GITHUB_OUTPUT=/dev/stdout TOOL=spotless SOURCE_PATHS='src/**/*.java' \
+#     GITHUB_OUTPUT=/dev/stdout TOOL=spotless \
 #         .github/ci/scripts/resolve-java-ci-tool-defaults.sh
 # ---------------------------------------------------------------------------
 
@@ -62,12 +58,6 @@ case "$TOOL" in
     exit 1
     ;;
 esac
-
-if [[ -z "$PATHS" ]] && [[ -z "$SOURCE_PATHS" ]]; then
-  # shellcheck disable=SC2016 # The backticks are Markdown, not a command substitution.
-  echo 'One of `paths` or `source-paths` is required.'
-  exit 1
-fi
 
 {
   echo "ci-directory=$CI_DIR"
