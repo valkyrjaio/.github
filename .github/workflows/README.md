@@ -152,7 +152,7 @@ than the reverse.
 `auto-release-supported-versions.yml` divides the day into slots. Each slot
 dispatches one action — a dependency refresh or a release — to one cohort of
 repositories, on every `??.x` branch whose major matches `SUPPORTED_VERSIONS`.
-A refresh also dispatches to `master`, and a release never does. A release
+A refresh also dispatches to `master` when the repository has one. A release
 dispatch runs the repo's own `release-new-version.yml` with `bump: auto`; a
 refresh runs its `update-dependencies.yml`. Manual dispatch
 takes a `slot` to run, plus `dry_run` and a single-`repo` target.
