@@ -14,9 +14,9 @@
 # once, so one correction reaches all of them.
 #
 # Both keys share the CI config that decides the tool's behavior, and `files`
-# adds the test vector pin and the repository's own sources on top. `ci` controls whether the
-# base-branch CI directory is restored, and `files` whether the expensive steps
-# run at all.
+# adds the test vector pin and the repository's own sources on top. `ci`
+# controls whether the base-branch CI directory is restored, and `files`
+# whether the expensive steps run at all.
 #
 # A spec with no source glob matches only a change to the CI config. A pull
 # request that changes sources alone would then skip every expensive step and

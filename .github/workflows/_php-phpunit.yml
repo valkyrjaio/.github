@@ -46,7 +46,8 @@ on:
         description: >
           The repository's own source globs, one per line and unquoted — for example
           `src/**/*.php`. The filter spec is derived from these plus the CI directory, so a caller
-          declares its sources once. Ignored when `paths` is given.
+          declares its sources once. The spec also holds `parity.json`, so a change to the test
+          vector pin runs the tests. Ignored when `paths` is given.
           A caller must give this input or `paths`.
         type: string
         default: ''
