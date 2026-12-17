@@ -1160,9 +1160,16 @@ re-checked on each push, so a labeled pull request keeps getting reviewed while
 the label stays on, and stops the moment it comes off. Nothing is reviewed
 automatically, whoever opens it.
 
-**Apply the label when you open the pull request** — `gh pr create --label
-claude-review`, or tick it in the creation form. The review then starts at once,
-on the `opened` event.
+**Open the pull request as a draft, then add the label, then mark it ready.**
+`gh pr create --label` applies the label after the pull request opens, so the
+`opened` event can arrive without the label, and the review then skips. The
+`ready_for_review` event carries the label, so the review runs once:
+
+```bash
+gh pr create --draft --base 26.x --title "…" --body-file …
+gh pr edit 123 --add-label claude-review
+gh pr ready 123
+```
 
 Warning: applying the label to a pull request that is already open does not start
 a review by itself. The trigger does not list `labeled`, because
