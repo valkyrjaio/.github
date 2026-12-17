@@ -1,6 +1,12 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.28.0...26.x)
+## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.28.1...26.x)
+
+## [v26.28.1](https://github.com/valkyrjaio/.github/compare/v26.28.0...v26.28.1) - 2026-12-17
+
+* [Workflow] docs: State that one path filter input is required by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/380
+* [Workflow] docs: Say a dependency refresh also reaches master by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/382
+* [Review] docs: Open a labeled pull request as a draft, then mark it ready by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/381
 
 ## [v26.28.0](https://github.com/valkyrjaio/.github/compare/v26.27.0...v26.28.0) - 2026-12-15
 
