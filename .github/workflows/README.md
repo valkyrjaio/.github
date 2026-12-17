@@ -1160,9 +1160,9 @@ re-checked on each push, so a labeled pull request keeps getting reviewed while
 the label stays on, and stops the moment it comes off. Nothing is reviewed
 automatically, whoever opens it.
 
-**Open the pull request as a draft, then add the label, then mark it ready.**
-`gh pr create --label` applies the label after the pull request opens, so the
-`opened` event can arrive without the label, and the review then skips. The
+**Open the pull request as a draft. Add the label. Then mark the pull request
+ready.** `gh pr create --label` applies the label after the pull request opens.
+The `opened` event can arrive without the label, and the review then skips. The
 `ready_for_review` event carries the label, so the review runs once:
 
 ```bash
