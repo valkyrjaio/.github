@@ -74,6 +74,18 @@ Each check has a composer script:
 | Psalm              | `composer psalm`            |
 | Rector             | `composer rector`           |
 
+A repository with a `parity.json` file reads its test vectors from a checkout
+of the `architecture` repository. Check out the commit that `parity.json` pins
+in its `vectors` key, and set `VALKYRJA_VECTORS_PATH` to that checkout before
+you run PHPUnit. The tests fail when the variable is not set, and a test fails
+when the checkout is at a different commit:
+
+```bash
+git clone https://github.com/valkyrjaio/architecture.git ../architecture-vectors
+git -C ../architecture-vectors checkout "$(jq -r .vectors parity.json)"
+VALKYRJA_VECTORS_PATH="$(cd ../architecture-vectors && pwd)" composer phpunit
+```
+
 Use `composer phpunit-coverage` instead of `composer phpunit` to read the
 coverage report per file. The terminal output omits a file in which nothing
 ran, so open the report that `.github/ci/phpunit/coverage-html/` holds to
