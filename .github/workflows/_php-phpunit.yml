@@ -162,6 +162,10 @@ jobs:
           custom-cache-suffix: $(date -u "+%Y-%m")
           working-directory: ${{ inputs.additional-directory }}
 
+      - name: Check out the test vectors
+        if: steps.changes.outputs.files == 'true'
+        run: dot-github/.github/ci/scripts/checkout-test-vectors.sh
+
       - name: Make build logs dir
         if: steps.changes.outputs.files == 'true'
         run: mkdir -p ${{ inputs.ci-directory }}/build/logs
