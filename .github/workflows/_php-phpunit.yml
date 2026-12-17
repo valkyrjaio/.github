@@ -55,7 +55,8 @@ on:
           YAML filter spec for dorny/paths-filter.
           Must define two keys: "ci" (the CI config files) and "files" (all files that should
           trigger the check). The "ci" key controls whether the base-branch CI directory is
-          fetched; "files" controls whether the expensive steps run at all.
+          fetched; "files" controls whether the expensive steps run at all. A repository with a
+          `parity.json` lists it under "files", so a change to the test vector pin runs the tests.
           A caller must give this input or `source-paths`.
         type: string
         default: ''
@@ -164,7 +165,10 @@ jobs:
 
       - name: Check out the test vectors
         if: steps.changes.outputs.files == 'true'
-        run: dot-github/.github/ci/scripts/checkout-test-vectors.sh
+        uses: ./dot-github/.github/actions/run-script
+        with:
+          script: checkout-test-vectors.sh
+          expected-ref: ${{ job.workflow_sha }}
 
       - name: Make build logs dir
         if: steps.changes.outputs.files == 'true'

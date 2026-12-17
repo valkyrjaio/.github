@@ -15,7 +15,9 @@
 # `parity.json` consumes no vectors, and the script does nothing.
 #
 # The pin is a full commit SHA, so every run of one commit of the repository
-# tests against the same vectors.
+# tests against the same vectors. GitHub serves a commit by its SHA only while
+# a branch or a tag reaches the commit, so a pin names a commit on a version
+# branch of the architecture repository.
 #
 # Reads GITHUB_ENV and RUNNER_TEMP from the environment.
 #
@@ -24,9 +26,12 @@
 #     .github/ci/scripts/checkout-test-vectors.sh
 # ---------------------------------------------------------------------------
 
-# A bare `run:` step invokes this script, so it sets `set -e`.
+# The `run-script` action invokes this script, so it sets `set -euo pipefail`.
 # `.github/workflows/README.md` holds the rule for each family, under Scripts.
-set -e
+set -euo pipefail
+
+: "${GITHUB_ENV:?GITHUB_ENV must name the file that exports a variable to later steps}"
+: "${RUNNER_TEMP:?RUNNER_TEMP must name the directory for the checkout}"
 
 ARCHITECTURE_REPOSITORY='https://github.com/valkyrjaio/architecture.git'
 MANIFEST='parity.json'
@@ -45,7 +50,7 @@ fi
 
 destination="$RUNNER_TEMP/architecture-vectors"
 
-# A fetch of one commit by its SHA reads no branch, so the pin holds after the branch moves on.
+# A fetch of one commit by its SHA reads no branch, so the pin holds after the branch moves past it.
 git init --quiet "$destination"
 git -C "$destination" fetch --quiet --depth 1 "$ARCHITECTURE_REPOSITORY" "$pin"
 git -C "$destination" checkout --quiet FETCH_HEAD
