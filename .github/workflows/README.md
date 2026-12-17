@@ -122,8 +122,8 @@ changes. See
 | `rc`      | `master` only | `v27.0.0-RC1` | Pre-release for next unreleased major                            |
 
 `yearly` and `rc` are **manual only** — a year boundary is a decision, not
-something the commit log can express, and the scheduled sweep never dispatches to
-`master`.
+something the commit log can express, and the scheduled sweep never dispatches a
+release to `master`.
 
 ### How `auto` resolves
 
@@ -152,8 +152,9 @@ than the reverse.
 `auto-release-supported-versions.yml` divides the day into slots. Each slot
 dispatches one action — a dependency refresh or a release — to one cohort of
 repositories, on every `??.x` branch whose major matches `SUPPORTED_VERSIONS`.
-A release dispatch runs the repo's own `release-new-version.yml` with
-`bump: auto`; a refresh runs its `update-dependencies.yml`. Manual dispatch
+A refresh also dispatches to `master` when the repository has one. A release
+dispatch runs the repo's own `release-new-version.yml` with `bump: auto`; a
+refresh runs its `update-dependencies.yml`. Manual dispatch
 takes a `slot` to run, plus `dry_run` and a single-`repo` target.
 
 #### The slot plan
