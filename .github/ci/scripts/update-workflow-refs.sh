@@ -164,14 +164,26 @@ while IFS= read -r REPO_NAME; do
 
         # GitHub closes the pull request of a deleted branch some time later, so the lookup below
         # would still find it open. Close it first.
-        STALE_PRS=$(gh pr list --repo "$ORG/$REPO_NAME" --state open --head "$UPDATE_BRANCH" \
-          --json number --jq '.[].number' 2>/dev/null || true)
+        if ! STALE_PRS=$(gh pr list --repo "$ORG/$REPO_NAME" --state open --head "$UPDATE_BRANCH" \
+          --json number --jq '.[].number' 2>/dev/null); then
+          skip_repo "$REPO_NAME" "Could not list the pull requests of the stale $UPDATE_BRANCH"
+          continue
+        fi
+
+        CLOSE_FAILED=""
         while IFS= read -r STALE_PR; do
           [[ -z "$STALE_PR" ]] && continue
-          if ! gh pr close "$STALE_PR" --repo "$ORG/$REPO_NAME" >/dev/null 2>&1; then
-            echo "  [$BASE_BRANCH] Could not close PR #$STALE_PR"
+          if ! gh pr close "$STALE_PR" --repo "$ORG/$REPO_NAME" \
+            --comment "$BASE_BRANCH moved past this branch, so a new pull request replaces this one." \
+            >/dev/null 2>&1; then
+            CLOSE_FAILED="$STALE_PR"
           fi
         done <<< "$STALE_PRS"
+
+        if [[ -n "$CLOSE_FAILED" ]]; then
+          skip_repo "$REPO_NAME" "Could not close PR #$CLOSE_FAILED of the stale $UPDATE_BRANCH"
+          continue
+        fi
 
         DELETE_ERR=$(gh api --method DELETE "repos/$ORG/$REPO_NAME/git/refs/heads/$UPDATE_BRANCH" \
           2>&1 >/dev/null || true)

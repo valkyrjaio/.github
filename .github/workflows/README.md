@@ -524,10 +524,10 @@ Behavior:
 - If a PR already exists for that branch, skips PR creation (does not force
   push).
 - If the update branch is behind its base, closes its pull request and deletes
-  it. A branch that is behind can conflict, and a conflicted pull request runs
+  the branch. A branch that is behind can conflict, and a conflicted pull request runs
   no checks, so it never merges. The run builds the branch again from the base,
   and opens a new pull request, only when a file still needs the update. A
-  delete that fails fails the job.
+  close or a delete that fails fails the job.
 
 ### Updating refs manually
 
