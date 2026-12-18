@@ -25,9 +25,10 @@ Get Started
 Learn More
 ----------
 
-[valkyrja.io][valkyrja url] · [Contributing][contributing url] · [Vocabulary][vocabulary url] · [Security][security url]
+[valkyrja.io][valkyrja url] · [Documentation][docs site url] · [Contributing][contributing url] · [Vocabulary][vocabulary url] · [Security][security url]
 
 [valkyrja url]: https://valkyrja.io
+[docs site url]: https://docs.valkyrja.io
 [valkyrja-php url]: https://github.com/valkyrjaio/valkyrja-php
 [valkyrja-java url]: https://github.com/valkyrjaio/valkyrja-java
 [valkyrja-go url]: https://github.com/valkyrjaio/valkyrja-go
