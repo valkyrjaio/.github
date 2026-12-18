@@ -170,12 +170,13 @@ while IFS= read -r REPO_NAME; do
           continue
         fi
 
+        CLOSE_NOTE="$BASE_BRANCH moved past this branch."
+        CLOSE_NOTE+=" A new pull request opens if a reference still needs the update."
         CLOSE_FAILED=""
         while IFS= read -r STALE_PR; do
           [[ -z "$STALE_PR" ]] && continue
           if ! gh pr close "$STALE_PR" --repo "$ORG/$REPO_NAME" \
-            --comment "$BASE_BRANCH moved past this branch, so a new pull request replaces this one." \
-            >/dev/null 2>&1; then
+            --comment "$CLOSE_NOTE" >/dev/null 2>&1; then
             CLOSE_FAILED="$STALE_PR"
           fi
         done <<< "$STALE_PRS"
