@@ -7,7 +7,7 @@ on:
 
 jobs:
   update-dependencies:
-    uses: valkyrjaio/.github/.github/workflows/_java-update-dependencies.yml@b3913ff4a3fe61dfde466812a5193c9e1b7600da
+    uses: valkyrjaio/.github/.github/workflows/_java-update-dependencies.yml@7413ee4f9a940512c4a4c3250bd45608a908af15
     secrets:
       VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
       VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
