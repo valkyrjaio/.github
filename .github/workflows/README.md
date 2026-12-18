@@ -523,6 +523,10 @@ Behavior:
   message and continues — treats protection as expected, not a failure.
 - If a PR already exists for that branch, skips PR creation (does not force
   push).
+- If the update branch is behind its base, deletes it and builds it again from
+  the base. A branch that is behind can conflict, and a conflicted pull request
+  runs no checks, so it never merges. The delete closes the old pull request,
+  and the run opens a new one when a file still needs the update.
 
 ### Updating refs manually
 

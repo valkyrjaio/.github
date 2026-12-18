@@ -146,6 +146,29 @@ while IFS= read -r REPO_NAME; do
     BRANCH_EXISTS=$(gh api "repos/$ORG/$REPO_NAME/git/ref/heads/$UPDATE_BRANCH" \
       --jq '.object.sha' 2>/dev/null) || BRANCH_EXISTS=""
 
+    # An update branch that is behind its base can conflict with it, and a conflicted pull request
+    # runs no checks, so it never merges. Delete the branch, which closes its pull request, and
+    # build it again from the current base.
+    if [[ -n "$BRANCH_EXISTS" ]]; then
+      BEHIND_BY=$(fetch_json "repos/$ORG/$REPO_NAME/compare/$BASE_BRANCH...$UPDATE_BRANCH" \
+        | jq -r '.behind_by // 0' 2>/dev/null || true)
+      case "$BEHIND_BY" in
+        ''|*[!0-9]*) BEHIND_BY=0 ;;
+        *) ;;
+      esac
+
+      if [[ "$BEHIND_BY" -gt 0 ]]; then
+        echo "  [$BASE_BRANCH] $UPDATE_BRANCH is $BEHIND_BY commit(s) behind, rebuilding it..."
+        DELETE_ERR=$(gh api --method DELETE "repos/$ORG/$REPO_NAME/git/refs/heads/$UPDATE_BRANCH" \
+          2>&1 >/dev/null || true)
+        if [[ -n "$DELETE_ERR" ]]; then
+          skip_repo "$REPO_NAME" "Could not delete the stale $UPDATE_BRANCH: $DELETE_ERR"
+          continue
+        fi
+        BRANCH_EXISTS=""
+      fi
+    fi
+
     FILES_UPDATED=0
     FILES_LIST=""
 
