@@ -33,6 +33,16 @@ jobs:
           fetch-depth: 0
           token: ${{ steps.generate-token.outputs.token }}
 
+      # The identity step below runs from this repository's scripts, and the default checkout
+      # above holds the repository that rebases, which a consumer repository calls this workflow
+      # for. The pinned checkout is where that step reads the script.
+      - name: Checkout the CI scripts
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: valkyrjaio/.github
+          ref: ${{ job.workflow_sha }}
+          path: dot-github
+
       - name: Get bot user ID
         id: get-bot-user-id
         env:
@@ -46,9 +56,7 @@ jobs:
         env:
           APP_SLUG: ${{ steps.generate-token.outputs.app-slug }}
           BOT_USER_ID: ${{ steps.get-bot-user-id.outputs.user-id }}
-        run: |
-          git config --global user.name "$APP_SLUG[bot]"
-          git config --global user.email "$BOT_USER_ID+$APP_SLUG[bot]@users.noreply.github.com"
+        run: dot-github/.github/ci/scripts/configure-bot-git-identity.sh
 
       - name: Backup ${{ github.ref_name }}
         run: |

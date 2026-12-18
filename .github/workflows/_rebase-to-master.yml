@@ -62,9 +62,7 @@ jobs:
         env:
           APP_SLUG: ${{ steps.generate-token.outputs.app-slug }}
           BOT_USER_ID: ${{ steps.get-bot-user-id.outputs.user-id }}
-        run: |
-          git config --global user.name "$APP_SLUG[bot]"
-          git config --global user.email "$BOT_USER_ID+$APP_SLUG[bot]@users.noreply.github.com"
+        run: dot-github/.github/ci/scripts/configure-bot-git-identity.sh
 
       - name: Validate source branch is latest major version
         uses: ./dot-github/.github/actions/run-script
