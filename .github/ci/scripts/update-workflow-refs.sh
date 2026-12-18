@@ -146,6 +146,56 @@ while IFS= read -r REPO_NAME; do
     BRANCH_EXISTS=$(gh api "repos/$ORG/$REPO_NAME/git/ref/heads/$UPDATE_BRANCH" \
       --jq '.object.sha' 2>/dev/null) || BRANCH_EXISTS=""
 
+    # An update branch that is behind its base can conflict with it, and a conflicted pull request
+    # runs no checks, so it never merges. Close its pull request and delete the branch, so the run
+    # builds both again from the current base.
+    if [[ -n "$BRANCH_EXISTS" ]]; then
+      BEHIND_BY=$(fetch_json "repos/$ORG/$REPO_NAME/compare/$BASE_BRANCH...$UPDATE_BRANCH" \
+        | jq -r '.behind_by // 0' 2>/dev/null || true)
+      case "$BEHIND_BY" in
+        '') echo "  [$BASE_BRANCH] Could not compare $UPDATE_BRANCH with $BASE_BRANCH, keeping it"
+          BEHIND_BY=0 ;;
+        *[!0-9]*) BEHIND_BY=0 ;;
+        *) ;;
+      esac
+
+      if [[ "$BEHIND_BY" -gt 0 ]]; then
+        echo "  [$BASE_BRANCH] $UPDATE_BRANCH is $BEHIND_BY commit(s) behind, rebuilding it..."
+
+        # GitHub closes the pull request of a deleted branch some time later, so the lookup below
+        # would still find it open. Close it first.
+        if ! STALE_PRS=$(gh pr list --repo "$ORG/$REPO_NAME" --state open --head "$UPDATE_BRANCH" \
+          --json number --jq '.[].number' 2>/dev/null); then
+          skip_repo "$REPO_NAME" "Could not list the pull requests of the stale $UPDATE_BRANCH"
+          continue
+        fi
+
+        CLOSE_NOTE="$BASE_BRANCH moved past this branch."
+        CLOSE_NOTE+=" A new pull request opens if a reference still needs the update."
+        CLOSE_FAILED=""
+        while IFS= read -r STALE_PR; do
+          [[ -z "$STALE_PR" ]] && continue
+          if ! gh pr close "$STALE_PR" --repo "$ORG/$REPO_NAME" \
+            --comment "$CLOSE_NOTE" >/dev/null 2>&1; then
+            CLOSE_FAILED="$STALE_PR"
+          fi
+        done <<< "$STALE_PRS"
+
+        if [[ -n "$CLOSE_FAILED" ]]; then
+          skip_repo "$REPO_NAME" "Could not close PR #$CLOSE_FAILED of the stale $UPDATE_BRANCH"
+          continue
+        fi
+
+        DELETE_ERR=$(gh api --method DELETE "repos/$ORG/$REPO_NAME/git/refs/heads/$UPDATE_BRANCH" \
+          2>&1 >/dev/null || true)
+        if [[ -n "$DELETE_ERR" ]]; then
+          skip_repo "$REPO_NAME" "Could not delete the stale $UPDATE_BRANCH: $DELETE_ERR"
+          continue
+        fi
+        BRANCH_EXISTS=""
+      fi
+    fi
+
     FILES_UPDATED=0
     FILES_LIST=""
 
