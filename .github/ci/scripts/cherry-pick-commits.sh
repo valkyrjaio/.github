@@ -47,25 +47,34 @@ RESULTS=()
 FAILED=0
 
 # Returns 0 for a pick, 1 for a conflict, 2 when the change is there already, 3 on a git failure.
-# Git leaves an empty pick in progress, so a clean status after the failure means case 2.
+# Git exits 1 for a conflict and for an empty pick, and 128 for a fatal error such as a missing
+# committer identity. An empty pick leaves a clean status, and a conflict leaves unmerged paths.
 pick_onto() {
   local destination="$1"
   local hash="$2"
+  local status=0
 
   git fetch -q origin "$destination" || return 3
   git checkout -q -B "$destination" "origin/$destination" || return 3
 
-  if git cherry-pick -x "$hash"; then
+  git cherry-pick -x "$hash" || status=$?
+
+  if [[ "$status" -eq 0 ]]; then
     return 0
   fi
 
-  if [[ -z "$(git status --porcelain --untracked-files=no)" ]]; then
+  if [[ "$status" -eq 1 ]] && [[ -z "$(git status --porcelain --untracked-files=no)" ]]; then
     git cherry-pick --skip || return 3
     return 2
   fi
 
-  git cherry-pick --abort || return 3
-  return 1
+  if [[ "$status" -eq 1 ]] && [[ -n "$(git diff --name-only --diff-filter=U)" ]]; then
+    git cherry-pick --abort || return 3
+    return 1
+  fi
+
+  git cherry-pick --abort > /dev/null 2>&1 || git reset -q --hard
+  return 3
 }
 
 # Picks and pushes, and picks again when a concurrent merge moved the destination first.
@@ -119,9 +128,9 @@ open_conflict_pull_request() {
       # A delete that conflicts writes no marker, so the comment names every conflicted path.
       conflicted=$(git -c core.quotePath=false diff --name-only --diff-filter=U)
 
-      # `-u` skips the nested `dot-github` checkout. `--allow-empty` covers a conflicting delete.
-      # The commit check wants a period on every branch commit.
-      if ! git add -u \
+      # No unmerged path means no conflict. `-u` skips the nested `dot-github` checkout,
+      # `--allow-empty` covers a conflicting delete, and the commit check wants a period.
+      if [[ -z "$conflicted" ]] || ! git add -u \
         || ! git commit -q --no-verify --allow-empty -m "$title." -m "(cherry picked from commit $hash)"; then
         git cherry-pick --abort || git reset -q --hard
         return 1
