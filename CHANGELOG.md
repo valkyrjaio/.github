@@ -1,6 +1,13 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.28.3...26.x)
+## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.29.0...26.x)
+
+## [v26.29.0](https://github.com/valkyrjaio/.github/compare/v26.28.3...v26.29.0) - 2026-12-18
+
+* [Workflow] docs: Correct why the Go build check skips the CI scripts by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/389
+* [Profile] docs: Link the documentation site by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/391
+* [PHPUnit] feat: Check out the pinned test vectors before the tests run by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/383
+* [Workflow] refactor: Extract the PHP dependency fan-out shell by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/390
 
 ## [v26.28.3](https://github.com/valkyrjaio/.github/compare/v26.28.2...v26.28.3) - 2026-12-17
 
