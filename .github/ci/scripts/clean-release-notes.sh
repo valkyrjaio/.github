@@ -14,10 +14,11 @@
 # and the script drops "Full Changelog", then "New Contributors", then the
 # "What's Changed" heading above the list.
 #
-# The first two drops run from their own line to the end, and the third drops
-# one line. The order matters either way: the line numbers come from the notes
-# as the generator wrote them, and a drop that ran first would move the lines
-# below it.
+# The line numbers come from the notes as the generator wrote them. The drop of
+# one line runs last, because it moves every line below it. A drop that ran
+# after it would begin one line too late and leave a line behind. The two drops
+# that run to the end are safe in either order, because the earlier one removes
+# everything the later one removes.
 #
 # Reads RELEASE_NOTES from the environment, and writes `notes` to
 # $GITHUB_OUTPUT.
