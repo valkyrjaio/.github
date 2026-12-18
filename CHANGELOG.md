@@ -1,6 +1,12 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.28.2...26.x)
+## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.28.3...26.x)
+
+## [v26.28.3](https://github.com/valkyrjaio/.github/compare/v26.28.2...v26.28.3) - 2026-12-17
+
+* [Workflow] fix: Rebuild a stale workflow refs branch from its base by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/387
+* [Workflow] refactor: Share the dependency update commit steps by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/386
+* [Workflow] refactor: Extract the Go version branch shell by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/388
 
 ## [v26.28.2](https://github.com/valkyrjaio/.github/compare/v26.28.1...v26.28.2) - 2026-12-17
 
