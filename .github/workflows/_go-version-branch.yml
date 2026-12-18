@@ -119,8 +119,9 @@ jobs:
       - name: Set default branch to ${{ inputs.branch }}
         env:
           GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+          BRANCH: ${{ inputs.branch }}
         run: |
-          gh api --method PATCH "repos/$GITHUB_REPOSITORY" --field default_branch="${{ inputs.branch }}"
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY" --field default_branch="$BRANCH"
 
       - name: Update LATEST_MAJOR_VERSION variable
         env:
