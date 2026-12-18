@@ -149,6 +149,20 @@ Each check is a Makefile target; `make ci` runs the full gate:
 
 `make fmt` auto-formats and `make tidy` tidies `go.mod`/`go.sum`.
 
+A repository with a `parity.json` file reads its test vectors from a checkout
+of the `architecture` repository. Check out the commit that the `vectors` key
+of `parity.json` pins. Set `VALKYRJA_VECTORS_PATH` to that checkout before you
+run the tests. When the variable is not set, each test that reads a vector
+fails, so the run fails. When the checkout is a git clone of its own, the parity
+test of the repository also fails for a clone at a different commit, or for
+local changes to the vectors in the clone:
+
+```bash
+git clone https://github.com/valkyrjaio/architecture.git ../architecture-vectors
+git -C ../architecture-vectors checkout "$(jq -r .vectors parity.json)"
+VALKYRJA_VECTORS_PATH="$(cd ../architecture-vectors && pwd)" make test
+```
+
 #### TypeScript
 
 Each check has an npm script; the `-check` variants fail without modifying files:

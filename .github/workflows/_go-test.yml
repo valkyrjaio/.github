@@ -92,6 +92,13 @@ jobs:
         if: steps.changes.outputs.files == 'true'
         run: make build
 
+      - name: Check out the test vectors
+        if: steps.changes.outputs.files == 'true'
+        uses: ./dot-github/.github/actions/run-script
+        with:
+          script: checkout-test-vectors.sh
+          expected-ref: ${{ job.workflow_sha }}
+
       - name: Test with coverage
         if: steps.changes.outputs.files == 'true'
         id: test
