@@ -60,13 +60,22 @@ jobs:
           ref: ${{ job.workflow_sha }}
           path: dot-github
 
+      - name: Get bot user ID
+        id: get-bot-user-id
+        env:
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+          APP_SLUG: ${{ steps.generate-token.outputs.app-slug }}
+        run: |
+          BOT_USER_ID=$(gh api "/users/$APP_SLUG[bot]" --jq '.id')
+          echo "user-id=$BOT_USER_ID" >> "$GITHUB_OUTPUT"
+
       - name: Set up Git user
         env:
-          USER_EMAIL: ${{ vars.USER_EMAIL }}
-          USER_NAME: ${{ vars.USER_NAME }}
+          APP_SLUG: ${{ steps.generate-token.outputs.app-slug }}
+          BOT_USER_ID: ${{ steps.get-bot-user-id.outputs.user-id }}
         run: |
-          git config --global user.email "$USER_EMAIL"
-          git config --global user.name "$USER_NAME"
+          git config --global user.name "$APP_SLUG[bot]"
+          git config --global user.email "$BOT_USER_ID+$APP_SLUG[bot]@users.noreply.github.com"
 
       # The token is the app's, not `GITHUB_TOKEN`, so a push and a conflict pull request each
       # start the CI of the branch they reach.

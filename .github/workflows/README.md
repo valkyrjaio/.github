@@ -95,8 +95,6 @@ it names. Re-pin the repo first, then change the list.
 | `SUPPORTED_VERSIONS`   | `2[6-9]`                | Regex matching supported major versions (used in cherry-pick, ref updates, enforce)      |
 | `LATEST_MAJOR_VERSION` | `26`                    | Latest released major version number                                                     |
 | `SUPPORTED_LANGUAGES`  | `php java python ts go` | Space-separated language suffixes the release automation iterates over                   |
-| `USER_EMAIL`           | `bot@example.com`       | Git committer email for rebase, cherry-pick, and branch operations                       |
-| `USER_NAME`            | `Valkyrja Bot`          | Git committer name for rebase, cherry-pick, and branch operations                        |
 | `VALKYRJA_REVIEWER`    | `melechmizrachi`        | GitHub username the auto-merge sweep requests a review from when a bot PR needs a person |
 
 ---
@@ -1590,8 +1588,9 @@ triggers:
 
 Each destination receives the same merge commit, so a conflict on one branch does not stop the
 picks to the others. A pick keeps the author and the subject of the merge commit, and the `-x`
-trailer names the commit it came from. Once a pick lands on `master`, `rebase-to-master.yml` refuses to run there unless `allow_diverged`
-is set, because `master` then holds commits of its own.
+trailer names the commit it came from. The committer is the app's bot account. Once a pick lands
+on `master`, `rebase-to-master.yml` refuses to run there unless `allow_diverged` is set, because
+`master` then holds commits of its own.
 
 The merge trigger skips four kinds of pull request:
 
@@ -1620,6 +1619,11 @@ merge it.
 The workflow then comments on the merged pull request, with the result for each destination. The run
 fails only when a destination holds neither the change nor a conflict pull request.
 
+A pick that fails for a reason other than a conflict, such as a git error, opens no pull request.
+The comment reports the failure for that destination. A later merge picks only its own merge
+commit, so no run picks this one again. Run the workflow by hand with that hash and that
+destination.
+
 Warning: the workflow uses the app token, not `GITHUB_TOKEN`. A push made with `GITHUB_TOKEN` starts
 no other workflow, so the destination's CI would not run.
 
@@ -1629,7 +1633,7 @@ Rebase the current version branch **to** master (rebases `master` onto the
 version branch) or **from** master (rebases the version branch onto `master`).
 Run from the target version branch. Only the latest major version branch may
 be rebased to master. Both workflows back up the affected branch before
-force-pushing.
+force-pushing. Both workflows commit as the app's bot account.
 
 ### `restore-branch-from-backup.yml`
 
