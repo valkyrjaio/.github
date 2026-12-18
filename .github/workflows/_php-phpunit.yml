@@ -46,7 +46,8 @@ on:
         description: >
           The repository's own source globs, one per line and unquoted — for example
           `src/**/*.php`. The filter spec is derived from these plus the CI directory, so a caller
-          declares its sources once. Ignored when `paths` is given.
+          declares its sources once. The spec also holds `parity.json`, so a change to the test
+          vector pin runs the tests. Ignored when `paths` is given.
           A caller must give this input or `paths`.
         type: string
         default: ''
@@ -55,7 +56,8 @@ on:
           YAML filter spec for dorny/paths-filter.
           Must define two keys: "ci" (the CI config files) and "files" (all files that should
           trigger the check). The "ci" key controls whether the base-branch CI directory is
-          fetched; "files" controls whether the expensive steps run at all.
+          fetched; "files" controls whether the expensive steps run at all. A repository with a
+          `parity.json` lists it under "files", so a change to the test vector pin runs the tests.
           A caller must give this input or `source-paths`.
         type: string
         default: ''
@@ -151,6 +153,13 @@ jobs:
           composer-options: ${{ (inputs.php-version-bleeding-edge != '' && matrix.php == inputs.php-version-bleeding-edge) && '--ignore-platform-req=php+' || '' }} ${{ inputs.composer-options }} --prefer-dist --no-progress
           custom-cache-suffix: $(date -u "+%Y-%m")
           working-directory: ${{ inputs.additional-directory }}
+
+      - name: Check out the test vectors
+        if: steps.changes.outputs.files == 'true'
+        uses: ./dot-github/.github/actions/run-script
+        with:
+          script: checkout-test-vectors.sh
+          expected-ref: ${{ job.workflow_sha }}
 
       - name: Make build logs dir
         if: steps.changes.outputs.files == 'true'

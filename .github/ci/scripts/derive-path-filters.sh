@@ -14,9 +14,9 @@
 # once, so one correction reaches all of them.
 #
 # Both keys share the CI config that decides the tool's behavior, and `files`
-# adds the repository's own sources on top. `ci` controls whether the
-# base-branch CI directory is restored, and `files` whether the expensive steps
-# run at all.
+# adds the test vector pin and the repository's own sources on top. `ci`
+# controls whether the base-branch CI directory is restored, and `files`
+# whether the expensive steps run at all.
 #
 # A spec with no source glob matches only a change to the CI config. A pull
 # request that changes sources alone would then skip every expensive step and
@@ -80,6 +80,9 @@ fi
   printf '%s\n' "$CONFIG"
   echo 'files:'
   printf '%s\n' "$CONFIG"
+  # The test vector pin decides what a test suite checks. Every workflow with a path filter
+  # reads this spec, so a change to the pin runs the gated steps of each of them.
+  printf "  - 'parity.json'\n"
   printf '%s\n' "$GLOBS"
   echo 'PATH_FILTERS_EOF'
 } >> "$GITHUB_OUTPUT"
