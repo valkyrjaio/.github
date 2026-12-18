@@ -163,7 +163,9 @@ jobs:
 
       - name: Make build logs dir
         if: steps.changes.outputs.files == 'true'
-        run: mkdir -p ${{ inputs.ci-directory }}/build/logs
+        env:
+          CI_DIR: ${{ inputs.ci-directory }}
+        run: mkdir -p "$CI_DIR/build/logs"
 
       - name: Run PHPUnit tests
         if: matrix.php != inputs.coverage-php-version && steps.changes.outputs.files == 'true'
