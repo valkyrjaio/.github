@@ -797,11 +797,11 @@ is what it has. The steps that run `checkout-existing-pr-branch.sh`, `check-depe
 with a path filter carries that step. `compute-release-version.sh` writes the version that a release
 publishes.
 
-The steps that run `run-go-ci-tool-targets.sh` and `run-python-ci-tool-tasks.sh` take the direct
-form on the first preference alone, and no constraint reaches them. A person reads the tool's output
-while the tool runs, and the action would hold that output back until the tool finished. Each step
-gives up the proof that `expected-ref` carries, which no constraint forces here, and the job's own
-pinned checkout is what it has.
+The steps that run `run-go-ci-tool-targets.sh`, `run-python-ci-tool-tasks.sh`, and
+`verify-go-module-builds.sh` take the direct form on the first preference alone, and no constraint
+reaches them. A person reads the tool's output while the tool runs, and the action would hold that
+output back until the tool finished. Each step gives up the proof that `expected-ref` carries, which
+no constraint forces here, and the job's own pinned checkout is what it has.
 
 ---
 

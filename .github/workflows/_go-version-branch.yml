@@ -50,6 +50,18 @@ jobs:
         with:
           token: ${{ steps.generate-token.outputs.token }}
 
+      - name: Checkout the CI scripts
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: valkyrjaio/.github
+          ref: ${{ job.workflow_sha }}
+          path: dot-github
+
+      # Warning: the commit step below stages every path, so the CI scripts would
+      # reach the version branch as a gitlink. The exclude keeps them out of it.
+      - name: Keep the CI scripts out of the version branch commit
+        run: printf '%s\n' 'dot-github/' >> .git/info/exclude
+
       - name: Setup Go
         uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
@@ -70,46 +82,15 @@ jobs:
           sed -i "/valkyrjaio\/art/! s/$SOURCE_BRANCH/$BRANCH/g" README.md
 
       - name: Update go.mod module path and imports
-        env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          # Go's semantic import versioning requires any major version >= 2 to
-          # encode the major in the module path. Tagging v$VERSION.0.0 while the
-          # module still declares /v<previous> is rejected at `go get` time, so the
-          # module directive and every import of it move together here.
-          OLD_PATH=$(awk '/^module /{print $2; exit}' go.mod)
-          BASE_PATH=$(printf '%s' "$OLD_PATH" | sed -E 's|/v[0-9]+$||')
-          NEW_PATH="$BASE_PATH/v$VERSION"
-
-          if [ "$OLD_PATH" = "$NEW_PATH" ]; then
-            echo "Module path is already $NEW_PATH; nothing to rewrite."
-            exit 0
-          fi
-
-          # Escape dots so the path matches literally rather than as a regex.
-          OLD_ESC=$(printf '%s' "$OLD_PATH" | sed 's|\.|\\.|g')
-
-          sed -i -E "s|^module .*|module $NEW_PATH|" go.mod
-
-          FILES=$(grep -rl --include='*.go' -- "$OLD_PATH" . || true)
-          if [ -n "$FILES" ]; then
-            echo "$FILES" | xargs sed -i "s|$OLD_ESC|$NEW_PATH|g"
-            echo "Rewrote imports in:"
-            echo "$FILES"
-          else
-            echo "No Go files import the module path."
-          fi
-
-          echo "Module path: $OLD_PATH -> $NEW_PATH"
+        uses: ./dot-github/.github/actions/run-script
+        with:
+          script: update-go-module-path.sh
+          expected-ref: ${{ job.workflow_sha }}
+          env: |
+            VERSION=${{ inputs.version }}
 
       - name: Verify the module still builds
-        run: |
-          go mod tidy
-          if find . -name '*.go' -not -path '*/vendor/*' | head -1 | grep -q .; then
-            go build ./...
-          else
-            echo "No Go packages to build."
-          fi
+        run: dot-github/.github/ci/scripts/verify-go-module-builds.sh
 
       - name: Update CHANGELOG.md
         env:
