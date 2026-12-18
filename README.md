@@ -190,8 +190,6 @@ for the list per workflow.
 | `LATEST_MAJOR_VERSION`       | Variable | Current latest major version number (e.g. `26`). Falls back to current year's last two digits if unset.                                                   |
 | `SUPPORTED_VERSIONS`         | Variable | Regex pattern of supported major versions (e.g. `^(26\|27)$`). Version checks are skipped if unset.                                                       |
 | `SUPPORTED_LANGUAGES`        | Variable | Space-separated language suffixes (e.g. `php java python ts go`) the release automation iterates over.                                                    |
-| `USER_EMAIL`                 | Variable | Git committer email for rebase/cherry-pick operations                                                                                                     |
-| `USER_NAME`                  | Variable | Git committer name for rebase/cherry-pick operations                                                                                                      |
 | `VALKYRJA_REVIEWER`          | Variable | GitHub username the auto-merge sweep requests a review from when a bot PR cannot merge on its own. Also identifies the Claude review requester. Optional. |
 
 TypeScript/npm releases publish via
