@@ -27,7 +27,7 @@ jobs:
   trailing-newline-check:
     name: Trailing Newline Check
     if: github.event_name == 'pull_request'
-    uses: valkyrjaio/.github/.github/workflows/_trailing-newline-check.yml@4e0776aec7e3ffd9fcc1b4b94d288157fa6bf007
+    uses: valkyrjaio/.github/.github/workflows/_trailing-newline-check.yml@b3913ff4a3fe61dfde466812a5193c9e1b7600da
     permissions:
       pull-requests: write
       contents: read
@@ -38,7 +38,7 @@ jobs:
   markdown-check:
     name: Markdown Check
     if: github.event_name == 'pull_request'
-    uses: valkyrjaio/.github/.github/workflows/_markdown-check.yml@4e0776aec7e3ffd9fcc1b4b94d288157fa6bf007
+    uses: valkyrjaio/.github/.github/workflows/_markdown-check.yml@b3913ff4a3fe61dfde466812a5193c9e1b7600da
     permissions:
       pull-requests: write
       contents: read
@@ -50,7 +50,7 @@ jobs:
   # this composes as `CI / Tools / <Tool> / <version>`.
   tools:
     name: Tools
-    uses: valkyrjaio/.github/.github/workflows/_go-ci-tools.yml@4e0776aec7e3ffd9fcc1b4b94d288157fa6bf007
+    uses: valkyrjaio/.github/.github/workflows/_go-ci-tools.yml@b3913ff4a3fe61dfde466812a5193c9e1b7600da
     with:
       source-paths: |
         **/*.go
