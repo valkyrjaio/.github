@@ -93,23 +93,14 @@ jobs:
 
       - name: Check for changes
         id: check-changes
-        run: |
-          if git diff --quiet; then
-            echo "No dependency updates found."
-            echo "has-changes=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "Dependency updates found."
-            echo "has-changes=true" >> "$GITHUB_OUTPUT"
-          fi
+        run: dot-github/.github/ci/scripts/check-dependency-changes.sh
 
       - name: Configure git identity
         if: steps.check-changes.outputs.has-changes == 'true'
         env:
           APP_SLUG: ${{ steps.generate-token.outputs.app-slug }}
           BOT_USER_ID: ${{ steps.get-bot-user-id.outputs.user-id }}
-        run: |
-          git config user.name "$APP_SLUG[bot]"
-          git config user.email "$BOT_USER_ID+$APP_SLUG[bot]@users.noreply.github.com"
+        run: dot-github/.github/ci/scripts/configure-bot-git-identity.sh
 
       - name: Commit and push PR branch
         if: steps.check-changes.outputs.has-changes == 'true'
@@ -119,15 +110,8 @@ jobs:
           IS_NEW: ${{ steps.prep-branch.outputs.is-new }}
           ACTOR: ${{ github.actor }}
           ACTOR_ID: ${{ github.actor_id }}
-        run: |
-          if [ "$IS_NEW" = "true" ]; then
-            git checkout -b "$BRANCH"
-          fi
-          git add -A
-          git commit \
-            --author="$ACTOR <$ACTOR_ID+$ACTOR@users.noreply.github.com>" \
-            -m "[Dependency] build: Update Gradle dependencies."
-          git push --force-with-lease origin "$BRANCH"
+          COMMIT_MESSAGE: '[Dependency] build: Update Gradle dependencies.'
+        run: dot-github/.github/ci/scripts/commit-dependency-update.sh
 
       - name: Create pull request
         if: steps.check-changes.outputs.has-changes == 'true' && steps.prep-branch.outputs.is-new == 'true'
