@@ -78,8 +78,9 @@ A repository with a `parity.json` file reads its test vectors from a checkout
 of the `architecture` repository. Check out the commit that the `vectors` key
 of `parity.json` pins. Set `VALKYRJA_VECTORS_PATH` to that checkout before you
 run PHPUnit. When the variable is not set, each test that reads a vector fails,
-so the run fails. The parity test of the repository also fails when the
-checkout is at a different commit, or when the checkout has local changes:
+so the run fails. When the checkout is a git clone of its own, the parity test
+of the repository also fails for a clone at a different commit, or for local
+changes to the vectors in the clone:
 
 ```bash
 git clone https://github.com/valkyrjaio/architecture.git ../architecture-vectors
