@@ -40,6 +40,15 @@ jobs:
           fetch-depth: 0
           token: ${{ steps.generate-token.outputs.token }}
 
+      # The gates below run from this repository's scripts, and the default checkout above holds
+      # the repository that rebases. The pinned checkout is what `expected-ref` then proves.
+      - name: Checkout the CI scripts
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: valkyrjaio/.github
+          ref: ${{ job.workflow_sha }}
+          path: dot-github
+
       - name: Get bot user ID
         id: get-bot-user-id
         env:
@@ -58,52 +67,22 @@ jobs:
           git config --global user.email "$BOT_USER_ID+$APP_SLUG[bot]@users.noreply.github.com"
 
       - name: Validate source branch is latest major version
-        env:
-          SOURCE_BRANCH: ${{ github.ref_name }}
-          LATEST_MAJOR_VERSION: ${{ vars.LATEST_MAJOR_VERSION }}
-        run: |
-          SOURCE_MAJOR="${SOURCE_BRANCH%%.*}"
-
-          if [ -z "$LATEST_MAJOR_VERSION" ]; then
-            YEAR=$(date +%Y)
-            LATEST_MAJOR_VERSION="${YEAR:2}"
-            echo "LATEST_MAJOR_VERSION not set, falling back to current year: $LATEST_MAJOR_VERSION"
-          fi
-
-          echo "Source branch major version: $SOURCE_MAJOR"
-          echo "Latest major version: $LATEST_MAJOR_VERSION"
-
-          if [ "$SOURCE_MAJOR" != "$LATEST_MAJOR_VERSION" ]; then
-            echo "Only the latest major version branch (${LATEST_MAJOR_VERSION}.x) may be rebased into master."
-            echo "To backport between version branches use the rebase-version-branch workflow."
-
-            exit 1
-          fi
-
-          echo "Source branch is the latest major version branch. Proceeding."
+        uses: ./dot-github/.github/actions/run-script
+        with:
+          script: validate-rebase-source-branch.sh
+          expected-ref: ${{ job.workflow_sha }}
+          env: |
+            SOURCE_BRANCH=${{ github.ref_name }}
+            LATEST_MAJOR_VERSION=${{ vars.LATEST_MAJOR_VERSION }}
 
       - name: Validate master holds no commits of its own
-        env:
-          SOURCE_BRANCH: ${{ github.ref_name }}
-          ALLOW_DIVERGED: ${{ inputs.allow_diverged }}
-        run: |
-          AHEAD=$(git rev-list --count "origin/${SOURCE_BRANCH}..origin/master")
-
-          echo "master holds $AHEAD commit(s) that $SOURCE_BRANCH does not."
-
-          if [ "$AHEAD" -ne 0 ] && [ "$ALLOW_DIVERGED" != "true" ]; then
-            echo "Refusing to rebase. The force push rewrites those $AHEAD commit(s), which exist only on master."
-            echo "Every open pull request based on master then points at commits that no longer exist."
-            echo "Run this workflow again with allow_diverged set to rebase them deliberately."
-
-            exit 1
-          fi
-
-          if [ "$AHEAD" -eq 0 ]; then
-            echo "The rebase replays nothing onto master, so it cannot rewrite history. Proceeding."
-          else
-            echo "allow_diverged is set, so the rebase rewrites those $AHEAD commit(s). Proceeding."
-          fi
+        uses: ./dot-github/.github/actions/run-script
+        with:
+          script: validate-master-not-diverged.sh
+          expected-ref: ${{ job.workflow_sha }}
+          env: |
+            SOURCE_BRANCH=${{ github.ref_name }}
+            ALLOW_DIVERGED=${{ inputs.allow_diverged }}
 
       - name: Backup master
         run: |
