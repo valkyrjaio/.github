@@ -41,7 +41,7 @@
 #
 # Usage:
 #
-#     .github/ci/scripts/update-required-workflow-refs.sh [--root PATH]
+#     dot-github/.github/ci/scripts/update-required-workflow-refs.sh [--root PATH]
 #
 # Defaults: --root the working tree that holds the current directory.
 # ---------------------------------------------------------------------------

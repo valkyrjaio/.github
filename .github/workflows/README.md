@@ -459,7 +459,7 @@ publishes.
 
 ### The release updates this repository's own references
 
-`_release.yml` runs `.github/ci/scripts/update-required-workflow-refs.sh`
+`_release.yml` runs `dot-github/.github/ci/scripts/update-required-workflow-refs.sh`
 before it makes the tag. The script rewrites every
 `valkyrjaio/.github/.github/workflows/*@<sha>` reference under
 `required-workflows/`, and the release commits the result. The tag then holds a
@@ -792,10 +792,10 @@ is what it has. The steps that run `checkout-existing-pr-branch.sh`, `check-depe
 `check-outdated-java-dependencies.sh`, `check-outdated-python-dependencies.sh`,
 `check-outdated-ts-dependencies.sh`, `resolve-go-ci-tool-defaults.sh`,
 `resolve-java-ci-tool-defaults.sh`, `resolve-php-ci-tool-defaults.sh`,
-`resolve-python-ci-tool-defaults.sh`, and `resolve-ts-ci-tool-defaults.sh` are that shape.
-`derive-path-filters.sh` writes the spec that gates the expensive steps of a job. Every workflow
-with a path filter carries that step. `compute-release-version.sh` writes the version that a release
-publishes.
+`resolve-python-ci-tool-defaults.sh`, `resolve-ts-ci-tool-defaults.sh`, `detect-release-type.sh`,
+`clean-release-notes.sh`, and `get-release-date.sh` are that shape. `derive-path-filters.sh` writes
+the spec that gates the expensive steps of a job. Every workflow with a path filter carries that
+step. `compute-release-version.sh` writes the version that a release publishes.
 
 The steps that run `run-go-ci-tool-targets.sh`, `run-python-ci-tool-tasks.sh`,
 `verify-go-module-builds.sh`, and `trigger-php-dependency-updates.sh` take the direct form on the
