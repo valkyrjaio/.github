@@ -25,8 +25,8 @@
 # variable of its own.
 #
 # The find skips `dot-github`, which holds the CI scripts rather than the
-# repository's own code, so a Go file there cannot be read as a package of the
-# module under test.
+# repository's own code. Keep the skip: without it a Go file added to the CI
+# scripts makes this step run the build for a repository that has no Go code.
 #
 # Usage:
 #
