@@ -25,56 +25,15 @@ jobs:
           private-key: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
 
+      # The script the last step runs lives in this repository, so the job needs it on disk. Only
+      # this repository calls this workflow, so the default checkout is the one that holds the
+      # script. The job reads no other file from the working tree.
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
       - name: Trigger update-dependencies across all PHP repositories
         env:
           GH_TOKEN: ${{ steps.generate-token.outputs.token }}
           ORG: ${{ github.repository_owner }}
           SUPPORTED_VERSIONS: ${{ vars.SUPPORTED_VERSIONS }}
-        run: |
-          REPOS=$(gh repo list "$ORG" --limit 200 --json name,isArchived \
-            --jq '.[] | select(.isArchived == false and (.name | endswith("-php"))) | .name')
-
-          while IFS= read -r REPO_NAME; do
-            echo "Checking $ORG/$REPO_NAME..."
-
-            WORKFLOW_EXISTS=$(gh api "repos/$ORG/$REPO_NAME/contents/.github/workflows/update-dependencies.yml" \
-              --jq '.name' 2>/dev/null || true)
-
-            if [ -z "$WORKFLOW_EXISTS" ]; then
-              echo "  No update-dependencies.yml found, skipping."
-              continue
-            fi
-
-            ALL_BRANCHES=$(gh api "repos/$ORG/$REPO_NAME/branches" --paginate \
-              --jq '.[].name' 2>/dev/null || true)
-
-            BASE_BRANCHES=""
-            while IFS= read -r b; do
-              if [[ "$b" =~ ^([0-9]+)\.x$ ]]; then
-                MAJOR="${BASH_REMATCH[1]}"
-                if [ -n "$SUPPORTED_VERSIONS" ] && [[ "$MAJOR" =~ $SUPPORTED_VERSIONS ]]; then
-                  BASE_BRANCHES="$BASE_BRANCHES"$'\n'"$b"
-                fi
-              fi
-            done <<< "$ALL_BRANCHES"
-
-            # Master takes the same maintenance as each supported version branch.
-            if [ -z "$BASE_BRANCHES" ]; then
-              BASE_BRANCHES="master"
-            elif grep -qx master <<< "$ALL_BRANCHES"; then
-              BASE_BRANCHES="$BASE_BRANCHES"$'\n'"master"
-            fi
-
-            while IFS= read -r BRANCH; do
-              [ -z "$BRANCH" ] && continue
-              echo "  Triggering update-dependencies.yml on $BRANCH..."
-              TRIGGER_ERR=$(gh workflow run update-dependencies.yml \
-                --repo "$ORG/$REPO_NAME" \
-                --ref "$BRANCH" 2>&1 >/dev/null || true)
-              if [ -n "$TRIGGER_ERR" ]; then
-                echo "  Failed to trigger on $BRANCH: $TRIGGER_ERR"
-              else
-                echo "  Triggered on $BRANCH."
-              fi
-            done <<< "$BASE_BRANCHES"
-          done <<< "$REPOS"
+        run: .github/ci/scripts/trigger-php-dependency-updates.sh

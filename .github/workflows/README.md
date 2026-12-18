@@ -797,11 +797,13 @@ is what it has. The steps that run `checkout-existing-pr-branch.sh`, `check-depe
 with a path filter carries that step. `compute-release-version.sh` writes the version that a release
 publishes.
 
-The steps that run `run-go-ci-tool-targets.sh`, `run-python-ci-tool-tasks.sh`, and
-`verify-go-module-builds.sh` take the direct form on the first preference alone, and no constraint
-reaches them. A person reads the tool's output while the tool runs, and the action would hold that
-output back until the tool finished. Each step gives up the proof that `expected-ref` carries, which
-no constraint forces here, and the job's own pinned checkout is what it has.
+The steps that run `run-go-ci-tool-targets.sh`, `run-python-ci-tool-tasks.sh`,
+`verify-go-module-builds.sh`, and `trigger-php-dependency-updates.sh` take the direct form on the
+first preference alone, and no constraint reaches them. A person reads the output while the script
+runs, and the action would hold that output back until the script finished. Each step gives up the
+proof that `expected-ref` carries, which no constraint forces here, and the job's own pinned
+checkout is what it has. `trigger-php-dependency-updates.sh` reports one line for each repository
+it reaches, and a person starts every run of that workflow by hand.
 
 ---
 
