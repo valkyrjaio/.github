@@ -57,7 +57,8 @@ Explore the full list in the [repositories tab][org repos url].
 Community
 ---------
 
-- [valkyrja.io][valkyrja url] — project website and documentation
+- [valkyrja.io][valkyrja url] — project website
+- [docs.valkyrja.io][docs site url] — framework documentation
 - [Contributing guidelines][contributing url] — how to contribute code,
   tests, and documentation
 - [Project vocabulary][vocabulary url] — canonical definitions of Valkyrja
@@ -67,6 +68,7 @@ Community
 - [Security policy][security url] — vulnerability disclosure procedure
 
 [valkyrja url]: https://valkyrja.io
+[docs site url]: https://docs.valkyrja.io
 [valkyrja-php url]: https://github.com/valkyrjaio/valkyrja-php
 [valkyrja-java url]: https://github.com/valkyrjaio/valkyrja-java
 [valkyrja-go url]: https://github.com/valkyrjaio/valkyrja-go

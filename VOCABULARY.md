@@ -42,8 +42,13 @@ framework," anything that treats it as a brand.
 
 ### valkyrja.io
 
-The project's website. The canonical public home for documentation, news,
-and project information.
+The project's website. The canonical public home for news and project
+information.
+
+### docs.valkyrja.io
+
+The documentation site. It builds the documentation of each supported version
+and language from the framework repositories.
 
 ## Project-Level Terms
 
