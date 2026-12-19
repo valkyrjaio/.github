@@ -19,7 +19,7 @@ jobs:
 
   commit-message-check:
     name: Commit Message Check
-    uses: valkyrjaio/.github/.github/workflows/_commit-message-check.yml@3cf81f682328bc2a493c53b6819779bb7d83bbba
+    uses: valkyrjaio/.github/.github/workflows/_commit-message-check.yml@ac24ddb4b3c839e9aedabfec3af2fccd2b98e313
     secrets:
       VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
       VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
