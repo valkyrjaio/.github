@@ -1,6 +1,12 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.29.0...26.x)
+## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.30.0...26.x)
+
+## [v26.30.0](https://github.com/valkyrjaio/.github/compare/v26.29.0...v26.30.0) - 2026-12-19
+
+* [Workflow] refactor: Extract the rebase to master gates by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/393
+* [Workflow] refactor: Pass caller inputs through the step environment by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/394
+* [Go] feat: Check out the pinned test vectors before the Go tests run by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/395
 
 ## [v26.29.0](https://github.com/valkyrjaio/.github/compare/v26.28.3...v26.29.0) - 2026-12-18
 
