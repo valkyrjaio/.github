@@ -40,7 +40,7 @@ echo "Latest major version: $LATEST_MAJOR_VERSION"
 
 if [[ "$SOURCE_MAJOR" != "$LATEST_MAJOR_VERSION" ]]; then
   echo "Only the latest major version branch (${LATEST_MAJOR_VERSION}.x) may be rebased into master."
-  echo "To backport between version branches use the rebase-version-branch workflow."
+  echo "To pick a commit onto another version branch use the cherry-pick-commits.yml workflow."
 
   exit 1
 fi
