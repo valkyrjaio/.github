@@ -22,7 +22,7 @@
 #
 # Usage:
 #
-#     GH_TOKEN=... GH_REPO=owner/name PR_NUMBER=1 REVIEWER=login \\
+#     GH_TOKEN=... GH_REPO=owner/name PR_NUMBER=1 REVIEWER=login \
 #       dot-github/.github/ci/scripts/check-review-requester.sh
 # ---------------------------------------------------------------------------
 
@@ -33,7 +33,7 @@ set -e
 REQUESTER=$(gh api "repos/$GH_REPO/issues/$PR_NUMBER/timeline" --paginate \
   --jq '[.[] | select(.event == "labeled" and .label.name == "claude-review") | .actor.login] | last // ""')
 
-if [ "$REQUESTER" = "$REVIEWER" ]; then
+if [[ "$REQUESTER" == "$REVIEWER" ]]; then
   echo "requested=true" >> "$GITHUB_OUTPUT"
   echo "Review requested by $REQUESTER."
 else
