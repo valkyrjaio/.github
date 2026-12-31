@@ -15,8 +15,8 @@
 # `parity.json` consumes no vectors, and the script does nothing.
 #
 # The pin names a commit of the forseti repository or of the architecture
-# repository, and both hold the vectors at the same paths. A commit SHA names
-# one commit in one of them, so the order of the two decides no result.
+# repository. A pinned commit of either one holds the vectors at the same
+# paths. A SHA names a commit in one of them, so their order decides no result.
 #
 # The pin is a full commit SHA, so every run of one commit of the repository
 # tests against the same vectors. GitHub serves a commit by its SHA only while
