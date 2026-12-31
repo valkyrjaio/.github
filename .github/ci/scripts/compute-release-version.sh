@@ -30,6 +30,7 @@ set -e
 
 : "${BUMP:?BUMP must name the version component to bump}"
 : "${BRANCH:?BRANCH must name the branch the release runs from}"
+: "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY must name the repository the release belongs to}"
 
 # Every explicit bump releases. Only "auto" can decide there is nothing to do.
 echo "should-release=true" >> "$GITHUB_OUTPUT"
@@ -70,9 +71,17 @@ if [[ "$BUMP" = "rc" ]]; then
     exit 1
   fi
 
-  if gh api "repos/$GITHUB_REPOSITORY/branches/${NEXT_MAJOR}.x" --silent 2>/dev/null; then
+  if BRANCH_ERR=$(gh api "repos/$GITHUB_REPOSITORY/branches/${NEXT_MAJOR}.x" --silent 2>&1 >/dev/null); then
     echo "Branch ${NEXT_MAJOR}.x already exists, so v${NEXT_MAJOR} is no longer unreleased."
     echo "Release from that branch with a yearly bump instead of an RC. Aborting."
+    exit 1
+  fi
+
+  # Warning: read the message, never the exit status alone. `gh` exits 1 for an absent branch and
+  # for a missing token, a permission error and a network error. Only a definite 404 means the
+  # branch is absent, and an RC is right. Every other answer says nothing about it.
+  if [[ "$BRANCH_ERR" != *"HTTP 404"* ]]; then
+    echo "Could not read the branches of $GITHUB_REPOSITORY: ${BRANCH_ERR:-no message}" >&2
     exit 1
   fi
 
