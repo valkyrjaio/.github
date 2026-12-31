@@ -794,7 +794,8 @@ is what it has. The steps that run `checkout-existing-pr-branch.sh`, `check-depe
 `resolve-java-ci-tool-defaults.sh`, `resolve-php-ci-tool-defaults.sh`,
 `resolve-python-ci-tool-defaults.sh`, `resolve-ts-ci-tool-defaults.sh`, `detect-release-type.sh`,
 `clean-release-notes.sh`, `get-release-date.sh`, `get-build-timestamp.sh`,
-`determine-next-major-version.sh`, and `check-review-requester.sh` are that shape. `derive-path-filters.sh` writes the spec that
+`determine-next-major-version.sh`, and `check-review-requester.sh` are that
+shape. `derive-path-filters.sh` writes the spec that
 gates the expensive steps of a job. Every workflow with a path filter carries that step.
 `compute-release-version.sh` writes the version that a release publishes.
 
