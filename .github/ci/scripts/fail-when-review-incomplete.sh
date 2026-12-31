@@ -20,7 +20,7 @@
 #
 # Usage:
 #
-#     REVIEW_OUTCOME=success \\
+#     REVIEW_OUTCOME=success \
 #       dot-github/.github/ci/scripts/fail-when-review-incomplete.sh
 # ---------------------------------------------------------------------------
 
