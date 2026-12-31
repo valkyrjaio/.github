@@ -144,6 +144,17 @@ Each check is a Poe task (`poe`); `poe ci` runs the full gate:
 `poe ruff-format` and `poe ruff-fix` auto-fix. `poe pytest-coverage` enforces 100%
 line and branch coverage (`--cov-branch --cov-fail-under=100`).
 
+A repository with a `parity.json` file reads its test vectors the same way as a
+PHP repository. Set `VALKYRJA_VECTORS_PATH` to a checkout of the `architecture`
+repository at the pinned commit before you run `poe pytest` or
+`poe pytest-coverage`:
+
+```bash
+git clone https://github.com/valkyrjaio/architecture.git ../architecture-vectors
+git -C ../architecture-vectors checkout "$(jq -r .vectors parity.json)"
+VALKYRJA_VECTORS_PATH="$(cd ../architecture-vectors && pwd)" uv run poe pytest
+```
+
 #### Go
 
 Each check is a Makefile target; `make ci` runs the full gate:

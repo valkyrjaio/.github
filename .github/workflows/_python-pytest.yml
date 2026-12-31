@@ -14,15 +14,17 @@ on:
       source-paths:
         description: >
           The repository's own source globs, one per line and unquoted. The filter spec is derived
-          from these plus the CI directory, so a caller declares its sources once. Ignored when
+          from these plus the CI directory, so a caller declares its sources once. The spec also
+          holds `parity.json`, so a change to the test vector pin runs the tests. Ignored when
           `paths` is given.
           A caller must give this input or `paths`.
         type: string
         default: ''
       paths:
         description: >
-          Path filters in dorny/paths-filter format (must define ci and files keys). A caller must
-          give this input or `source-paths`.
+          Path filters in dorny/paths-filter format (must define ci and files keys). A repository
+          with a `parity.json` lists it under "files", so a change to the test vector pin runs the
+          tests. A caller must give this input or `source-paths`.
         type: string
         default: ''
     secrets:
@@ -86,6 +88,13 @@ jobs:
           python-version: ${{ inputs.python-version }}
           enable-cache: true
           cache-dependency-glob: '**/uv.lock'
+
+      - name: Check out the test vectors
+        if: steps.changes.outputs.files == 'true'
+        uses: ./dot-github/.github/actions/run-script
+        with:
+          script: checkout-test-vectors.sh
+          expected-ref: ${{ job.workflow_sha }}
 
       - name: Run pytest
         if: steps.changes.outputs.files == 'true'
