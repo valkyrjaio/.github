@@ -59,6 +59,32 @@ aggregate. Every file you add is at 100% on its own, and every file you touch
 stays at 100%. To measure coverage, and to see when a line may be excluded,
 read [TESTING_METHODOLOGY.md][testing methodology url].
 
+#### Test vectors
+
+A repository with a `parity.json` file reads its test vectors from a checkout of
+the commit that the `vectors` key pins. The commit is in the `forseti`
+repository or in the `architecture` repository. Check it out in the root of the
+repository under test:
+
+```bash
+pin="$(jq -r .vectors parity.json)"
+git init ../test-vectors
+git -C ../test-vectors fetch --depth 1 https://github.com/valkyrjaio/forseti.git "$pin" ||
+  git -C ../test-vectors fetch --depth 1 https://github.com/valkyrjaio/architecture.git "$pin"
+git -C ../test-vectors checkout FETCH_HEAD
+```
+
+Then set `VALKYRJA_VECTORS_PATH` to the checkout for each command below that
+runs the tests, with or without coverage:
+
+```bash
+export VALKYRJA_VECTORS_PATH="$(cd ../test-vectors && pwd)"
+```
+
+When the variable is not set, each test that reads a vector fails, so the run
+fails. The parity test of the repository also fails for a checkout at a
+different commit, and for local changes to the vectors in the checkout.
+
 #### PHP
 
 Each check has a composer script:
@@ -73,20 +99,6 @@ Each check has a composer script:
 | PHPUnit (coverage) | `composer phpunit-coverage` |
 | Psalm              | `composer psalm`            |
 | Rector             | `composer rector`           |
-
-A repository with a `parity.json` file reads its test vectors from a checkout
-of the `architecture` repository. Check out the commit that the `vectors` key
-of `parity.json` pins. Set `VALKYRJA_VECTORS_PATH` to that checkout before you
-run PHPUnit. When the variable is not set, each test that reads a vector fails,
-so the run fails. When the checkout is a git clone of its own, the parity test
-of the repository also fails for a clone at a different commit, or for local
-changes to the vectors in the clone:
-
-```bash
-git clone https://github.com/valkyrjaio/architecture.git ../architecture-vectors
-git -C ../architecture-vectors checkout "$(jq -r .vectors parity.json)"
-VALKYRJA_VECTORS_PATH="$(cd ../architecture-vectors && pwd)" composer phpunit
-```
 
 Use `composer phpunit-coverage` instead of `composer phpunit` to read the
 coverage report per file. The terminal output omits a file in which nothing
@@ -115,16 +127,6 @@ Each check is a Gradle task; `./gradlew ci` runs the full gate:
 
 `./gradlew spotlessApply` auto-formats. JUnit runs with JaCoCo — keep line and
 branch coverage at 100%.
-
-A repository with a `parity.json` file reads its test vectors the same way as a
-PHP repository. Set `VALKYRJA_VECTORS_PATH` to a checkout of the `architecture`
-repository at the pinned commit before you run JUnit:
-
-```bash
-git clone https://github.com/valkyrjaio/architecture.git ../architecture-vectors
-git -C ../architecture-vectors checkout "$(jq -r .vectors parity.json)"
-VALKYRJA_VECTORS_PATH="$(cd ../architecture-vectors && pwd)" ./gradlew junit
-```
 
 #### Python
 
@@ -170,20 +172,6 @@ Each check is a Makefile target; `make ci` runs the full gate:
 
 `make fmt` auto-formats and `make tidy` tidies `go.mod`/`go.sum`.
 
-A repository with a `parity.json` file reads its test vectors from a checkout
-of the `architecture` repository. Check out the commit that the `vectors` key
-of `parity.json` pins. Set `VALKYRJA_VECTORS_PATH` to that checkout before you
-run the tests. When the variable is not set, each test that reads a vector
-fails, so the run fails. When the checkout is a git clone of its own, the parity
-test of the repository also fails for a clone at a different commit, or for
-local changes to the vectors in the clone:
-
-```bash
-git clone https://github.com/valkyrjaio/architecture.git ../architecture-vectors
-git -C ../architecture-vectors checkout "$(jq -r .vectors parity.json)"
-VALKYRJA_VECTORS_PATH="$(cd ../architecture-vectors && pwd)" make test
-```
-
 #### TypeScript
 
 Each check has an npm script; the `-check` variants fail without modifying files:
@@ -198,17 +186,6 @@ Each check has an npm script; the `-check` variants fail without modifying files
 
 `npm run eslint` and `npm run prettier` auto-fix. Use `npm run vitest-coverage`
 to read the coverage report per file.
-
-A repository with a `parity.json` file reads its test vectors the same way as a
-PHP repository. Set `VALKYRJA_VECTORS_PATH` to a checkout of the `architecture`
-repository at the pinned commit before you run `npm run vitest` or
-`npm run vitest-coverage`:
-
-```bash
-git clone https://github.com/valkyrjaio/architecture.git ../architecture-vectors
-git -C ../architecture-vectors checkout "$(jq -r .vectors parity.json)"
-VALKYRJA_VECTORS_PATH="$(cd ../architecture-vectors && pwd)" npm run vitest
-```
 
 ### Commit and PR Titles
 
