@@ -116,6 +116,16 @@ Each check is a Gradle task; `./gradlew ci` runs the full gate:
 `./gradlew spotlessApply` auto-formats. JUnit runs with JaCoCo — keep line and
 branch coverage at 100%.
 
+A repository with a `parity.json` file reads its test vectors the same way as a
+PHP repository. Set `VALKYRJA_VECTORS_PATH` to a checkout of the `architecture`
+repository at the pinned commit before you run JUnit:
+
+```bash
+git clone https://github.com/valkyrjaio/architecture.git ../architecture-vectors
+git -C ../architecture-vectors checkout "$(jq -r .vectors parity.json)"
+VALKYRJA_VECTORS_PATH="$(cd ../architecture-vectors && pwd)" ./gradlew junit
+```
+
 #### Python
 
 Each check is a Poe task (`poe`); `poe ci` runs the full gate:
