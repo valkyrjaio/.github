@@ -30,6 +30,7 @@ set -e
 
 : "${BUMP:?BUMP must name the version component to bump}"
 : "${BRANCH:?BRANCH must name the branch the release runs from}"
+: "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY must name the repository the release belongs to}"
 
 # Every explicit bump releases. Only "auto" can decide there is nothing to do.
 echo "should-release=true" >> "$GITHUB_OUTPUT"
@@ -80,7 +81,7 @@ if [[ "$BUMP" = "rc" ]]; then
   # for a missing token, a permission error and a network error. Only a definite 404 means the
   # branch is absent, and an RC is right. Every other answer says nothing about it.
   if [[ "$BRANCH_ERR" != *"HTTP 404"* ]]; then
-    echo "Could not read the branches of $GITHUB_REPOSITORY: $BRANCH_ERR" >&2
+    echo "Could not read the branches of $GITHUB_REPOSITORY: ${BRANCH_ERR:-no message}" >&2
     exit 1
   fi
 

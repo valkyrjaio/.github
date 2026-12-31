@@ -24,6 +24,11 @@
 # `.github/workflows/README.md` holds the rule for each family, under Scripts.
 set -euo pipefail
 
+# An empty value reads as a free branch: `repos//branches/26.x` answers HTTP 404, which this
+# script takes as "no such branch". `set -u` catches an unset variable and not an empty one.
+: "${REPOSITORY:?REPOSITORY must name the repository the branch belongs to}"
+: "${BRANCH:?BRANCH must name the branch to check}"
+
 if ERR=$(gh api "repos/${REPOSITORY}/branches/${BRANCH}" --silent 2>&1 >/dev/null); then
   echo "Major version branch '$BRANCH' already exists! Aborting."
 
@@ -35,7 +40,7 @@ fi
 # branch is free. Every other answer says nothing about it, so the gate stops instead of creating
 # a branch over one that may exist.
 if [[ "$ERR" != *"HTTP 404"* ]]; then
-  echo "Could not read the branches of $REPOSITORY: $ERR" >&2
+  echo "Could not read the branches of $REPOSITORY: ${ERR:-no message}" >&2
 
   exit 1
 fi

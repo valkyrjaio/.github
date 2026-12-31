@@ -25,6 +25,11 @@
 # `.github/workflows/README.md` holds the rule for each family, under Scripts.
 set -euo pipefail
 
+# An empty value reads as a free version: `repos//releases/tags/v1` answers HTTP 404, which this
+# script takes as "no such release". `set -u` catches an unset variable and not an empty one.
+: "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY must name the repository the release belongs to}"
+: "${VERSION:?VERSION must name the version to check, with its v prefix}"
+
 if ERR=$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${VERSION}" --silent 2>&1 >/dev/null); then
   echo "Version $VERSION already exists! Aborting."
 
@@ -36,7 +41,7 @@ fi
 # version is free. Every other answer says nothing about the tag, so the gate stops instead of
 # reporting a version that may already be published.
 if [[ "$ERR" != *"HTTP 404"* ]]; then
-  echo "Could not read the releases of $GITHUB_REPOSITORY: $ERR" >&2
+  echo "Could not read the releases of $GITHUB_REPOSITORY: ${ERR:-no message}" >&2
 
   exit 1
 fi
