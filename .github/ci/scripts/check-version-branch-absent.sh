@@ -24,8 +24,20 @@
 # `.github/workflows/README.md` holds the rule for each family, under Scripts.
 set -euo pipefail
 
-if gh api "repos/${REPOSITORY}/branches/${BRANCH}" --silent 2>/dev/null; then
+if ERR=$(gh api "repos/${REPOSITORY}/branches/${BRANCH}" --silent 2>&1 >/dev/null); then
   echo "Major version branch '$BRANCH' already exists! Aborting."
+
   exit 1
 fi
+
+# Warning: read the message, never the exit status alone. `gh` exits 1 for an absent branch and
+# for a missing token, a permission error and a network error. Only a definite 404 means the
+# branch is free. Every other answer says nothing about it, so the gate stops instead of creating
+# a branch over one that may exist.
+if [[ "$ERR" != *"HTTP 404"* ]]; then
+  echo "Could not read the branches of $REPOSITORY: $ERR" >&2
+
+  exit 1
+fi
+
 echo "Branch '$BRANCH' does not exist. Proceeding."
