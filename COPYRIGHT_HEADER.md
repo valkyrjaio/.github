@@ -69,6 +69,7 @@ Package Identifier Resolution
 | `.github`                   | `Valkyrja GitHub`           |
 | `architecture`              | `Valkyrja Architecture`     |
 | `art`                       | `Valkyrja Art`              |
+| `forseti`                   | `Valkyrja Forseti`          |
 | `infra-github`              | `Valkyrja GitHub Infra`     |
 
 The table lists each repository that exists now. A new repository takes its
@@ -137,7 +138,7 @@ that can be used alongside Valkyrja but is not part of it.
 
 `{Name}` is the repository name, title-cased. `.github` keeps the
 capitalization that GitHub uses, so it resolves to `Valkyrja GitHub`.
-`REPOSITORY_NAMING.md` names these three repositories, and each one is
+`REPOSITORY_NAMING.md` names these four repositories, and each one is
 Valkyrja-native, so each takes the prefix.
 
 **8. Operational infrastructure (`infra-{product}`)** →
