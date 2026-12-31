@@ -37,9 +37,11 @@ it reaches its script through `$ACTION_PATH`. Besides that call, a `run:` block
 holds glue. Glue is a line or two that moves one value. The step that reads the
 bot user id into a step output is glue.
 
-Warning: one check stays inline whatever it holds. The check that proves a
+Warning: two things stay inline whatever they hold. The check that proves a
 checkout is the pinned commit reads the tree that holds the scripts, so a script
-cannot carry it. The rule, the two forms, the exception, and the examples are in
+cannot carry it. The shell of a job that must reach no network stays as well,
+because a script needs a checkout. The rule, the two forms, the exceptions, and
+the examples are in
 [Shell logic belongs in a script](.github/workflows/README.md#shell-logic-belongs-in-a-script).
 
 A tool that a person runs from a terminal lives in `scripts/` at the root of
