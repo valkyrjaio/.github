@@ -59,20 +59,17 @@ jobs:
         with:
           python-version: ${{ inputs.python-version }}
 
+      - name: Checkout the CI actions
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: valkyrjaio/.github
+          ref: ${{ job.workflow_sha }}
+          path: dot-github
+
       - name: Update pyproject.toml version
         env:
           VERSION: ${{ inputs.version }}
-        run: |
-          sed -i -E "0,/^version = .*/s//version = \"$VERSION\"/" pyproject.toml
-
-          # Warning: `uv.lock` records the project's own version, so the `sed` above
-          # leaves the lock one version behind. Every later `uv run` rewrites the lock,
-          # so a developer finds a dirty tree on a clean checkout, and the drift grows by
-          # one version on every release. `uv lock` keeps every version the lock holds
-          # already, because only `--upgrade` moves a dependency: the version of this
-          # project is the only value that changes.
-          uv lock
-
+        run: dot-github/.github/ci/scripts/update-pyproject-version.sh
       - name: Commit pyproject.toml change
         uses: stefanzweifel/git-auto-commit-action@4a55954c782fc1ea30b9056cd3e7a2b40ca8887d # v7.2.0
         with:
