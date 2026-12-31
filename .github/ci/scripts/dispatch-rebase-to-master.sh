@@ -9,11 +9,12 @@
 # ---------------------------------------------------------------------------
 # Rebase dispatch across the organization.
 #
-# Builds the argument list for `rebase-all-to-master.sh` and runs it. An empty
-# DRY_RUN or ONLY_REPO leaves its option out, so the tool keeps its own default.
+# Builds the argument list for `rebase-all-to-master.sh` and runs it. A DRY_RUN
+# that is not `true` leaves `--dry-run` out, and an empty ONLY_REPO leaves
+# `--repo` out, so the tool keeps its own default for each.
 #
-# Reads DRY_RUN and ONLY_REPO from the environment, and runs from the checkout
-# of this repository that holds `scripts/rebase-all-to-master.sh`.
+# Reads GH_TOKEN, ORG, DRY_RUN and ONLY_REPO from the environment. The tool
+# reads GH_TOKEN and ORG itself.
 #
 # Usage:
 #
@@ -25,6 +26,9 @@
 # `.github/workflows/README.md` holds the rule for each family, under Scripts.
 set -e
 
+# The caller runs this script from the workspace root, not from this directory.
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
 ARGS=()
 
 if [[ "$DRY_RUN" == 'true' ]]; then
@@ -35,4 +39,4 @@ if [[ -n "$ONLY_REPO" ]]; then
   ARGS+=(--repo "$ONLY_REPO")
 fi
 
-bash scripts/rebase-all-to-master.sh "${ARGS[@]}"
+bash "$SCRIPT_DIR/../../../scripts/rebase-all-to-master.sh" "${ARGS[@]}"
