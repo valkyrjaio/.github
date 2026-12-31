@@ -13,7 +13,8 @@
 # bot and `scripts/local-review.sh` both run this script, so both read the
 # same vectors. The source depends on the repository under review:
 #
-#   - `forseti` holds the vectors itself, so the script clones nothing.
+#   - A repository that holds vectors is reviewed against its own files, so the
+#     script clones nothing. `forseti` is one on every branch.
 #   - A repository with a `parity.json` gets the commit it pins, because its
 #     tests run against that commit.
 #   - Any other repository gets the branch of `forseti` that the pull request
@@ -27,7 +28,7 @@
 # vectors is still a review.
 #
 # Reads REPOSITORY, BASE_REF, DEFAULT_REF, and RUNNER_TEMP from the
-# environment, and `parity.json` from the current directory.
+# environment, and the repository under review from the current directory.
 #
 # Usage:
 #
@@ -53,7 +54,7 @@ continue_without_vectors() {
   exit 0
 }
 
-if [[ "${REPOSITORY##*/}" == 'forseti' ]]; then
+if [[ "${REPOSITORY##*/}" == 'forseti' ]] || compgen -G 'component/*/vectors' > /dev/null; then
   continue_without_vectors 'The repository under review holds the test vectors.'
 fi
 
