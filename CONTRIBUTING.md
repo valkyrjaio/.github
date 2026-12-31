@@ -63,8 +63,9 @@ read [TESTING_METHODOLOGY.md][testing methodology url].
 
 A repository with a `parity.json` file reads its test vectors from a checkout of
 the commit that the `vectors` key pins. The commit is in the `forseti`
-repository or in the `architecture` repository. Check it out in the root of the
-repository under test:
+repository or in the `architecture` repository. Run these commands from the root
+of the repository under test. The first fetch prints an error when the commit is
+in `architecture`, and the second one then gets it:
 
 ```bash
 pin="$(jq -r .vectors parity.json)"
