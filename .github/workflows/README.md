@@ -714,8 +714,7 @@ takes the direct form, where the script writes to `$GITHUB_OUTPUT` itself.
 
 A job that must reach no network keeps its shell, whatever that shell holds. A script needs a
 checkout, a checkout reaches the network, and a failed fetch then makes the check red on work that
-passed. The `verdict` job of `_claude-review.yml` is the one job of that shape. It reports what a
-review concluded, and a red check there must mean a finding rather than an outage. The job holds its
+passed. The `verdict` job of `_claude-review.yml` is the one job of that shape. The job holds its
 own reason in a comment, so a reader who opens the file to move the shell finds it there.
 
 ### Moving a `run:` block into a script
