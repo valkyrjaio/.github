@@ -20,6 +20,8 @@
 #     dot-github/.github/ci/scripts/fail-when-check-failed.sh
 # ---------------------------------------------------------------------------
 
+# A bare `run:` step invokes this script, so it sets `set -e`.
+# `.github/workflows/README.md` holds the rule for each family, under Scripts.
 set -e
 
 if [[ "$OUTCOME" != 'success' ]]; then
