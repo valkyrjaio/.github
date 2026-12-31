@@ -1253,7 +1253,8 @@ Behavior:
   `parity.json` gets the commit it pins, because its tests run against that
   commit. Any other repository gets the branch of
   [`valkyrjaio/forseti`](https://github.com/valkyrjaio/forseti) that the pull
-  request bases on, and then its own default branch. A pull request in `forseti`
+  request bases on. A stacked pull request gets its own default branch, and then
+  `master`, whichever holds vectors first. A pull request in `forseti`
   is reviewed against its own files. A checkout that fails is a warning: the
   review runs without the vectors, and the test suite is the check that fails on
   a pin that no repository holds.

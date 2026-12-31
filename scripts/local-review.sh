@@ -150,7 +150,7 @@ VECTORS_SCRIPT="$GITHUB_ROOT/.github/ci/scripts/checkout-review-vectors.sh"
 
 [[ -s "$PROMPT_FILE" ]] || fail "No review prompt at $PROMPT_FILE."
 [[ -f "$WORKFLOW_FILE" ]] || fail "No review workflow at $WORKFLOW_FILE."
-[[ -x "$VECTORS_SCRIPT" ]] || fail "No test vector checkout script at $VECTORS_SCRIPT."
+[[ -x "$VECTORS_SCRIPT" ]] || fail "No test vector checkout script at $VECTORS_SCRIPT. Rebase the .github branch."
 [[ -f "$ARCHITECTURE_DIR/AGENTS.md" ]] || fail "No architecture checkout at $ARCHITECTURE_DIR. Set ARCHITECTURE_DIR."
 
 # Each draw runs from the repository root, so a relative path has to become absolute first.

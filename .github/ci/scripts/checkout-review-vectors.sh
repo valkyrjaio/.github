@@ -17,7 +17,9 @@
 #   - A repository with a `parity.json` gets the commit it pins, because its
 #     tests run against that commit.
 #   - Any other repository gets the branch of `forseti` that the pull request
-#     bases on, then the default branch of the repository under review.
+#     bases on. A stacked pull request bases on a branch that `forseti` does
+#     not hold, so it gets the default branch of the repository under review,
+#     and then `master`, whichever holds vectors first.
 #
 # The directory always exists, and it is empty when the script clones nothing
 # or a checkout fails. A failed checkout is a warning and not an error: the
@@ -62,20 +64,47 @@ if [[ -f parity.json ]]; then
   exit 0
 fi
 
-for candidate in "$BASE_REF" "$DEFAULT_REF"; do
-  status=0
-  git ls-remote --exit-code --heads "$FORSETI_REPOSITORY" "refs/heads/$candidate" > /dev/null || status=$?
+# Clones a branch of forseti when it holds vectors. The result is 1 for a branch that forseti does
+# not hold, and 2 for a branch without vectors. A query or a clone that fails ends the script.
+clone_branch() {
+  local branch="$1"
+  local status=0
+
+  [[ -n "$branch" ]] || return 1
+
+  git ls-remote --exit-code --heads "$FORSETI_REPOSITORY" "refs/heads/$branch" > /dev/null || status=$?
 
   case "$status" in
-    0)
-      git clone --quiet --depth 1 --branch "$candidate" "$FORSETI_REPOSITORY" "$DESTINATION" \
-        || continue_without_vectors "::warning::The review reads no test vectors, because the clone of $candidate failed."
-      echo "The review reads the test vectors from the $candidate branch of forseti."
-      exit 0
-      ;;
-    2) ;;
+    0) ;;
+    2) return 1 ;;
     *) continue_without_vectors '::warning::The review reads no test vectors, because the forseti repository did not answer.' ;;
   esac
+
+  rm -rf -- "$DESTINATION"
+  git clone --quiet --depth 1 --branch "$branch" "$FORSETI_REPOSITORY" "$DESTINATION" \
+    || continue_without_vectors "::warning::The review reads no test vectors, because the clone of $branch failed."
+
+  [[ -d "$DESTINATION/component" ]] || return 2
+
+  echo "The review reads the test vectors from the $branch branch of forseti."
+}
+
+status=0
+clone_branch "$BASE_REF" || status=$?
+
+# A base branch that forseti holds is the line the change lands on, so its answer is final. The
+# vectors of another line can state other behavior.
+case "$status" in
+  0) exit 0 ;;
+  2) continue_without_vectors "The $BASE_REF branch of forseti holds no test vectors." ;;
+  *) ;;
+esac
+
+# A stacked pull request bases on a feature branch, and nothing here says where its stack lands.
+for candidate in "$DEFAULT_REF" master; do
+  if clone_branch "$candidate"; then
+    exit 0
+  fi
 done
 
-continue_without_vectors "::warning::The review reads no test vectors, because forseti holds no $BASE_REF or $DEFAULT_REF branch."
+continue_without_vectors "::warning::The review reads no test vectors, because forseti holds none for $BASE_REF."
