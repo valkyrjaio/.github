@@ -26,7 +26,8 @@
 # `.github/workflows/README.md` holds the rule for each family, under Scripts.
 set -e
 
-# The caller runs this script from the workspace root, not from this directory.
+# The caller runs this script from the workspace root, so the tool is found through
+# `BASH_SOURCE` rather than the working directory.
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 ARGS=()
@@ -39,4 +40,4 @@ if [[ -n "$ONLY_REPO" ]]; then
   ARGS+=(--repo "$ONLY_REPO")
 fi
 
-bash "$SCRIPT_DIR/../../../scripts/rebase-all-to-master.sh" "${ARGS[@]}"
+"$SCRIPT_DIR/../../../scripts/rebase-all-to-master.sh" "${ARGS[@]}"
