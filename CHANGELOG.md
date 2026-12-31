@@ -1,6 +1,16 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.30.0...26.x)
+## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.31.0...26.x)
+
+## [v26.31.0](https://github.com/valkyrjaio/.github/compare/v26.30.0...v26.31.0) - 2026-12-31
+
+* [Workflow] fix: Name the workflow that picks a commit onto another version branch by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/396
+* [Workflow] refactor: Call the shared script for the bot git identity by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/397
+* [Workflow] refactor: Extract the release workflow shell by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/392
+* [Workflow] refactor: Extract the release version gate and build timestamp by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/402
+* [Workflow] refactor: Share the check failure guard across the check workflows by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/401
+* [Workflow] refactor: Extract the version branch gates by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/400
+* [JUnit] feat: Check out the pinned test vectors before the tests run by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/399
 
 ## [v26.30.0](https://github.com/valkyrjaio/.github/compare/v26.29.0...v26.30.0) - 2026-12-19
 
