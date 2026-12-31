@@ -65,7 +65,7 @@ jobs:
         run: dot-github/.github/ci/scripts/compute-release-version.sh
 
       # `run-script` carries the pinning proof. The compute step above writes step outputs, so the
-      # constraint holds it to the direct form, and this step is where the job proves what it ran.
+      # constraint holds it to the direct form, and this step is the first where the job proves it.
       # It proves that before anything is published.
       #
       # The environment is step-level rather than the action's `env:` input. That input appends to
@@ -86,19 +86,11 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.generate-token.outputs.token || secrets.GITHUB_TOKEN }}
           VERSION: v${{ steps.compute-version.outputs.version }}
-        run: |
-          if gh release view "$VERSION" --json tagName >/dev/null 2>&1; then
-            echo "Version $VERSION already exists! Aborting."
-            exit 1
-          fi
-
-          echo "Version $VERSION does not exist. Proceeding."
+        uses: ./dot-github/.github/actions/run-script
+        with:
+          script: check-version-tag-absent.sh
+          expected-ref: ${{ job.workflow_sha }}
 
       - name: Get date for build
         id: build-date
-        run: |
-          # Convert timestamp to MST date in human-readable format
-          FORMATED_DATE=$(TZ='America/Phoenix' date '+%B %-d %Y %T MST')
-
-          # Make date available to other steps
-          echo "date=$(echo $FORMATED_DATE)" >> $GITHUB_OUTPUT;
+        run: dot-github/.github/ci/scripts/get-build-timestamp.sh
