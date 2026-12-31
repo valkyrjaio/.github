@@ -22,6 +22,8 @@
 #     dot-github/.github/ci/scripts/get-build-timestamp.sh
 # ---------------------------------------------------------------------------
 
+# A bare `run:` step invokes this script, so it sets `set -e`.
+# `.github/workflows/README.md` holds the rule for each family, under Scripts.
 set -e
 
 FORMATED_DATE=$(TZ='America/Phoenix' date '+%B %-d %Y %T MST')

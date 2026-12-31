@@ -65,7 +65,7 @@ jobs:
         run: dot-github/.github/ci/scripts/compute-release-version.sh
 
       # `run-script` carries the pinning proof. The compute step above writes step outputs, so the
-      # constraint holds it to the direct form, and this step is where the job proves what it ran.
+      # constraint holds it to the direct form, and this step is the first where the job proves it.
       # It proves that before anything is published.
       #
       # The environment is step-level rather than the action's `env:` input. That input appends to

@@ -16,12 +16,12 @@
 #
 # Usage:
 #
-#     uses: ./dot-github/.github/actions/run-script
-#     with:
-#       script: check-version-tag-absent.sh
-#       expected-ref: ${{ job.workflow_sha }}
+#     GH_TOKEN=... VERSION=v26.1.0 \
+#         .github/ci/scripts/check-version-tag-absent.sh
 # ---------------------------------------------------------------------------
 
+# A composite action step invokes this script, so it sets `set -euo pipefail`.
+# `.github/workflows/README.md` holds the rule for each family, under Scripts.
 set -euo pipefail
 
 if gh release view "$VERSION" --json tagName >/dev/null 2>&1; then
