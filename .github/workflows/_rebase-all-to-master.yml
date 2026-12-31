@@ -45,8 +45,4 @@ jobs:
           ORG: ${{ github.repository_owner }}
           DRY_RUN: ${{ inputs.dry_run }}
           ONLY_REPO: ${{ inputs.repo }}
-        run: |
-          ARGS=()
-          [ "$DRY_RUN" = "true" ] && ARGS+=(--dry-run)
-          [ -n "$ONLY_REPO" ] && ARGS+=(--repo "$ONLY_REPO")
-          bash scripts/rebase-all-to-master.sh "${ARGS[@]}"
+        run: .github/ci/scripts/dispatch-rebase-to-master.sh

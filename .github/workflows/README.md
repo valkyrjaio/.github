@@ -609,8 +609,9 @@ and neither is the odd one out:
   than mirrors.
 
 A tool that a person runs from a terminal lives in `scripts/` at the root of the
-repository, and it sets `set -euo pipefail`. A workflow can run such a tool too,
-as `_rebase-all-to-master.yml` runs `rebase-all-to-master.sh`. The tool keeps
+repository, and it sets `set -euo pipefail`. A workflow can run such a tool too.
+`_rebase-all-to-master.yml` runs `rebase-all-to-master.sh` through
+`dispatch-rebase-to-master.sh`, which its step names. The tool keeps
 `set -euo pipefail` then as well, because no single step shell is the one that
 it mirrors.
 
