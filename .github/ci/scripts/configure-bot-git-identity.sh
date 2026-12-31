@@ -26,7 +26,7 @@
 #
 # Usage:
 #
-#     .github/ci/scripts/configure-bot-git-identity.sh
+#     dot-github/.github/ci/scripts/configure-bot-git-identity.sh
 # ---------------------------------------------------------------------------
 
 # A bare `run:` step invokes this script, so it sets `set -e`.
