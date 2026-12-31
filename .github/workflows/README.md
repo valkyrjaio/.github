@@ -188,8 +188,8 @@ default branch alone.
 
 A cohort is derived from the repository name, per `REPOSITORY_NAMING.md`, with
 the language suffix set read from the `SUPPORTED_LANGUAGES` org variable:
-`infra` is the closed list `.github`, `architecture`, `art`; `ci-{tool}-{lang}`
-is `ci`; `valkyrja-{lang}` is `frameworks`; `sindri-{lang}` is `sindri`;
+`infra` is the closed list `.github`, `architecture`, `art`, `forseti`;
+`ci-{tool}-{lang}` is `ci`; `valkyrja-{lang}` is `frameworks`; `sindri-{lang}` is `sindri`;
 `valkyrja-starter-{type}-{lang}` and `project-template-{lang}` are `projects`.
 A repository that no rule claims runs in `catchall` and is flagged in the run
 summary, so it can be given a slot or a rule. Project components such as

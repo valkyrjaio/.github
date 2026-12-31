@@ -195,7 +195,7 @@ cohort_of() {
   local name="$1" lang
 
   case "$name" in
-    .github|architecture|art) echo "infra"; return 0 ;;
+    .github|architecture|art|forseti) echo "infra"; return 0 ;;
     *) ;;
   esac
 
