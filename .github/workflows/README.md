@@ -686,9 +686,10 @@ commit supplies the verifier as well, and a verifier that always passes proves n
 
 #### What a `run:` block keeps
 
-A `run:` block keeps three things. The first is the call that names a script, which the section
+A `run:` block keeps four things. The first is the call that names a script, which the section
 above describes. The second is the check that proves a checkout is the pinned commit, which the
-warning above covers. The third is glue.
+warning above covers. The third is glue. The fourth is the shell of a job that must reach no
+network.
 
 Glue is a line or two that moves one value. Glue holds no condition, no loop, and no pipeline, so a
 linter has nothing to report on it. A later step reads the value.
@@ -710,6 +711,11 @@ Warning: `run-script` forwards no step output of its own. It reports `outcome`, 
 stays in the `run:` block, which is what the example above does. Logic that must also report a value
 takes the direct form, where the script writes to `$GITHUB_OUTPUT` itself.
 `checkout-existing-pr-branch.sh` writes `branch` and `is-new` that way.
+
+A job that must reach no network keeps its shell, whatever that shell holds. A script needs a
+checkout, a checkout reaches the network, and a failed fetch then makes the check red on work that
+passed. The `verdict` job of `_claude-review.yml` is the one job of that shape. The job holds its
+own reason in a comment, so a reader who opens the file to move the shell finds it there.
 
 ### Moving a `run:` block into a script
 
