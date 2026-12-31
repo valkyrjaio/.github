@@ -46,6 +46,17 @@ jobs:
         with:
           token: ${{ steps.generate-token.outputs.token }}
 
+      # The default checkout above holds the repository that releases, which is usually a consumer
+      # repository rather than this one, and a consumer holds no copy of these scripts. This
+      # repository releases itself through the same workflow, so the pinned checkout here is what
+      # every script step reads, in either run.
+      - name: Checkout the CI scripts
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: valkyrjaio/.github
+          ref: ${{ job.workflow_sha }}
+          path: dot-github
+
       - name: Pull latest changes
         run: git pull --rebase origin ${{ github.ref_name }}
 
@@ -59,19 +70,13 @@ jobs:
       # request after the release publishes.
       - name: Deepen the history for the required workflow refs
         if: hashFiles('required-workflows/**') != ''
-        run: |
-          # The script reads the git history to find the last workflow-code commit, and
-          # `actions/checkout` fetches one commit. Only a repository that holds the templates
-          # pays for the rest of the history.
-          if [[ "$(git rev-parse --is-shallow-repository)" == 'true' ]]; then
-            git fetch --unshallow
-          fi
+        run: dot-github/.github/ci/scripts/deepen-history-for-workflow-refs.sh
 
       - name: Update the required workflow refs
         if: hashFiles('required-workflows/**') != ''
         env:
           OWNER: ${{ github.repository_owner }}
-        run: .github/ci/scripts/update-required-workflow-refs.sh
+        run: dot-github/.github/ci/scripts/update-required-workflow-refs.sh
 
       # The action commits nothing when the script changed nothing, so a release that carries no
       # workflow change adds no commit here.
@@ -90,12 +95,7 @@ jobs:
         id: release-type
         env:
           VERSION: ${{ inputs.version }}
-        run: |
-          if [[ "$VERSION" =~ -RC[0-9]+$ ]]; then
-            echo "is-rc=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "is-rc=false" >> "$GITHUB_OUTPUT"
-          fi
+        run: dot-github/.github/ci/scripts/detect-release-type.sh
 
       - name: Generate release notes
         id: generated-notes
@@ -109,40 +109,11 @@ jobs:
         id: cleaned-notes
         env:
           RELEASE_NOTES: ${{ steps.generated-notes.outputs.release-notes }}
-        run: |
-          START_FROM=$(echo -n "$RELEASE_NOTES" | awk "/What's Changed/{ print NR; exit }" -)
-          DROP_FROM_CONTRIBUTORS=$(echo -n "$RELEASE_NOTES" | awk "/New Contributors/{ print NR; exit }" -)
-          DROP_FROM_FULL_CHANGELOG=$(echo -n "$RELEASE_NOTES" | awk "/Full Changelog/{ print NR; exit }" -)
-
-          # Drop everything starting from "Full Changelog"
-          if [ ! -z "$DROP_FROM_FULL_CHANGELOG" ]; then
-              RELEASE_NOTES=$(echo -n "$RELEASE_NOTES" | sed "${DROP_FROM_FULL_CHANGELOG},$ d")
-          fi
-
-          # Drop everything starting from "New Contributors"
-          if [ ! -z "$DROP_FROM_CONTRIBUTORS" ]; then
-              RELEASE_NOTES=$(echo -n "$RELEASE_NOTES" | sed "${DROP_FROM_CONTRIBUTORS},$ d")
-          fi
-
-          # Drop the line "What's Changed"
-          if [ ! -z "$START_FROM" ]; then
-              RELEASE_NOTES=$(echo -n "$RELEASE_NOTES" | sed "${START_FROM}d")
-          fi
-
-          {
-            echo 'notes<<EOF'
-            echo "$RELEASE_NOTES"
-            echo EOF
-          } >> "$GITHUB_OUTPUT";
+        run: dot-github/.github/ci/scripts/clean-release-notes.sh
 
       - name: Get date for release
         id: release_date
-        run: |
-          # Convert timestamp to MST date in Y-m-d format
-          FORMATED_DATE=$(TZ='America/Phoenix' date +%Y-%m-%d)
-
-          # Make date available to other steps
-          echo "date=$(echo $FORMATED_DATE)" >> $GITHUB_OUTPUT;
+        run: dot-github/.github/ci/scripts/get-release-date.sh
 
       - name: Update Changelog
         uses: stefanzweifel/changelog-updater-action@3125d9b046e6b19a3431b9c314ee1ad0872518d7 # v1.13.2
