@@ -188,6 +188,17 @@ Each check has an npm script; the `-check` variants fail without modifying files
 `npm run eslint` and `npm run prettier` auto-fix. Use `npm run vitest-coverage`
 to read the coverage report per file.
 
+A repository with a `parity.json` file reads its test vectors the same way as a
+PHP repository. Set `VALKYRJA_VECTORS_PATH` to a checkout of the `architecture`
+repository at the pinned commit before you run `npm run vitest` or
+`npm run vitest-coverage`:
+
+```bash
+git clone https://github.com/valkyrjaio/architecture.git ../architecture-vectors
+git -C ../architecture-vectors checkout "$(jq -r .vectors parity.json)"
+VALKYRJA_VECTORS_PATH="$(cd ../architecture-vectors && pwd)" npm run vitest
+```
+
 ### Commit and PR Titles
 
 Every subject line carries a **root** saying what the change is about and a
