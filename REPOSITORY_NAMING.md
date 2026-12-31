@@ -40,6 +40,7 @@ without a language suffix.
   shared workflows
 - `architecture` — cross-language design decisions, roadmaps, and port planning
 - `art` — logos, banners, and shared branding assets
+- `forseti` — the test vectors that every language port runs
 
 **Rule:** If adding a new repo here, it must be genuinely language-agnostic.
 If there's any chance it becomes language-specific, use a different category.
@@ -275,12 +276,12 @@ These match the file extensions and community norms for each language.
 
 All repos in the Valkyrjaio organization follow the conventions defined above.
 Every repo either ends with a language suffix or is legitimately
-language-agnostic: `.github`, `architecture`, `art`, and the `infra-{product}`
-repos.
+language-agnostic: `.github`, `architecture`, `art`, `forseti`, and the
+`infra-{product}` repos.
 
 | Category               | Examples                                                                     |
 | ---------------------- | ---------------------------------------------------------------------------- |
-| Language-agnostic (1)  | `.github`, `architecture`, `art`                                             |
+| Language-agnostic (1)  | `.github`, `architecture`, `art`, `forseti`                                  |
 | CI tooling (2)         | `ci-phpstan-php`, `ci-phpunit-php`, `ci-rector-php`                          |
 | Project templates (3)  | `project-template-php`, `project-template-java`                              |
 | Project base (4a)      | `valkyrja-php`, `valkyrja-java`, `sindri-php`                                |
