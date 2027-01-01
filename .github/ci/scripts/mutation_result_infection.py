@@ -28,8 +28,8 @@ directory = pathlib.Path(sys.argv[1])
 report = json.loads((directory / "infection.json").read_text())
 
 result = {
-    "caught": len(report["killed"]) + len(report["killedByStaticAnalysis"]),
-    "unclear": len(report["timeouted"]) + len(report["errored"]) + len(report["syntaxErrors"]),
+    "caught": len(report["killed"]) + len(report.get("killedByStaticAnalysis", [])),
+    "unclear": len(report["timeouted"]) + len(report["errored"]) + len(report.get("syntaxErrors", [])),
     "missed": [
         {
             "file": "src/" + mutant["mutator"]["originalFilePath"].rsplit("/src/", 1)[-1],
@@ -38,7 +38,7 @@ result = {
             "change": changed_lines(mutant["diff"]),
         }
         # A mutant with no covering test escapes as well, and Infection lists it apart.
-        for mutant in report["escaped"] + report["uncovered"]
+        for mutant in report["escaped"] + report.get("uncovered", [])
     ],
 }
 

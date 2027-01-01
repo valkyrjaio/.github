@@ -134,6 +134,7 @@ jobs:
           # The wildcard keeps the directory of the component in the artifact.
           path: |
             .github/ci/infection/build/*/mutation.json
+            .github/ci/infection/build/*/infection.json
             .github/ci/infection/build/*/infection.log
           # The reports are below `.github`, which the upload can treat as hidden.
           include-hidden-files: true
