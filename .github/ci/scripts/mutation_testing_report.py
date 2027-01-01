@@ -13,7 +13,8 @@
 #
 # The issue ends in a hidden line that holds the results of each component. The
 # next run reads that line to find what is new, and to keep the row of a
-# component that did not finish.
+# component that did not finish. It also holds the results that this run compared
+# with, so a rerun of the failed jobs compares with the same ones.
 #
 # Takes the reports directory, the previous issue body, and the paths of the new
 # body and comment as arguments. Reads COMPONENTS, REF, SHA and RUN_URL from the
@@ -23,14 +24,14 @@
 import collections, datetime, hashlib, json, os, pathlib, re, sys
 
 STATE = re.compile(r"^<!-- mutation-state: (.*) -->$", re.MULTILINE)
-# GitHub refuses a body above 65536 characters, and the state needs most of it.
+# GitHub refuses a body above 65536 characters, and the state needs about half of that.
 NEW_LIMIT = 20
 
 
 def read_state(body):
     match = STATE.search(body.replace("\r\n", "\n"))
 
-    return json.loads(match.group(1)) if match else {}
+    return json.loads(match.group(1)) if match else {"run": "", "before": {}, "after": {}}
 
 
 def fingerprint(mutant):
@@ -63,12 +64,14 @@ def read_component(path):
 
 def main():
     reports, previous, body_path, comment_path = map(pathlib.Path, sys.argv[1:5])
-    before = read_state(previous.read_text())
+    state = read_state(previous.read_text())
+    rerun = state["run"] == os.environ["RUN_URL"]
+    before = state["before"] if rerun else state["after"]
     after, new, worse, stopped, unfinished = {}, [], [], [], []
 
     for component in json.loads(os.environ["COMPONENTS"]):
         old = before.get(component)
-        path = reports / f"infection-{component}" / "infection.json"
+        path = reports / component / "infection.json"
 
         if not path.is_file():
             unfinished.append(component)
@@ -101,11 +104,13 @@ def main():
             "change": change,
         }
 
-    body_path.write_text(render(after, new, unfinished))
-    comment_path.write_text(render_comment(worse, stopped) if before else "")
+    body_path.write_text(render(before, after, new, unfinished))
+    # The first run has nothing to compare with, and a rerun has commented already.
+    comment_path.write_text(render_comment(worse, stopped) if before and not rerun else "")
 
 
-def render(after, new, unfinished):
+def render(before, after, new, unfinished):
+    state = {"run": os.environ["RUN_URL"], "before": before, "after": after}
     caught = sum(row["caught"] for row in after.values())
     missed = sum(len(row["escaped"]) for row in after.values())
     total = caught + missed + sum(row["unclear"] for row in after.values())
@@ -128,7 +133,7 @@ def render(after, new, unfinished):
     lines += [
         "### Components",
         "",
-        "| Component | Changes tried | Unnoticed | Since last week | Timeouts | Caught |",
+        "| Component | Changes tried | Unnoticed | Since last week | Unclear | Caught |",
         "| --- | --- | --- | --- | --- | --- |",
     ]
 
@@ -140,11 +145,11 @@ def render(after, new, unfinished):
 
     lines += [
         "",
-        "A timeout is not a gap by itself. An endless loop or a slow run causes it.",
+        "An unclear change caused a timeout or a fatal error. It is not a gap by itself.",
         "",
         "The full list, with the diff of each change, is in the files of the run.",
         "",
-        f"<!-- mutation-state: {json.dumps(after, separators=(',', ':'))} -->",
+        f"<!-- mutation-state: {json.dumps(state, separators=(',', ':'))} -->",
         "",
     ]
 

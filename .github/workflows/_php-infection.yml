@@ -55,6 +55,7 @@ jobs:
       - name: Checkout the CI scripts
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
+          ref: ${{ job.workflow_sha }}
           path: dot-github
 
       - name: List the components that have tests
@@ -88,6 +89,7 @@ jobs:
       - name: Checkout the CI scripts
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
+          ref: ${{ job.workflow_sha }}
           path: dot-github
 
       - name: Setup PHP
@@ -101,7 +103,10 @@ jobs:
         run: dot-github/.github/ci/scripts/install-php-infection.sh
 
       - name: Check out the test vectors
-        run: dot-github/.github/ci/scripts/checkout-test-vectors.sh
+        uses: ./dot-github/.github/actions/run-script
+        with:
+          script: checkout-test-vectors.sh
+          expected-ref: ${{ job.workflow_sha }}
 
       - name: Run Infection
         env:
@@ -112,9 +117,11 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: infection-${{ matrix.component }}
+          # The wildcard keeps the directory of the component in the artifact.
           path: |
-            .github/ci/infection/build/${{ matrix.component }}/infection.json
-            .github/ci/infection/build/${{ matrix.component }}/infection.log
+            .github/ci/infection/build/*/infection.json
+            .github/ci/infection/build/*/infection.log
+          overwrite: true
 
   report:
     name: Report
@@ -145,6 +152,8 @@ jobs:
         with:
           pattern: infection-*
           path: reports
+          # Without this, one artifact and several artifacts unpack to different paths.
+          merge-multiple: true
 
       - name: Update the issue
         env:

@@ -1717,7 +1717,7 @@ reusable workflows (leading `_`) are `workflow_call` only.
 | `update-php-dependencies.yml`        | `workflow_dispatch`                   | Fan out PHP dependency updates across all PHP repos                   |
 | `update-dependencies-all-repos.yml`  | cron (04:00) + dispatch               | Fan out dependency updates across every cohort and version branch     |
 | `auto-merge-bot-prs.yml`             | cron (hourly :30) + dispatch          | Merge qualifying bot pull requests across all repos                   |
-| `mutation-testing.yml`               | cron (Sun 02:00) + dispatch           | Mutation test each port and report in one issue per repository        |
+| `mutation-testing.yml`               | cron (Sun 02:00) + dispatch           | Mutation test `valkyrja-php` and report in one issue there            |
 | `cherry-pick-commits.yml`            | `workflow_dispatch`, merged PR        | Cherry-pick a commit to a target branch, or a merge to later branches |
 | `rebase-to-master.yml`               | `workflow_dispatch`                   | Rebase `master` onto the current (latest major) version branch        |
 | `rebase-from-master.yml`             | `workflow_dispatch`                   | Rebase the current branch onto `master`                               |
