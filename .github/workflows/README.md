@@ -1744,6 +1744,8 @@ on:
 ```
 
 The workflow reads that line from the pick itself, so the line must be on the destination branch.
+Keep `push` and `branches` on lines of their own, as in the example. The workflow does not find the
+name in a one-line `push: { … }`, and the pick then lands without a test.
 The checks that run only on a pull request do not run on the pick. They ran on the original pull
 request.
 
