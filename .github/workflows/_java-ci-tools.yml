@@ -21,7 +21,7 @@ on:
         default: false
       upload-coverage:
         description: >
-          Whether JUnit uploads its coverage report
+          Whether JUnit holds the coverage to the minimum, and uploads its coverage report
         type: boolean
         default: true
     secrets:

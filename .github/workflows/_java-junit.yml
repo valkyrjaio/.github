@@ -33,7 +33,10 @@ on:
         default: false
         required: false
       upload-coverage:
-        description: 'Upload the JaCoCo report to Coveralls. Turn off for a job whose report does not describe the repo''s test coverage (e.g. one that compiles the whole app but only asserts generated code)'
+        description: >
+          Hold the coverage to the minimum that the repository sets, and upload the JaCoCo report to
+          Coveralls. Turn off for a job whose report does not describe the repo's test coverage
+          (e.g. one that compiles the whole app but only asserts generated code).
         type: boolean
         default: true
         required: false
@@ -120,7 +123,10 @@ jobs:
         if: steps.changes.outputs.files == 'true'
         id: build_step
         working-directory: ${{ inputs.ci-directory }}
-        run: gradle test
+        env:
+          # JaCoCo writes its report after `test`, and only this task compares it with the minimum.
+          COVERAGE_TASK: ${{ inputs.upload-coverage && 'jacocoTestCoverageVerification' || '' }}
+        run: gradle test ${COVERAGE_TASK:+"$COVERAGE_TASK"}
 
       - name: Upload Coveralls coverage report
         uses: coverallsapp/github-action@648a8eb78e6d50909eff900e4ec85cab4524a45b # v2.3.6
@@ -148,6 +154,6 @@ jobs:
         uses: ./dot-github/.github/actions/post-comment
         with:
           marker: java-junit
-          body: ${{ steps.build_step.outcome == 'failure' && 'JUnit tests failed. Please fix the failing tests locally and commit the changes.' || '' }}
+          body: ${{ steps.build_step.outcome == 'failure' && 'JUnit failed. Please fix the failing tests and the missing coverage locally, and commit the changes.' || '' }}
           app-id: ${{ secrets.VALKYRJA_GHA_APP_ID }}
           private-key: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
