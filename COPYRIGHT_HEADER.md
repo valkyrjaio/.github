@@ -63,6 +63,10 @@ Package Identifier Resolution
 | `ci-phparkitect-php`        | `Valkyrja PHPArkitect`      |
 | `ci-phpcodesniffer-php`     | `Valkyrja PHP Code Sniffer` |
 | `ci-forseti-php`            | `Valkyrja Forseti`          |
+| `ci-forseti-java`           | `Valkyrja Forseti`          |
+| `ci-forseti-ts`             | `Valkyrja Forseti`          |
+| `ci-forseti-go`             | `Valkyrja Forseti`          |
+| `ci-forseti-python`         | `Valkyrja Forseti`          |
 | `ci-eslint-ts`              | `Valkyrja ESLint`           |
 | `ci-spotless-java`          | `Valkyrja Spotless`         |
 | `ci-golangcilint-go`        | `Valkyrja golangci-lint`    |
