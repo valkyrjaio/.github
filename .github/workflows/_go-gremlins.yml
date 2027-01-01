@@ -27,12 +27,10 @@ on:
         required: true
 
 jobs:
-  gremlins:
-    name: Gremlins
+  components:
+    name: List Components
 
     runs-on: ubuntu-latest
-
-    timeout-minutes: 30
 
     outputs:
       components: ${{ steps.list.outputs.components }}
@@ -52,9 +50,32 @@ jobs:
           ref: ${{ job.workflow_sha }}
           path: dot-github
 
-      - name: List the components that have tests
+      - name: List the components
         id: list
         run: dot-github/.github/ci/scripts/list-go-components.sh
+
+  gremlins:
+    name: Gremlins
+
+    needs: components
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: ${{ github.repository_owner }}/${{ inputs.repository }}
+          ref: ${{ needs.components.outputs.sha }}
+
+      - name: Checkout the CI scripts
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: valkyrjaio/.github
+          ref: ${{ job.workflow_sha }}
+          path: dot-github
 
       - name: Setup Go
         uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
@@ -75,33 +96,34 @@ jobs:
 
       - name: Write the results for the report
         env:
-          COMPONENTS: ${{ steps.list.outputs.components }}
-        run: python3 dot-github/.github/ci/scripts/mutation_result_gremlins.py < mutation.out
+          COMPONENTS: ${{ needs.components.outputs.components }}
+        run: |
+          python3 dot-github/.github/ci/scripts/mutation_result_gremlins.py < mutation.out
+          cp mutation.out mutation-results/gremlins.json
 
       - name: Upload the reports
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mutation-go
-          # The wildcard keeps the directory of the component in the artifact.
-          path: |
-            mutation-results/*/mutation.json
-            mutation.out
+          # The artifact starts at the directory that holds every uploaded file, so a file from
+          # another directory moves the results to a path that the report does not read.
+          path: mutation-results
           overwrite: true
 
   report:
     name: Report
 
-    needs: gremlins
+    needs: [ components, gremlins ]
 
     # A run that failed or timed out fails its own job, and the report must say so.
-    if: ${{ !cancelled() && needs.gremlins.outputs.components }}
+    if: ${{ !cancelled() && needs.components.result == 'success' }}
 
     uses: ./.github/workflows/_mutation-testing-report.yml
     with:
       repository: ${{ inputs.repository }}
       ref: ${{ inputs.ref }}
-      sha: ${{ needs.gremlins.outputs.sha }}
-      components: ${{ needs.gremlins.outputs.components }}
+      sha: ${{ needs.components.outputs.sha }}
+      components: ${{ needs.components.outputs.components }}
       artifacts: mutation-go
       dry_run: ${{ inputs.dry_run }}
     secrets:

@@ -9,7 +9,7 @@
 # ---------------------------------------------------------------------------
 # Go component list.
 #
-# Lists each directory at the root of the checkout that holds a test, as a JSON
+# Lists each directory at the root of the checkout that holds Go code, as a JSON
 # array. The `vector` directory holds the test vector harness, which is test
 # support and no component.
 #
@@ -22,12 +22,12 @@
 set -e
 
 json="$(
-  git ls-files -- '*/*_test.go' ':!vector/' |
+  git ls-files -- '*/*.go' ':!vector/' |
     cut -d / -f 1 | sort -u | jq --raw-input . | jq --compact-output --slurp .
 )"
 
 if [[ "$json" == '[]' ]]; then
-  echo "No directory has a test, so the checkout is wrong."
+  echo "No directory holds Go code, so the checkout is wrong."
   exit 1
 fi
 
