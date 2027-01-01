@@ -99,7 +99,19 @@ jobs:
       - name: Run pytest
         if: steps.changes.outputs.files == 'true'
         id: pytest
+        env:
+          # The coverage task prints its report and writes no file, so the upload needs this one.
+          PYTEST_ADDOPTS: '--cov-report=lcov:coverage.lcov'
         run: uv run poe pytest-coverage
+
+      - name: Upload Coveralls coverage report
+        uses: coverallsapp/github-action@648a8eb78e6d50909eff900e4ec85cab4524a45b # v2.3.6
+        if: steps.changes.outputs.files == 'true'
+        continue-on-error: true
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          file: coverage.lcov
+          format: lcov
 
       # The gate is the run step's own outcome, never `failure()`. `failure()` is true for any
       # failed step, so a broken checkout, a failed dependency install, or a failed token mint
