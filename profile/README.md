@@ -23,8 +23,6 @@ Get Started
 | **Go**         | [Valkyrja Go][valkyrja-go url]         | [Sindri Go][sindri-go url]         | [Starter App Go][starter-go url]         |
 | **Python**     | [Valkyrja Python][valkyrja-python url] | [Sindri Python][sindri-python url] | [Starter App Python][starter-python url] |
 
-PHP is the most complete port.
-
 [Browse all repositories][org repos url].
 
 Learn More
