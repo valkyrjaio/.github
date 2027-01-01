@@ -4,7 +4,8 @@
 
 # Valkyrja
 
-[Valkyrja][valkyrja url] is a framework for web and console applications.
+[Valkyrja][valkyrja url] is a framework for multi-protocol applications: HTTP,
+CLI, gRPC, and queues.
 
 Valkyrja (pronounced "Valk-ear-ya") is the Old Norse spelling for Valkyrie,
 a mythical creature that guides warriors to a better place. In the same
@@ -14,11 +15,13 @@ fast, light, and robust.
 Get Started
 -----------
 
-- **PHP** — [framework][valkyrja-php url] · [Sindri][sindri-php url] · [starter][starter-php url]
-- **Java** — [framework][valkyrja-java url] · [Sindri][sindri-java url] · [starter][starter-java url]
-- **Go** — [framework][valkyrja-go url] · [Sindri][sindri-go url] · [starter][starter-go url]
-- **Python** — [framework][valkyrja-python url] · [Sindri][sindri-python url] · [starter][starter-python url]
-- **TypeScript** — [framework][valkyrja-ts url] · [Sindri][sindri-ts url] · [starter][starter-ts url]
+| Language       | Framework                              | Build tool                         | Starter app                              |
+| -------------- | -------------------------------------- | ---------------------------------- | ---------------------------------------- |
+| **PHP**        | [Valkyrja PHP][valkyrja-php url]       | [Sindri PHP][sindri-php url]       | [Starter App PHP][starter-php url]       |
+| **Java**       | [Valkyrja Java][valkyrja-java url]     | [Sindri Java][sindri-java url]     | [Starter App Java][starter-java url]     |
+| **TypeScript** | [Valkyrja TypeScript][valkyrja-ts url] | [Sindri TypeScript][sindri-ts url] | [Starter App TypeScript][starter-ts url] |
+| **Go**         | [Valkyrja Go][valkyrja-go url]         | [Sindri Go][sindri-go url]         | [Starter App Go][starter-go url]         |
+| **Python**     | [Valkyrja Python][valkyrja-python url] | [Sindri Python][sindri-python url] | [Starter App Python][starter-python url] |
 
 [Browse all repositories][org repos url].
 

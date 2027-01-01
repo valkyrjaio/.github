@@ -4,7 +4,8 @@
 
 # Valkyrja
 
-[Valkyrja][valkyrja url] is a framework for web and console applications.
+[Valkyrja][valkyrja url] is a framework for multi-protocol applications: HTTP,
+CLI, gRPC, and queues.
 
 Valkyrja (pronounced "Valk-ear-ya") is the Old Norse spelling for Valkyrie, a
 mythical creature that would guide warriors to Valhalla after death. In a
@@ -15,22 +16,17 @@ focus on what you're building.
 Get Started
 -----------
 
-Valkyrja is available in multiple languages. Start here:
+| Language       | Framework                              | Build tool                         | Starter app                              |
+| -------------- | -------------------------------------- | ---------------------------------- | ---------------------------------------- |
+| **PHP**        | [Valkyrja PHP][valkyrja-php url]       | [Sindri PHP][sindri-php url]       | [Starter App PHP][starter-php url]       |
+| **Java**       | [Valkyrja Java][valkyrja-java url]     | [Sindri Java][sindri-java url]     | [Starter App Java][starter-java url]     |
+| **TypeScript** | [Valkyrja TypeScript][valkyrja-ts url] | [Sindri TypeScript][sindri-ts url] | [Starter App TypeScript][starter-ts url] |
+| **Go**         | [Valkyrja Go][valkyrja-go url]         | [Sindri Go][sindri-go url]         | [Starter App Go][starter-go url]         |
+| **Python**     | [Valkyrja Python][valkyrja-python url] | [Sindri Python][sindri-python url] | [Starter App Python][starter-python url] |
 
-- **PHP** — [valkyrja-php][valkyrja-php url]
-- **Java** — [valkyrja-java][valkyrja-java url]
-- **Go** — [valkyrja-go][valkyrja-go url]
-- **Python** — [valkyrja-python][valkyrja-python url]
-- **TypeScript** — [valkyrja-ts][valkyrja-ts url]
-
-Or start a new application directly from a starter template:
-
-- **PHP** — [valkyrja-starter-app-php][starter-php url] — use "Use this
-  template" or `composer create-project valkyrja/application your-project`
-- **Java** — [valkyrja-starter-app-java][starter-java url]
-- **Go** — [valkyrja-starter-app-go][starter-go url]
-- **Python** — [valkyrja-starter-app-python][starter-python url]
-- **TypeScript** — [valkyrja-starter-app-ts][starter-ts url]
+Each starter app is a template repository: open it and select "Use this
+template". For PHP, `composer create-project valkyrja/application your-project`
+does the same.
 
 The Ecosystem
 -------------
@@ -41,10 +37,6 @@ Surrounding the framework are tools, integrations, and shared conventions:
   for faster runtime performance: [sindri-php][sindri-php url],
   [sindri-java][sindri-java url], [sindri-go][sindri-go url],
   [sindri-python][sindri-python url], [sindri-ts][sindri-ts url]
-- **Worker runtimes** — persistent-worker integrations for production:
-  [OpenSwoole][openswoole url], [FrankenPHP][frankenphp url],
-  [RoadRunner][roadrunner url] _(PHP)_; [Netty][netty url],
-  [Jetty][jetty url], [Tomcat][tomcat url] _(Java)_
 - **Docker** — [valkyrja-docker-php][docker url] — ready-made containers for
   running Valkyrja applications
 - **Architecture** — [architecture][architecture url] — design decisions and
@@ -84,12 +76,6 @@ Community
 [sindri-go url]: https://github.com/valkyrjaio/sindri-go
 [sindri-python url]: https://github.com/valkyrjaio/sindri-python
 [sindri-ts url]: https://github.com/valkyrjaio/sindri-ts
-[openswoole url]: https://github.com/valkyrjaio/valkyrja-openswoole-php
-[frankenphp url]: https://github.com/valkyrjaio/valkyrja-frankenphp-php
-[roadrunner url]: https://github.com/valkyrjaio/valkyrja-roadrunner-php
-[netty url]: https://github.com/valkyrjaio/valkyrja-netty-java
-[jetty url]: https://github.com/valkyrjaio/valkyrja-jetty-java
-[tomcat url]: https://github.com/valkyrjaio/valkyrja-tomcat-java
 [docker url]: https://github.com/valkyrjaio/valkyrja-docker-php
 [architecture url]: https://github.com/valkyrjaio/architecture
 [org repos url]: https://github.com/valkyrjaio
