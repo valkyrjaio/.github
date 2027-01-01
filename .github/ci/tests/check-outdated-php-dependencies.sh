@@ -6,10 +6,19 @@
 #
 # Released under the MIT License. See LICENSE.md for details.
 #
-# Run with bash scripts/test-check-outdated-php-dependencies.sh.
-set -euo pipefail
+# ---------------------------------------------------------------------------
+# Tests of check-outdated-php-dependencies.sh.
+#
+# Usage:
+#
+#     .github/ci/tests/check-outdated-php-dependencies.sh
+# ---------------------------------------------------------------------------
 
-check="$(dirname "$0")/../.github/ci/scripts/check-outdated-php-dependencies.sh"
+# A bare `run:` step invokes this script, so it sets `set -e`.
+# `.github/workflows/README.md` holds the rule for each family, under Scripts.
+set -e
+
+check="$(dirname "$0")/../scripts/check-outdated-php-dependencies.sh"
 
 # A script with no directory and a clean root lock file reproduced the false
 # success. Keep both tools local to the test so it never updates a project.
