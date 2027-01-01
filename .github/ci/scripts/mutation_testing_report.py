@@ -37,30 +37,9 @@ def read_state(body):
 
 def fingerprint(mutant):
     """Name a mutant without its line number, so an edit above it does not make it new."""
-    mutator = mutant["mutator"]
-    changed = [
-        re.sub(r"\s+", " ", line)
-        for line in mutant["diff"].splitlines()
-        if line[:1] in ("+", "-") and line[:3] not in ("+++", "---")
-    ]
-    text = "\n".join([relative(mutator["originalFilePath"]), mutator["mutatorName"], *changed])
+    text = "\n".join([mutant["file"], mutant["mutator"], mutant["change"]])
 
     return hashlib.sha256(text.encode()).hexdigest()[:8]
-
-
-def relative(path):
-    return "src/" + path.rsplit("/src/", 1)[-1]
-
-
-def read_component(path):
-    report = json.loads(path.read_text())
-    escaped = report["escaped"]
-    # A mutant with no covering test escapes as well, and Infection lists it apart.
-    missed = escaped + report.get("uncovered", [])
-    caught = len(report["killed"]) + len(report.get("killedByStaticAnalysis", []))
-    unclear = len(report["timeouted"]) + len(report["errored"]) + len(report.get("syntaxErrors", []))
-
-    return {"caught": caught, "unclear": unclear, "missed": missed}
 
 
 def main():
@@ -73,7 +52,7 @@ def main():
 
     for component in json.loads(os.environ["COMPONENTS"]):
         old = before.get(component)
-        path = reports / component / "infection.json"
+        path = reports / component / "mutation.json"
 
         if not path.is_file():
             unfinished.append(component)
@@ -82,7 +61,7 @@ def main():
             after[component] = {**(old or {"caught": 0, "unclear": 0, "escaped": []}), "finished": False, "change": 0}
             continue
 
-        result = read_component(path)
+        result = json.loads(path.read_text())
         escaped = sorted(fingerprint(mutant) for mutant in result["missed"])
         change = len(escaped) - len(old["escaped"]) if old and (old["escaped"] or old["caught"]) else None
 
@@ -93,8 +72,7 @@ def main():
                 if unseen[key]:
                     unseen[key] -= 1
                     continue
-                mutator = mutant["mutator"]
-                new.append(f"- `{relative(mutator['originalFilePath'])}:{mutator['originalStartLine']}`, `{mutator['mutatorName']}`")
+                new.append(f"- `{mutant['file']}:{mutant['line']}`, `{mutant['mutator']}`")
             if change > 0 and not (rerun and state["after"][component]["finished"]):
                 worse.append(f"{component} has {change} more")
 

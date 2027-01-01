@@ -4,21 +4,23 @@ name: Mutation Testing
 # branch of a port is its version branch. This workflow names the branch to test instead.
 
 on:
+  # Each language has its own hour, so the runs never fill the queue together. The `if` of its job
+  # names the same line.
   schedule:
-    - cron: '0 2 * * 0'
+    - cron: '0 2 * * 0' # PHP
   workflow_dispatch:
     inputs:
+      language:
+        description: 'Language to test'
+        type: choice
+        required: true
+        options: [ PHP ]
       dry_run:
         description: 'Preview only — print the issue without posting it'
         type: boolean
         default: false
 
-run-name: "Mutation testing"
-
-# The report edits one issue per repository, so two runs would overwrite each other.
-concurrency:
-  group: mutation-testing
-  cancel-in-progress: false
+run-name: "Mutation testing ${{ inputs.language }}"
 
 permissions:
   contents: read
@@ -26,6 +28,11 @@ permissions:
 jobs:
   php:
     name: PHP
+    if: inputs.language == 'PHP' || github.event.schedule == '0 2 * * 0'
+    # The report edits one issue per repository, so two runs of a language would overwrite each other.
+    concurrency:
+      group: mutation-testing-php
+      cancel-in-progress: false
     uses: ./.github/workflows/_php-infection.yml
     with:
       repository: valkyrja-php
@@ -36,3 +43,25 @@ jobs:
     secrets:
       VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
       VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
+
+  # A schedule line that no job names would skip every job, and the run would look successful.
+  matched:
+    name: Check That a Language Ran
+    needs: [ php ]
+    if: >-
+      ${{
+        !cancelled()
+        && !contains(needs.*.result, 'success')
+        && !contains(needs.*.result, 'failure')
+        && !contains(needs.*.result, 'cancelled')
+      }}
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Report the schedule line that has no job
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          echo "No job names the schedule line $SCHEDULE."
+          exit 1

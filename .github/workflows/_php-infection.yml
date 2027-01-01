@@ -67,7 +67,8 @@ jobs:
         id: list
         env:
           SOURCE_DIRECTORY: ${{ inputs.source-directory }}
-        run: dot-github/.github/ci/scripts/list-php-components.sh
+          TEST_DIRECTORIES: tests/Tests/Unit tests/Tests/Functional
+        run: dot-github/.github/ci/scripts/list-components.sh
 
   infection:
     name: ${{ matrix.component }}
@@ -119,12 +120,21 @@ jobs:
           COMPONENT: ${{ matrix.component }}
         run: .github/ci/infection/run-component.sh "$COMPONENT"
 
+      - name: Write the result for the report
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          cd ".github/ci/infection/build/$COMPONENT"
+          python3 "$GITHUB_WORKSPACE/dot-github/.github/ci/scripts/mutation_result_infection.py" \
+            < infection.json > mutation.json
+
       - name: Upload the reports
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: infection-${{ matrix.component }}
+          name: mutation-php-${{ matrix.component }}
           # The wildcard keeps the directory of the component in the artifact.
           path: |
+            .github/ci/infection/build/*/mutation.json
             .github/ci/infection/build/*/infection.json
             .github/ci/infection/build/*/infection.log
           # The reports are below `.github`, which the upload can treat as hidden.
@@ -139,41 +149,14 @@ jobs:
     # A component that failed or timed out fails its own job, and the report must name it.
     if: ${{ !cancelled() && needs.components.result == 'success' }}
 
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout the CI scripts
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          repository: valkyrjaio/.github
-          ref: ${{ job.workflow_sha }}
-
-      - name: Generate a token
-        id: generate-token
-        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
-        with:
-          app-id: ${{ secrets.VALKYRJA_GHA_APP_ID }}
-          private-key: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          repositories: ${{ inputs.repository }}
-          permission-issues: write
-
-      - name: Download the reports
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: infection-*
-          path: reports
-          # Without this, one artifact and several artifacts unpack to different paths.
-          merge-multiple: true
-
-      - name: Update the issue
-        env:
-          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
-          GH_REPO: ${{ github.repository_owner }}/${{ inputs.repository }}
-          APP_SLUG: ${{ steps.generate-token.outputs.app-slug }}
-          COMPONENTS: ${{ needs.components.outputs.components }}
-          REF: ${{ inputs.ref }}
-          SHA: ${{ needs.components.outputs.sha }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          DRY_RUN: ${{ inputs.dry_run }}
-        run: .github/ci/scripts/report-mutation-testing.sh
+    uses: ./.github/workflows/_mutation-testing-report.yml
+    with:
+      repository: ${{ inputs.repository }}
+      ref: ${{ inputs.ref }}
+      sha: ${{ needs.components.outputs.sha }}
+      components: ${{ needs.components.outputs.components }}
+      artifacts: mutation-php-*
+      dry_run: ${{ inputs.dry_run }}
+    secrets:
+      VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
+      VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
