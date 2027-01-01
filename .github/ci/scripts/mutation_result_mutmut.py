@@ -37,7 +37,7 @@ def line_of(file, function, before, offset):
     line = 0
 
     # mutmut changes only the functions of a module and the methods of its classes
-    indent = r"\s+" if classes else ""
+    indent = " " * 4 if classes else ""
 
     for pattern in [rf"class {name}\b" for name in classes] + [rf"{indent}(async )?def {method}\b"]:
         line = next((n for n in range(line, len(lines)) if re.match(pattern, lines[n])), line)
