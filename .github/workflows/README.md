@@ -1586,9 +1586,9 @@ platform requirement), embed them directly in the `command` string:
 
 ```yaml
 dependencies: |
-  [
-    {"name": "Root", "command": "update --ignore-platform-req=ext-openswoole", "directory": "."}
-  ]
+    [
+      {"name": "Root", "command": "update --ignore-platform-req=ext-openswoole", "directory": "."}
+    ]
 ```
 
 ---
@@ -1682,7 +1682,7 @@ anything, optionally narrowed to one repo with `repo`.
 
 ### `cherry-pick-commits.yml`
 
-Cherry-picks a commit, and pushes the pick straight to its destination. The workflow has two
+Cherry-picks a commit, tests the pick, and lands it on its destination. The workflow has two
 triggers:
 
 - **A manual run** picks one hash to one destination. The destination must be `master`, or it must
@@ -1713,19 +1713,54 @@ included. Check the box or set the label when the change must stay on its base b
 The label and the checkbox must be set before the merge. Each merge run creates the label in the
 repository when it is missing.
 
-A pick that conflicts opens a pull request against the destination. Its branch is
+**A clean pick is tested before it lands.** The workflow pushes the pick to
+`cherry-pick-test/<number>-to-<destination>`, and it waits for the CI run of that commit. A manual
+run uses the first 12 characters of the hash in place of the number.
+
+| CI of the pick                        | What the workflow does                                                    |
+| ------------------------------------- | ------------------------------------------------------------------------- |
+| Passes                                | Pushes the tested commit to the destination                               |
+| Passes, but the destination moved     | Picks again on the new tip, and tests the new pick                        |
+| Fails, or is cancelled                | Opens a pull request, and its comment names the jobs that failed          |
+| Does not finish within 45 minutes     | Opens a pull request, and its comment says that the time ran out          |
+| Skips every job on a push             | Pushes the pick to the destination, and the result says it was not tested |
+| Does not run on `cherry-pick-test/**` | Pushes the pick to the destination, and the result says it was not tested |
+
+The push to the destination never uses force, so Git refuses it when the destination moved. Every
+destination of one run shares the 45 minutes. The workflow deletes the test branch when it is done.
+
+A repository turns the test on in its `ci.yml`:
+
+```yaml
+on:
+    push:
+        branches: ["master", "*.x", "cherry-pick-test/**"]
+```
+
+The workflow reads that line from the pick itself, so the line must be on the destination branch.
+The checks that run only on a pull request do not run on the pick. They ran on the original pull
+request.
+
+Warning: use `cherry-pick-test/**`, and not `cherry-pick/**`. A conflict pull request uses a
+`cherry-pick/` branch, so each push to it would run the CI twice.
+
+A pick that conflicts runs no test. It opens a pull request against the destination. Its branch is
 `cherry-pick/<number>-to-<destination>`, and its one commit holds the conflict markers. The pull
 request carries the `cherry-pick-conflict` label, and the workflow assigns it to the author of the
 merged pull request. The squash merge copies the description into the commit body, so the
 description holds only the `cherry picked from` line and a `Co-authored-by` trailer for that author.
 A comment on the pull request lists the conflicted paths. When an earlier run made the branch,
-the comment lists no paths, so compare the branch with the merged pull request. Resolve the markers on that branch, then
-merge it.
+the comment lists no paths, so compare the branch with the merged pull request. Resolve the
+markers on that branch, then merge it.
+
+A pick that did not pass its CI opens the same pull request, with the same label and assignee. Its
+commit holds the clean pick. Fix the checks on that branch, then merge it. A manual run assigns
+the pull request to the person who started the run.
 
 The workflow then comments on the merged pull request, with the result for each destination. The run
-fails only when a destination holds neither the change nor a conflict pull request.
+fails only when a destination holds neither the change nor a pull request for it.
 
-A pick that fails for a reason other than a conflict, such as a git error, opens no pull request.
+A pick that fails for another reason, such as a git error, opens no pull request.
 The comment reports the failure for that destination. A later merge picks only its own merge
 commit, so no run picks this one again. Run the workflow by hand with that hash and that
 destination.
@@ -1806,7 +1841,7 @@ reusable workflows (leading `_`) are `workflow_call` only.
 | `update-dependencies-all-repos.yml`  | cron (04:00) + dispatch                            | Fan out dependency updates across every cohort and version branch     |
 | `auto-merge-bot-prs.yml`             | cron (hourly :30) + dispatch                       | Merge qualifying bot pull requests across all repos                   |
 | `mutation-testing.yml`               | cron (Sun, one hour per scheduled port) + dispatch | Mutation test one port at a time, and report in one issue there       |
-| `cherry-pick-commits.yml`            | `workflow_dispatch`, merged PR                     | Cherry-pick a commit to a target branch, or a merge to later branches |
+| `cherry-pick-commits.yml`            | `workflow_dispatch`, merged PR                     | Cherry-pick a commit or a merge, and land it when its CI passes       |
 | `rebase-to-master.yml`               | `workflow_dispatch`                                | Rebase `master` onto the current (latest major) version branch        |
 | `rebase-from-master.yml`             | `workflow_dispatch`                                | Rebase the current branch onto `master`                               |
 | `restore-branch-from-backup.yml`     | `workflow_dispatch`                                | Restore a branch from its `<branch>-backup` counterpart               |
@@ -1891,7 +1926,7 @@ reusable workflows (leading `_`) are `workflow_call` only.
 
 | File                              | Description                                                        |
 | --------------------------------- | ------------------------------------------------------------------ |
-| `_cherry-pick-commits.yml`        | Cherry-pick logic, and the conflict pull request for a merge       |
+| `_cherry-pick-commits.yml`        | Cherry-pick logic, the test of each pick, and its pull request     |
 | `_rebase-to-master.yml`           | Rebase `master` onto the current branch (with backup + validation) |
 | `_rebase-from-master.yml`         | Rebase the current branch onto `master` (with backup)              |
 | `_restore-branch-from-backup.yml` | Restore branch logic using its backup counterpart                  |

@@ -96,3 +96,6 @@ jobs:
 
       - name: Test the installation of a cached PHP extension
         run: .github/ci/tests/install-cached-php-extension.sh
+
+      - name: Test the cherry-pick of a commit
+        run: .github/ci/tests/cherry-pick-commits.sh
