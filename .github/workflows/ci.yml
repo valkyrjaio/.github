@@ -84,3 +84,6 @@ jobs:
 
       - name: Test the Psalm type coverage check
         run: .github/ci/tests/psalm-type-coverage-check.sh
+
+      - name: Test the review verdict reader
+        run: .github/ci/tests/read-review-verdict.sh

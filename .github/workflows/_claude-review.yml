@@ -179,7 +179,7 @@ jobs:
             --add-dir ${{ runner.temp }}/test-vectors
             --allowedTools "Read,Grep,Glob,LS,Bash(git diff:*),Bash(git log:*),mcp__github_inline_comment__create_inline_comment,mcp__github_comment__update_claude_comment,Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh api --method GET repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments:*),Bash(gh api --method GET repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments:*)"
             --disallowedTools "Bash(git add:*),Bash(git commit:*),Bash(git rm:*),Bash(*git-push.sh:*),Edit,Write,NotebookEdit"
-            --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["approved","changes_requested","commented"]},"summary":{"type":"string"},"blocking_findings":{"type":"integer"},"advisory_findings":{"type":"integer"}},"required":["verdict","summary","blocking_findings","advisory_findings"]}'
+            --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["approved","changes_requested","commented","incomplete"]},"summary":{"type":"string"},"blocking_findings":{"type":"integer"},"advisory_findings":{"type":"integer"}},"required":["verdict","summary","blocking_findings","advisory_findings"]}'
           prompt: |
             ${{ steps.prompt.outputs.prompt }}
 
@@ -218,10 +218,10 @@ jobs:
           REVIEW_OUTCOME: ${{ steps.review.outcome }}
           STRUCTURED_OUTPUT: ${{ steps.review.outputs.structured_output }}
         run: dot-github/.github/ci/scripts/read-review-verdict.sh
-      # Only after a review that finished. A run that stopped early has not replaced the findings of
-      # the run before it, so retiring those threads would drop them and put nothing in their place.
+      # Only after a review that reached a conclusion. Any other run has not replaced the findings of
+      # the run before it, so retiring those threads would drop them with nothing in their place.
       - name: Resolve the threads of earlier runs
-        if: ${{ !cancelled() && steps.review.outcome == 'success' }}
+        if: ${{ !cancelled() && contains(fromJSON('["approved", "changes_requested", "commented"]'), steps.read-verdict.outputs.verdict) }}
         uses: ./dot-github/.github/actions/resolve-review-threads
         with:
           before: ${{ steps.stamp.outputs.started-at }}
@@ -273,7 +273,6 @@ jobs:
       # Warning: the shell below stays in this block, and a script must not replace it. A script
       # needs a checkout of the CI scripts, and this job makes no network call of its own. A
       # checkout here would let a failed fetch make this check red on a review that approved.
-      # `README.md` promises a reader that a red `Verdict` means a finding and not an outage.
       - name: Report what the review concluded
         env:
           VERDICT: ${{ needs.claude-review.outputs.verdict }}
