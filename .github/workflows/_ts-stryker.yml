@@ -5,10 +5,11 @@ on:
     inputs:
       repository:
         description: >
-          Name of the repository to test, without the owner. The repository must hold
-          `.github/ci/stryker/run-component.sh`, which takes the name of a component and writes
-          `build/<component>/stryker.json`, `stryker.html` and `stryker.log` beside itself. It exits 0
-          once they are written, whatever the score, because a failed component reports no result.
+          Name of the repository to test, without the owner. Its `.github/ci/stryker` must hold the npm
+          package of StrykerJS with its lock file, and `run-component.sh`. The script takes the name of
+          a component and writes `build/<component>/stryker.json`, `stryker.html` and `stryker.log`
+          beside itself. It exits 0 once they are written, whatever the score, because a failed
+          component reports no result.
         type: string
         required: true
       ref:
