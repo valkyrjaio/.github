@@ -149,19 +149,16 @@ component cannot function on its own — it requires the named parent project
 
 **Examples:**
 
-- `valkyrja-openswoole-php` — OpenSwoole worker runtime integration
-- `valkyrja-frankenphp-php` — FrankenPHP worker runtime integration
-- `valkyrja-roadrunner-php` — RoadRunner worker runtime integration
-- `valkyrja-netty-java` — Netty worker runtime integration
-- `valkyrja-jetty-java` — Jetty worker runtime integration
-- `valkyrja-tomcat-java` — Tomcat worker runtime integration
+- `valkyrja-starter-app-php` — starter app for a new Valkyrja application
 - `valkyrja-docker-php` — Docker container for running Valkyrja applications
 - `valkyrja-benchmarking-php` — benchmarking harness for Valkyrja
 
 **Rule:** The `{component}` name is either the third-party thing being
-integrated (OpenSwoole, Netty, Docker) or the role the component plays
-(benchmarking). Describe the specifics in the repo's description, not its
+integrated (Docker) or the role the component plays (benchmarking). Describe the specifics in the repo's description, not its
 name.
+
+A worker runtime, such as OpenSwoole or Netty, gets no repo of its own. The
+framework repo of the language holds its integration.
 
 **Sub-categories within a component type:** When a component family has
 multiple distinct variants (starters of different types, adapters for
@@ -240,7 +237,7 @@ These match the file extensions and community norms for each language.
   with hyphens: `valkyrja-php`, not `Valkyrja-PHP`.
 
 - **Don't use underscores as separators.** Hyphens only:
-  `valkyrja-openswoole-php`, not `valkyrja_openswoole_php`.
+  `valkyrja-docker-php`, not `valkyrja_docker_php`.
 
 - **Don't skip the language suffix on project repos "because it's obvious."**
   It's obvious to you today. It won't be obvious to contributors six months
@@ -279,14 +276,14 @@ Every repo either ends with a language suffix or is legitimately
 language-agnostic: `.github`, `architecture`, `art`, `forseti`, and the
 `infra-{product}` repos.
 
-| Category               | Examples                                                                     |
-| ---------------------- | ---------------------------------------------------------------------------- |
-| Language-agnostic (1)  | `.github`, `architecture`, `art`, `forseti`                                  |
-| CI tooling (2)         | `ci-phpstan-php`, `ci-phpunit-php`, `ci-rector-php`                          |
-| Project templates (3)  | `project-template-php`, `project-template-java`                              |
-| Project base (4a)      | `valkyrja-php`, `valkyrja-java`, `sindri-php`                                |
-| Project component (4b) | `valkyrja-openswoole-php`, `valkyrja-starter-app-php`, `valkyrja-docker-php` |
-| Operational infra (5)  | `infra-github`                                                               |
+| Category               | Examples                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------ |
+| Language-agnostic (1)  | `.github`, `architecture`, `art`, `forseti`                                    |
+| CI tooling (2)         | `ci-phpstan-php`, `ci-phpunit-php`, `ci-rector-php`                            |
+| Project templates (3)  | `project-template-php`, `project-template-java`                                |
+| Project base (4a)      | `valkyrja-php`, `valkyrja-java`, `sindri-php`                                  |
+| Project component (4b) | `valkyrja-starter-app-php`, `valkyrja-docker-php`, `valkyrja-benchmarking-php` |
+| Operational infra (5)  | `infra-github`                                                                 |
 
 This table is illustrative, not exhaustive. See the Valkyrjaio organization
 page on GitHub for the complete repo listing.

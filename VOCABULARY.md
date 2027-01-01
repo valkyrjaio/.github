@@ -231,10 +231,10 @@ be useful). Starters exist per type: app, module, component, tool.
 
 ### Integration
 
-A repo that bridges Valkyrja with a specific third-party runtime, service,
-or library. Examples: `valkyrja-openswoole-php` (integrates with OpenSwoole),
-`valkyrja-netty-java` (integrates with Netty). Integrations are always in
-Category 4b.
+Code that connects Valkyrja to a specific third-party runtime, service, or
+library. The framework repo of the language holds the integration of a worker
+runtime. An integration that has a repo of its own, such as
+`valkyrja-docker-php`, is in Category 4b.
 
 ## Deployment and Infrastructure Terms
 
@@ -248,11 +248,9 @@ code. For PHP, Valkyrja supports multiple runtimes:
 - **FrankenPHP** — persistent worker model via FrankenPHP embedded runtime.
 - **RoadRunner** — persistent worker model via Go-based worker manager.
 
-Each runtime is integrated via a corresponding repo:
-`valkyrja-openswoole-php`, `valkyrja-frankenphp-php`, `valkyrja-roadrunner-php`.
+For Java, the persistent worker runtimes are Netty, Jetty, and Tomcat.
 
-Java runtime equivalents will use different integration repos:
-`valkyrja-netty-java`, `valkyrja-jetty-java`, `valkyrja-tomcat-java`.
+The framework repo of the language holds the integration of each runtime.
 
 ### Worker
 
