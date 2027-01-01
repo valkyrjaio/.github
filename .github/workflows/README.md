@@ -1708,24 +1708,24 @@ reusable workflows (leading `_`) are `workflow_call` only.
 
 ### Entry points (public)
 
-| File                                 | Trigger                               | Description                                                           |
-| ------------------------------------ | ------------------------------------- | --------------------------------------------------------------------- |
-| `ci.yml`                             | `push` / `pull_request`               | Umbrella CI. On PRs runs the trailing-newline and Markdown checks     |
-| `release-new-version.yml`            | `workflow_dispatch`                   | Create a new release (patch/minor/major/rc), then repin workflow refs |
-| `create-version-branch.yml`          | `workflow_dispatch`                   | Create a new yearly release version branch from `master`              |
-| `post-create.yml`                    | `workflow_dispatch`                   | Post-creation steps for a repository `infra-github` created           |
-| `ensure-workflows.yml`               | cron (Mon 12:00) + dispatch           | Ensure required workflow files exist across all repos                 |
-| `ensure-reusable-workflow-names.yml` | cron (Mon 13:00) + dispatch           | Verify reusable workflow names/filenames follow convention            |
-| `fix-trailing-newlines.yml`          | cron (Mon 11:00) + dispatch           | Add missing trailing newlines across all repos via PRs                |
-| `update-github-workflow-refs.yml`    | release + cron (Mon 10:00) + dispatch | Pin workflow refs to latest `.github` release SHA                     |
-| `update-php-dependencies.yml`        | `workflow_dispatch`                   | Fan out PHP dependency updates across all PHP repos                   |
-| `update-dependencies-all-repos.yml`  | cron (04:00) + dispatch               | Fan out dependency updates across every cohort and version branch     |
-| `auto-merge-bot-prs.yml`             | cron (hourly :30) + dispatch          | Merge qualifying bot pull requests across all repos                   |
-| `mutation-testing.yml`               | cron (Sun 02:00) + dispatch           | Mutation test one port at a time, and report in one issue there       |
-| `cherry-pick-commits.yml`            | `workflow_dispatch`, merged PR        | Cherry-pick a commit to a target branch, or a merge to later branches |
-| `rebase-to-master.yml`               | `workflow_dispatch`                   | Rebase `master` onto the current (latest major) version branch        |
-| `rebase-from-master.yml`             | `workflow_dispatch`                   | Rebase the current branch onto `master`                               |
-| `restore-branch-from-backup.yml`     | `workflow_dispatch`                   | Restore a branch from its `<branch>-backup` counterpart               |
+| File                                 | Trigger                                  | Description                                                           |
+| ------------------------------------ | ---------------------------------------- | --------------------------------------------------------------------- |
+| `ci.yml`                             | `push` / `pull_request`                  | Umbrella CI. On PRs runs the trailing-newline and Markdown checks     |
+| `release-new-version.yml`            | `workflow_dispatch`                      | Create a new release (patch/minor/major/rc), then repin workflow refs |
+| `create-version-branch.yml`          | `workflow_dispatch`                      | Create a new yearly release version branch from `master`              |
+| `post-create.yml`                    | `workflow_dispatch`                      | Post-creation steps for a repository `infra-github` created           |
+| `ensure-workflows.yml`               | cron (Mon 12:00) + dispatch              | Ensure required workflow files exist across all repos                 |
+| `ensure-reusable-workflow-names.yml` | cron (Mon 13:00) + dispatch              | Verify reusable workflow names/filenames follow convention            |
+| `fix-trailing-newlines.yml`          | cron (Mon 11:00) + dispatch              | Add missing trailing newlines across all repos via PRs                |
+| `update-github-workflow-refs.yml`    | release + cron (Mon 10:00) + dispatch    | Pin workflow refs to latest `.github` release SHA                     |
+| `update-php-dependencies.yml`        | `workflow_dispatch`                      | Fan out PHP dependency updates across all PHP repos                   |
+| `update-dependencies-all-repos.yml`  | cron (04:00) + dispatch                  | Fan out dependency updates across every cohort and version branch     |
+| `auto-merge-bot-prs.yml`             | cron (hourly :30) + dispatch             | Merge qualifying bot pull requests across all repos                   |
+| `mutation-testing.yml`               | cron (Sun, one hour per port) + dispatch | Mutation test one port at a time, and report in one issue there       |
+| `cherry-pick-commits.yml`            | `workflow_dispatch`, merged PR           | Cherry-pick a commit to a target branch, or a merge to later branches |
+| `rebase-to-master.yml`               | `workflow_dispatch`                      | Rebase `master` onto the current (latest major) version branch        |
+| `rebase-from-master.yml`             | `workflow_dispatch`                      | Rebase the current branch onto `master`                               |
+| `restore-branch-from-backup.yml`     | `workflow_dispatch`                      | Restore a branch from its `<branch>-backup` counterpart               |
 
 ### Release & version (reusable)
 
@@ -1750,28 +1750,29 @@ reusable workflows (leading `_`) are `workflow_call` only.
 
 ### Language CI checks (reusable)
 
-| File                          | Description                                                    |
-| ----------------------------- | -------------------------------------------------------------- |
-| `_commit-message-check.yml`   | Commit message format check (skips Dependabot)                 |
-| `_trailing-newline-check.yml` | Trailing newline check; posts/removes PR comment               |
-| `_markdown-check.yml`         | Markdown formatting check (Prettier); posts/removes PR comment |
-| `_php-infection.yml`          | PHP mutation tests (Infection) on `master`, reported weekly    |
-| `_java-spotless.yml`          | Java formatting (Spotless)                                     |
-| `_java-errorprone.yml`        | Java static analysis (Error Prone)                             |
-| `_java-spotbugs.yml`          | Java static analysis (SpotBugs)                                |
-| `_java-archunit.yml`          | Java architecture tests (ArchUnit)                             |
-| `_java-junit.yml`             | Java tests (JUnit)                                             |
-| `_python-ruff.yml`            | Python lint/format (Ruff)                                      |
-| `_python-mypy.yml`            | Python type checking (mypy)                                    |
-| `_python-bandit.yml`          | Python security scan (Bandit)                                  |
-| `_python-import-linter.yml`   | Python import contracts (import-linter)                        |
-| `_python-pytest.yml`          | Python tests (pytest)                                          |
-| `_ts-eslint.yml`              | TypeScript lint (ESLint)                                       |
-| `_ts-prettier.yml`            | TypeScript formatting (Prettier)                               |
-| `_ts-typescript.yml`          | TypeScript type checking (`tsc`)                               |
-| `_ts-vitest.yml`              | TypeScript tests (Vitest)                                      |
-| `_go-golangci-lint.yml`       | Go lint (golangci-lint)                                        |
-| `_go-test.yml`                | Go tests (`go test`)                                           |
+| File                          | Description                                                        |
+| ----------------------------- | ------------------------------------------------------------------ |
+| `_commit-message-check.yml`   | Commit message format check (skips Dependabot)                     |
+| `_trailing-newline-check.yml` | Trailing newline check; posts/removes PR comment                   |
+| `_markdown-check.yml`         | Markdown formatting check (Prettier); posts/removes PR comment     |
+| `_php-infection.yml`          | PHP mutation tests (Infection) on `master`, reported weekly        |
+| `_java-spotless.yml`          | Java formatting (Spotless)                                         |
+| `_java-errorprone.yml`        | Java static analysis (Error Prone)                                 |
+| `_java-spotbugs.yml`          | Java static analysis (SpotBugs)                                    |
+| `_java-archunit.yml`          | Java architecture tests (ArchUnit)                                 |
+| `_java-junit.yml`             | Java tests (JUnit)                                                 |
+| `_python-ruff.yml`            | Python lint/format (Ruff)                                          |
+| `_python-mypy.yml`            | Python type checking (mypy)                                        |
+| `_python-bandit.yml`          | Python security scan (Bandit)                                      |
+| `_python-import-linter.yml`   | Python import contracts (import-linter)                            |
+| `_python-pytest.yml`          | Python tests (pytest)                                              |
+| `_ts-eslint.yml`              | TypeScript lint (ESLint)                                           |
+| `_ts-prettier.yml`            | TypeScript formatting (Prettier)                                   |
+| `_ts-typescript.yml`          | TypeScript type checking (`tsc`)                                   |
+| `_ts-stryker.yml`             | TypeScript mutation tests (StrykerJS) on `master`, reported weekly |
+| `_ts-vitest.yml`              | TypeScript tests (Vitest)                                          |
+| `_go-golangci-lint.yml`       | Go lint (golangci-lint)                                            |
+| `_go-test.yml`                | Go tests (`go test`)                                               |
 
 ### Code review (reusable)
 

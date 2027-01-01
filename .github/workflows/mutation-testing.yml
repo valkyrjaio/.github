@@ -8,13 +8,14 @@ on:
   # names the same line.
   schedule:
     - cron: '0 2 * * 0' # PHP
+    - cron: '0 5 * * 0' # TypeScript
   workflow_dispatch:
     inputs:
       language:
         description: 'Language to test'
         type: choice
         required: true
-        options: [ PHP ]
+        options: [ PHP, TypeScript ]
       dry_run:
         description: 'Preview only — print the issue without posting it'
         type: boolean
@@ -44,10 +45,26 @@ jobs:
       VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
       VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
 
+  typescript:
+    name: TypeScript
+    if: inputs.language == 'TypeScript' || github.event.schedule == '0 5 * * 0'
+    concurrency:
+      group: mutation-testing-typescript
+      cancel-in-progress: false
+    uses: ./.github/workflows/_ts-stryker.yml
+    with:
+      repository: valkyrja-ts
+      ref: master
+      source-directory: src/Valkyrja
+      dry_run: ${{ inputs.dry_run || false }}
+    secrets:
+      VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
+      VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
+
   # A schedule line that no job names would skip every job, and the run would look successful.
   matched:
     name: Check That a Language Ran
-    needs: [ php ]
+    needs: [ php, typescript ]
     if: >-
       ${{
         !cancelled()
