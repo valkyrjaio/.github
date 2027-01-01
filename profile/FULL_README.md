@@ -24,7 +24,7 @@ Get Started
 | **Go**         | [Valkyrja Go][valkyrja-go url]         | [Sindri Go][sindri-go url]         | [Starter App Go][starter-go url]         |
 | **Python**     | [Valkyrja Python][valkyrja-python url] | [Sindri Python][sindri-python url] | [Starter App Python][starter-python url] |
 
-PHP is the most complete port, and the other languages are in progress.
+PHP is the most complete port.
 
 To start a new application in PHP, Java, or TypeScript, open its starter app and
 select "Use this template". For PHP,
