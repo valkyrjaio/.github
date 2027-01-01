@@ -105,11 +105,11 @@ jobs:
 
       - name: Install root dependencies
         if: hashFiles('package-lock.json') != ''
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Install StrykerJS
         working-directory: .github/ci/stryker
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Check out the test vectors
         uses: ./dot-github/.github/actions/run-script
