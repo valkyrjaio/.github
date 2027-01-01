@@ -58,6 +58,13 @@ check() {
 check 'a tool that passes' 0
 check 'a tool that fails keeps its status' 2
 
+if PATH="$work:$PATH" FAKE_STATUS=0 RUN_SCRIPT='psalm' TOOL_OUTPUT="$work/missing/tool.log" "$SCRIPT" > "$work/log" 2>&1; then
+  echo 'FAILED: a copy that cannot be written'
+  failures=$((failures + 1))
+else
+  echo 'ok: a copy that cannot be written'
+fi
+
 if [[ "$failures" -gt 0 ]]; then
   echo "$failures cases failed."
   exit 1
