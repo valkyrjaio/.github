@@ -1299,6 +1299,12 @@ Behavior:
   purpose: its real path contains the action's pinned SHA, and naming that SHA
   here would put the action's version in a second place, where a version bump
   would leave the rule matching nothing and grant push again in silence.
+- Gets the instruction to read the change with `gh pr diff`. The review action
+  fetches only the newest commit of the base branch, so
+  `git diff origin/<base>...HEAD` has no merge base when that branch moved after
+  the pull request's branch was cut. A deeper checkout does not help, because the
+  action fetches after it. A reviewer that cannot read the diff reports
+  `incomplete`.
 - Cannot run the test suite, the coverage report, or any other CI tool. The
   prompt tells the reviewer to name a branch it believes no test reaches and to
   mark the finding unverified, rather than state a coverage number it cannot
@@ -1390,6 +1396,10 @@ The reviewer therefore reports a verdict, and the workflow turns it into a state
 | `errored`           | `COMMENT`        | fails                     |
 | none                | `COMMENT`        | fails                     |
 
+The reviewer never reports `errored`. The workflow sets it when the review step fails, and when the
+reviewer reports `incomplete`, which says that it could not read the diff. A review that
+is `errored`, or that reports no usable verdict, resolves no thread of an earlier run.
+
 `--json-schema` in `claude_args` is what carries the verdict back. It fills the action's
 `structured_output`, which the workflow reads with `jq`, so nothing parses the reviewer's prose. The
 body of the review ends with `<!-- claude-review-verdict: <verdict> -->`, which reads the verdict
@@ -1402,7 +1412,9 @@ review.
 Two jobs report, and they answer different questions. `Claude Review / Claude Review` says whether
 the review ran, so a broken runner is red there. `Claude Review / Verdict` says what the review
 concluded. Keeping them apart is what lets a person trust a red check: it means a finding, not an
-outage. `fail-on-blocking` turns the second one off, and leaves the review state as the only signal.
+outage. Two cases differ: `Verdict` alone is red, with no finding, when the reviewer could not read
+the diff, and when it reported no usable verdict. `fail-on-blocking: false` lets `Verdict` pass on a
+blocking finding, and leaves the review state as the only signal. The two cases above still fail it.
 
 `blocking-verdict` submits a `changes_requested` verdict as `REQUEST_CHANGES` rather than `COMMENT`.
 It is off.
@@ -1436,8 +1448,9 @@ comment predates the stamp. Two threads are left alone by that rule:
   that finding to its thread, so the finding is not lost.
 - A thread from this run, because the stamp predates it.
 
-Warning: a run that did not complete resolves nothing. It has not replaced the findings of the run
-before it, so retiring those threads would drop them and put nothing in their place.
+Warning: a run that did not complete, or that reports no usable verdict, resolves nothing. It has not
+replaced the findings of the run before it, so retiring those threads would drop them and put
+nothing in their place.
 
 ### Adding to a consumer repo
 

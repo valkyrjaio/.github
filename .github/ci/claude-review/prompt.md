@@ -34,6 +34,18 @@ them, a vector file, or a document that states the same behavior.
 Work in as few turns as you can. Make every read, search, and command
 that does not depend on another one in the same turn, in parallel.
 
+Read the change as a diff. The files at the head do not show a line
+that the change removed. On a pull request, run `gh pr diff` with its
+number, even where another instruction names `git diff`. The checkout is
+shallow there, so `git diff origin/<base>...HEAD` can fail when the base
+branch holds newer commits. Use `git diff` only when `gh pr diff` fails,
+such as on a diff that is too large. A review that runs before the push
+names its own command below, and that command replaces `gh pr diff`.
+
+When no command gives you the diff, the verdict is `incomplete`. Never
+approve then. Say in the first sentence of `summary` that you could not
+read the diff.
+
 Review the head commit fresh. The comments of earlier runs are context,
 not a list to check off one by one.
 
@@ -120,6 +132,7 @@ asks you for:
   change merges.
 - `commented` — you raised observations only, and the author may take
   them or leave them.
+- `incomplete` — you could not read the diff.
 
 `summary` says why, and a reader of the summary decides what to do
 next. Give each finding one sentence: what the finding asks for, and
