@@ -1,0 +1,157 @@
+name: Z Reusable Python mutmut
+
+on:
+  workflow_call:
+    inputs:
+      repository:
+        description: >
+          Name of the repository to test, without the owner. Its `.github/ci/mutmut` must hold the uv
+          project of mutmut with its lock file, and `run-component.sh`. The script takes the name of a
+          component and writes `build/<component>/results.txt`, `unnoticed.diff` and `mutmut.log`
+          beside itself. It exits 0 once they are written, whatever the score, because a failed
+          component reports no result.
+        type: string
+        required: true
+      ref:
+        description: 'Branch to test'
+        type: string
+        default: 'master'
+      source-directory:
+        description: 'Directory that holds one directory for each component'
+        type: string
+        required: true
+      python-version:
+        description: 'Python version that runs the tests'
+        type: string
+        default: '3.14'
+      dry_run:
+        description: 'Print the issue without posting it'
+        type: boolean
+        default: false
+    secrets:
+      VALKYRJA_GHA_APP_ID:
+        description: 'App ID of the GitHub App that mints the token this workflow uses'
+        required: true
+      VALKYRJA_GHA_PRIVATE_KEY:
+        description: 'Private key of the GitHub App that mints the token this workflow uses'
+        required: true
+
+jobs:
+  components:
+    name: List Components
+
+    runs-on: ubuntu-latest
+
+    outputs:
+      components: ${{ steps.list.outputs.components }}
+      sha: ${{ steps.list.outputs.sha }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: ${{ github.repository_owner }}/${{ inputs.repository }}
+          ref: ${{ inputs.ref }}
+
+      - name: Checkout the CI scripts
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: valkyrjaio/.github
+          ref: ${{ job.workflow_sha }}
+          path: dot-github
+
+      - name: List the components
+        id: list
+        env:
+          SOURCE_DIRECTORY: ${{ inputs.source-directory }}
+          # Every component, because mutmut itself picks the tests that cover a change
+          TEST_DIRECTORIES: ${{ inputs.source-directory }}
+        run: dot-github/.github/ci/scripts/list-components.sh
+
+  mutmut:
+    name: ${{ matrix.component }}
+
+    needs: components
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 30
+
+    strategy:
+      # One component that fails must not stop the others.
+      fail-fast: false
+      matrix:
+        component: ${{ fromJson(needs.components.outputs.components) }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: ${{ github.repository_owner }}/${{ inputs.repository }}
+          ref: ${{ needs.components.outputs.sha }}
+
+      - name: Checkout the CI scripts
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: valkyrjaio/.github
+          ref: ${{ job.workflow_sha }}
+          path: dot-github
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: ${{ inputs.python-version }}
+          enable-cache: true
+          cache-dependency-glob: '**/uv.lock'
+
+      - name: Check out the test vectors
+        uses: ./dot-github/.github/actions/run-script
+        with:
+          script: checkout-test-vectors.sh
+          expected-ref: ${{ job.workflow_sha }}
+
+      - name: Run mutmut
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: .github/ci/mutmut/run-component.sh "$COMPONENT"
+
+      - name: Write the result for the report
+        env:
+          COMPONENT: ${{ matrix.component }}
+          SOURCE_ROOT: ${{ github.workspace }}
+        run: |
+          cd ".github/ci/mutmut/build/$COMPONENT"
+          python3 "$GITHUB_WORKSPACE/dot-github/.github/ci/scripts/mutation_result_mutmut.py" > mutation.json
+
+      - name: Upload the reports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-python-${{ matrix.component }}
+          # The wildcard keeps the directory of the component in the artifact.
+          path: |
+            .github/ci/mutmut/build/*/mutation.json
+            .github/ci/mutmut/build/*/unnoticed.diff
+            .github/ci/mutmut/build/*/mutmut.log
+          # The reports are below `.github`, which the upload can treat as hidden.
+          include-hidden-files: true
+          overwrite: true
+
+  report:
+    name: Report
+
+    needs: [ components, mutmut ]
+
+    # A component that failed or timed out fails its own job, and the report must name it.
+    if: ${{ !cancelled() && needs.components.result == 'success' }}
+
+    uses: ./.github/workflows/_mutation-testing-report.yml
+    with:
+      repository: ${{ inputs.repository }}
+      ref: ${{ inputs.ref }}
+      sha: ${{ needs.components.outputs.sha }}
+      components: ${{ needs.components.outputs.components }}
+      artifacts: mutation-python-*
+      dry_run: ${{ inputs.dry_run }}
+    secrets:
+      VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
+      VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}

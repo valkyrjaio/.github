@@ -17,7 +17,7 @@ on:
         description: 'Language to test'
         type: choice
         required: true
-        options: [ PHP, TypeScript, Java, Go ]
+        options: [ PHP, TypeScript, Java, Go, Python ]
       dry_run:
         description: 'Preview only — print the issue without posting it'
         type: boolean
@@ -94,10 +94,26 @@ jobs:
       VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
       VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
 
+  python:
+    name: Python
+    if: inputs.language == 'Python'
+    concurrency:
+      group: mutation-testing-python
+      cancel-in-progress: false
+    uses: ./.github/workflows/_python-mutmut.yml
+    with:
+      repository: valkyrja-python
+      ref: master
+      source-directory: src/valkyrja
+      dry_run: ${{ inputs.dry_run || false }}
+    secrets:
+      VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
+      VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
+
   # A schedule line that no job names would skip every job, and the run would look successful.
   matched:
     name: Check That a Language Ran
-    needs: [ php, typescript, java, go ]
+    needs: [ php, typescript, java, go, python ]
     if: >-
       ${{
         !cancelled()
