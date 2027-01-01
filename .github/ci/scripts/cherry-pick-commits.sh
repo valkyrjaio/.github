@@ -25,12 +25,16 @@
 # names no `cherry-pick-test/**` branch.
 #
 # Reads GH_TOKEN, GH_REPO, PR_NUMBER, HASH, DESTINATION, VALID_BRANCH_PATTERN,
-# and SUPPORTED_VERSIONS from the environment. WAIT_MINUTES and POLL_SECONDS are
+# and SUPPORTED_VERSIONS from the environment. WAIT_SECONDS and POLL_SECONDS are
 # optional. The working directory is a full clone of GH_REPO.
+#
+# `--delete-test-branches` deletes the test branches of the run that has the same
+# environment, and it picks nothing. The workflow calls it last in every end
+# state, because a cancelled script cannot clean up after itself.
 #
 # Usage:
 #
-#     dot-github/.github/ci/scripts/cherry-pick-commits.sh
+#     dot-github/.github/ci/scripts/cherry-pick-commits.sh [--delete-test-branches]
 # ---------------------------------------------------------------------------
 
 # A bare `run:` step invokes this script, so it sets `set -e`.
@@ -51,7 +55,7 @@ CI_WORKFLOW="ci.yml"
 TEST_PREFIX="cherry-pick-test"
 POLL_SECONDS="${POLL_SECONDS:-15}"
 # Every destination shares the time. The app token lives for one hour.
-DEADLINE=$((SECONDS + ${WAIT_MINUTES:-45} * 60))
+DEADLINE=$((SECONDS + ${WAIT_SECONDS:-2700}))
 
 # Each result is one Markdown table row. FAILED counts the destinations that hold neither the
 # change nor a pull request for it.
@@ -103,14 +107,16 @@ wait_for_ci() {
   local run id status conclusion url jobs
 
   CI_RESULT="late"
-  CI_NOTE="No CI run started for the copy in the time that the job has."
+  CI_NOTE="GitHub gave no answer about the CI of the copy in the time that the job has."
 
   while [[ "$SECONDS" -lt "$DEADLINE" ]]; do
     # A failed read counts as no answer yet, because the next pass asks again.
     run=$(gh api "repos/$GH_REPO/actions/workflows/$CI_WORKFLOW/runs?head_sha=$commit&event=push" \
-      --jq '.workflow_runs[0] // empty | "\(.id) \(.status) \(.conclusion) \(.html_url)"') || run=""
+      --jq '.workflow_runs[0] | "\(.id) \(.status) \(.conclusion) \(.html_url)"') || run=""
 
-    if [[ -n "$run" ]]; then
+    if [[ "$run" == null* ]]; then
+      CI_NOTE="No CI run started for the copy in the time that the job has."
+    elif [[ -n "$run" ]]; then
       read -r id status conclusion url <<< "$run"
       CI_NOTE="The CI of the copy did not finish in the time that the job has. See $url"
 
@@ -163,13 +169,30 @@ land() {
   return 2
 }
 
+# Force-pushes the checked-out commit to its test branch. Only this script writes a test branch, so
+# the force replaces nobody's work.
+push_test_branch() {
+  local test_branch="$1"
+  local attempt
+
+  for attempt in 1 2 3; do
+    if git push -q --force origin "HEAD:refs/heads/$test_branch"; then
+      return 0
+    fi
+
+    sleep "$attempt"
+  done
+
+  return 1
+}
+
 # Picks, tests, and lands, and starts again when the destination moved. Sets PICK_STATUS to
 # `picked`, `present`, `conflict`, `untested`, or `failed`, and PICK_NOTE to the detail.
 pick_and_land() {
   local destination="$1"
   local hash="$2"
-  local test_branch="$TEST_PREFIX/${PR_NUMBER:-${hash:0:12}}-to-$destination"
-  local pushed="" status base
+  local branch="${PR_NUMBER:-${hash:0:12}}-to-$destination"
+  local moved="" status base open_url
 
   PICK_STATUS="failed"
   PICK_NOTE=""
@@ -187,9 +210,19 @@ pick_and_land() {
     base=$(git rev-parse "origin/$destination")
 
     if starts_ci; then
-      # Only this script writes a test branch, so the force replaces nobody's work.
-      git push -q --force origin "HEAD:refs/heads/$test_branch" || break
-      pushed="yes"
+      if [[ "$SECONDS" -ge "$DEADLINE" ]]; then
+        PICK_STATUS="untested"
+        CI_RESULT="late"
+        PICK_NOTE="The picks before this one used the time that the job has."
+
+        if [[ -n "$moved" ]]; then
+          PICK_NOTE="\`$destination\` moved each time the CI of a copy passed, and the time that the job has ran out."
+        fi
+
+        break
+      fi
+
+      push_test_branch "$TEST_PREFIX/$branch" || break
       wait_for_ci "$(git rev-parse HEAD)"
 
       case "$CI_RESULT" in
@@ -201,11 +234,25 @@ pick_and_land() {
       PICK_NOTE="not tested, because its \`$CI_WORKFLOW\` does not run on \`$TEST_PREFIX/**\`"
     fi
 
+    # The backup is the tip that the pick lands on, so a restore drops the pick and nothing else.
+    if [[ -z "$PR_NUMBER" ]]; then
+      git push -q --force-with-lease origin "$base:refs/heads/$destination-backup" || break
+    fi
+
     land "$destination" "$base" && status=0 || status=$?
 
     if [[ "$status" -eq 0 ]]; then
       PICK_STATUS="picked"
       PICK_NOTE="$(git rev-parse --short HEAD), $PICK_NOTE"
+
+      # An earlier run of the same pick can leave its pull request open.
+      open_url=$(gh pr list --head "cherry-pick/$branch" --base "$destination" --state open \
+        --json url --jq '.[0].url // empty') || open_url=""
+
+      if [[ -n "$open_url" ]]; then
+        PICK_NOTE+=". Close $open_url, because the change landed"
+      fi
+
       break
     fi
 
@@ -213,12 +260,26 @@ pick_and_land() {
       break
     fi
 
+    moved="yes"
     echo "$destination moved. Picking again."
   done
+}
 
-  if [[ -n "$pushed" ]]; then
-    git push -q origin --delete "$test_branch" || echo "Could not delete $test_branch."
+delete_test_branches() {
+  local key="$PR_NUMBER-to-*"
+  local ref status=0
+
+  # Another manual run can test the same hash for another destination.
+  if [[ -z "$PR_NUMBER" ]]; then
+    key="${HASH:0:12}-to-$DESTINATION"
   fi
+
+  while read -r _ ref; do
+    [[ -z "$ref" ]] && continue
+    git push -q origin --delete "$ref" || status=1
+  done <<< "$(git ls-remote origin "refs/heads/$TEST_PREFIX/$key")"
+
+  return "$status"
 }
 
 # Opens the pull request for a pick that did not land. It never pushes a branch that exists, since
@@ -330,8 +391,6 @@ run_manual() {
     echo "$DESTINATION does not match $VALID_BRANCH_PATTERN, and it is not master." >&2
     exit 1
   fi
-
-  git push -q --force-with-lease origin "origin/$DESTINATION:refs/heads/$DESTINATION-backup"
 
   pick_and_land "$DESTINATION" "$HASH"
 
@@ -457,7 +516,7 @@ run_merged_pull_request() {
         if [[ "$CI_RESULT" == "failed" ]]; then
           result="The CI of the copy failed"
         else
-          result="The CI of the copy did not finish in time"
+          result="The time for the test of the copy ran out"
         fi
 
         if open_pull_request "$destination" "$hash" "$PICK_NOTE"; then
@@ -488,7 +547,9 @@ $(printf '%s\n' "${RESULTS[@]}")"
   fi
 }
 
-if [[ -n "$PR_NUMBER" ]]; then
+if [[ "$1" == "--delete-test-branches" ]]; then
+  delete_test_branches
+elif [[ -n "$PR_NUMBER" ]]; then
   run_merged_pull_request
 else
   run_manual

@@ -85,6 +85,7 @@ case "$*" in
   *'/actions/runs/7/jobs'*)
     jq -r "$filter" <<< '{"jobs":[{"name":"Tools / PHPStan","conclusion":"success"},{"name":"Tools / PHPUnit","conclusion":"failure"},{"name":"Markdown","conclusion":"skipped"}]}'
     ;;
+  'pr list'*) cat "$WORK/open-pull" ;;
   "api repos/o/r/pulls/5") cat "$WORK/pull.json" ;;
   *'--body-file comment.md') cat comment.md >> "$WORK/gh.log" ;;
   'pr create'*) echo 'https://pull/9' ;;
@@ -122,6 +123,7 @@ begin() {
   rm -rf "$work/remote" "$work/seed" "$work/clone"
   : > "$work/gh.log"
   : > "$work/tested"
+  : > "$work/open-pull"
   printf '%s\n' "$@" > "$work/ci"
 
   git init -q --bare "$work/remote"
@@ -144,17 +146,27 @@ begin() {
     head: {ref: "fix/file"}, labels: [], body: ""}' > "$work/pull.json"
 }
 
-# run <WAIT_MINUTES> <PR_NUMBER> <HASH> <DESTINATION>, and sets `status`
+# clean_up <PR_NUMBER> <HASH> <DESTINATION>, as the last step of the workflow does
+clean_up() {
+  (
+    cd "$work/clone"
+    PR_NUMBER="$1" HASH="$2" DESTINATION="$3" bash "$SCRIPT" --delete-test-branches
+  )
+}
+
+# run <WAIT_SECONDS> <PR_NUMBER> <HASH> <DESTINATION>, and sets `status`
 run() {
   before=$(remote rev-parse master)
   git clone -q "$work/remote" "$work/clone"
   status=0
+  : > "$work/log"
   (
     cd "$work/clone"
     WORK="$work" PATH="$work/bin:$PATH" GH_REPO='o/r' GITHUB_ACTOR='runner' \
       SUPPORTED_VERSIONS='' VALID_BRANCH_PATTERN='^2([6-9]).x$' POLL_SECONDS=0 \
-      WAIT_MINUTES="$1" PR_NUMBER="$2" HASH="$3" DESTINATION="$4" bash "$SCRIPT"
+      WAIT_SECONDS="$1" PR_NUMBER="$2" HASH="$3" DESTINATION="$4" bash "$SCRIPT"
   ) > "$work/log" 2>&1 || status=$?
+  clean_up "$2" "$3" "$4" >> "$work/log" 2>&1 || fail 'the deletion of the test branches failed'
 }
 
 expect_no_test_branch() {
@@ -185,21 +197,21 @@ WITHOUT_TEST="'master', '*.x'"
 
 # A run that starts late, and a failed read, are not a missing run.
 begin 'a pass lands the tested commit' "$WITH_TEST" none error running success
-run 1 5 '' ''
+run 60 5 '' ''
 expect_landed
 expect 'the tested commit' "$(remote rev-parse master) cherry-pick-test/5-to-master" "$(sort -u "$work/tested")"
 expect 'the count of reads' 4 "$(wc -l < "$work/tested" | tr -d ' ')"
 expect_log 'after its CI passed'
 
 begin 'a moved destination is tested again' "$WITH_TEST" moved moved success
-run 1 5 '' ''
+run 60 5 '' ''
 expect_landed
 expect 'the count of tested commits' 3 "$(sort -u "$work/tested" | wc -l | tr -d ' ')"
 expect 'the last tested commit' "$(remote rev-parse master) cherry-pick-test/5-to-master" "$(tail -n 1 "$work/tested")"
 expect 'the count of concurrent merges' 2 "$(remote log --format=%s master | grep -c 'A concurrent merge')"
 
 begin 'a failure opens a pull request' "$WITH_TEST" failure
-run 1 5 '' ''
+run 60 5 '' ''
 expect_pull_request 'cherry-pick/5-to-master'
 expect 'the file on the branch' 'two' "$(remote show cherry-pick/5-to-master:file)"
 # shellcheck disable=SC2016 # The backticks are Markdown.
@@ -209,24 +221,37 @@ expect_log 'pr edit https://pull/9 --add-assignee ann'
 grep -qF 'PHPStan' "$work/gh.log" && fail 'the comment names a job that passed'
 
 begin 'a cancelled run opens a pull request' "$WITH_TEST" cancelled
-run 1 5 '' ''
+run 60 5 '' ''
 expect_pull_request 'cherry-pick/5-to-master'
 
 begin 'a timeout opens a pull request' "$WITH_TEST" none
-run 0 5 '' ''
+run 6 5 '' ''
 expect_pull_request 'cherry-pick/5-to-master'
-expect_log 'The CI of the copy did not finish in time'
+expect_log 'The time for the test of the copy ran out'
 expect_log 'No CI run started for the copy'
 
+begin 'a failed read is not a missing run' "$WITH_TEST" error
+run 6 5 '' ''
+expect_pull_request 'cherry-pick/5-to-master'
+expect_log 'GitHub gave no answer'
+
+begin 'a destination that keeps moving opens a pull request' "$WITH_TEST" moved
+run 6 5 '' ''
+expect 'the exit status' 0 "$status"
+expect 'the file on master' 'one' "$(remote show master:file)"
+expect_no_test_branch
+expect_log 'moved each time the CI of a copy passed'
+grep -qF 'No CI run started' "$work/gh.log" && fail 'the comment blames a missing run'
+
 begin 'a repository without the line lands at once' "$WITHOUT_TEST" failure
-run 1 5 '' ''
+run 60 5 '' ''
 expect_landed
 expect 'the tested commits' '' "$(cat "$work/tested")"
 # shellcheck disable=SC2016 # The backticks are Markdown.
 expect_log 'does not run on `cherry-pick-test/**`'
 
 begin 'a CI with no job for a push lands' "$WITH_TEST" skipped
-run 1 5 '' ''
+run 60 5 '' ''
 expect_landed
 expect_log 'its CI runs no job on a push'
 
@@ -234,7 +259,7 @@ begin 'a conflict opens a pull request and runs no test' "$WITH_TEST" success
 echo 'three' > "$work/seed/file"
 git -C "$work/seed" commit -q -a -m 'Conflict'
 git -C "$work/seed" push -q origin master
-run 1 5 '' ''
+run 60 5 '' ''
 expect_pull_request 'cherry-pick/5-to-master'
 expect 'the tested commits' '' "$(cat "$work/tested")"
 expect_log 'The pick conflicted'
@@ -245,7 +270,7 @@ begin 'a change that is there already does not land' "$WITH_TEST" success
 echo 'two' > "$work/seed/file"
 git -C "$work/seed" commit -q -a -m 'Same change'
 git -C "$work/seed" push -q origin master
-run 1 5 '' ''
+run 60 5 '' ''
 expect 'the exit status' 0 "$status"
 expect 'master' "$before" "$(remote rev-parse master)"
 expect_log 'Holds the change already'
@@ -254,20 +279,74 @@ begin 'a refused push fails' "$WITH_TEST" success
 # shellcheck disable=SC2016 # The hook expands its own argument.
 printf '#!/bin/sh\n[ "$1" != refs/heads/master ]\n' > "$work/remote/hooks/update"
 chmod +x "$work/remote/hooks/update"
-run 1 5 '' ''
+run 60 5 '' ''
 expect 'the exit status' 1 "$status"
 expect 'master' "$before" "$(remote rev-parse master)"
 expect_no_test_branch
 expect_log 'The pick failed'
 
+# add_branch <name> <file content>, which adds a version branch above 26.x
+add_branch() {
+  git -C "$work/seed" checkout -q -B "$1" origin/master
+  if [[ "$2" != 'one' ]]; then
+    echo "$2" > "$work/seed/file"
+    git -C "$work/seed" commit -q -a -m "Content of $1"
+  fi
+  git -C "$work/seed" push -q origin "$1"
+  git -C "$work/seed" checkout -q master
+}
+
+begin 'a failure on one branch does not stop the next' "$WITH_TEST" failure success
+add_branch 27.x one
+run 60 5 '' ''
+expect_landed
+expect 'the file on 27.x' 'one' "$(remote show 27.x:file)"
+expect_log 'pr create --head cherry-pick/5-to-27.x --base 27.x'
+# shellcheck disable=SC2016 # The backticks are Markdown.
+expect_log '| `master` | Picked as'
+
+begin 'a conflict on one branch does not stop the next' "$WITH_TEST" success
+add_branch 27.x three
+run 60 5 '' ''
+expect_landed
+expect 'the file on 27.x' 'three' "$(remote show 27.x:file)"
+# shellcheck disable=SC2016 # The backticks are Markdown.
+expect_log '| `27.x` | Conflict, resolve it in https://pull/9'
+
+begin 'a pick that lands names the pull request of an earlier run' "$WITH_TEST" success
+echo 'https://pull/8' > "$work/open-pull"
+run 60 5 '' ''
+expect_landed
+expect_log 'Close https://pull/8, because the change landed'
+
+begin 'one refused push of the test branch is tried again' "$WITH_TEST" success
+printf '#!/bin/sh\n[ -e refused ] && exit 0\ntouch refused\nexit 1\n' > "$work/remote/hooks/update"
+chmod +x "$work/remote/hooks/update"
+run 60 5 '' ''
+expect_landed
+
+begin 'the deletion leaves the branches of other runs' "$WITH_TEST" success
+git -C "$work/seed" push -q origin HEAD:cherry-pick-test/5-to-master HEAD:cherry-pick-test/15-to-master \
+  HEAD:cherry-pick-test/abc-to-27.x HEAD:cherry-pick-test/abc-to-master
+git clone -q "$work/remote" "$work/clone"
+clean_up 5 '' ''
+clean_up '' abc master
+expect 'the branches left' $'cherry-pick-test/15-to-master\ncherry-pick-test/abc-to-27.x' \
+  "$(remote for-each-ref --format='%(refname:short)' refs/heads/cherry-pick-test)"
+
+begin 'the backup of a manual run holds a concurrent merge' "$WITH_TEST" moved success
+run 60 '' "$hash" master
+expect_landed
+expect 'the backup' "$(remote rev-parse master~1)" "$(remote rev-parse master-backup)"
+
 begin 'a manual run lands the tested commit' "$WITH_TEST" success
-run 1 '' "$hash" master
+run 60 '' "$hash" master
 expect_landed
 expect 'the tested commit' "$(remote rev-parse master) cherry-pick-test/${hash:0:12}-to-master" "$(cat "$work/tested")"
 expect 'the backup' "$before" "$(remote rev-parse master-backup)"
 
 begin 'a manual run opens a pull request for a failure' "$WITH_TEST" failure
-run 1 '' "$hash" master
+run 60 '' "$hash" master
 expect_pull_request "cherry-pick/${hash:0:12}-to-master"
 expect_log 'Co-authored-by: Ann <ann@example.com>'
 expect_log 'pr edit https://pull/9 --add-assignee runner'

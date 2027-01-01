@@ -1686,8 +1686,8 @@ Cherry-picks a commit, tests the pick, and lands it on its destination. The work
 triggers:
 
 - **A manual run** picks one hash to one destination. The destination must be `master`, or it must
-  match `^2([6-9]).x$`. The run first copies the destination to `<destination>-backup`. A conflict
-  fails the run, and the destination does not change.
+  match `^2([6-9]).x$`. The run copies the destination to `<destination>-backup` just before the
+  pick lands. A conflict fails the run, and the destination does not change.
 - **A merged pull request** into a version branch picks its merge commit to every supported version
   branch above that base, then to `master`. `SUPPORTED_VERSIONS` selects the supported branches. A
   pull request into `26.x` goes to `27.x`, `28.x`, and `master`, when those branches exist.
@@ -1727,7 +1727,11 @@ run uses the first 12 characters of the hash in place of the number.
 | Does not run on `cherry-pick-test/**` | Pushes the pick to the destination, and the result says it was not tested |
 
 The push to the destination never uses force, so Git refuses it when the destination moved. Every
-destination of one run shares the 45 minutes. The workflow deletes the test branch when it is done.
+destination of one run shares the 45 minutes, and so does every new pick after a move. The last step
+deletes the test branches, also when the run fails or is cancelled.
+
+When an earlier run of the same pick left a pull request open, the result names it. Close that pull
+request, because the change landed.
 
 A repository turns the test on in its `ci.yml`:
 
