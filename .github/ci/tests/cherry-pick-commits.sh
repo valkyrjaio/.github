@@ -156,7 +156,7 @@ begin() {
   git init -q --bare "$WORK/remote"
   git clone -q "$WORK/remote" "$WORK/seed" 2> /dev/null
   mkdir -p "$WORK/seed/.github/workflows"
-  printf 'on:\n  push:\n    # Not read: cherry-pick-test/** in a comment.\n    branches: [ %s ]\n' "$branches" \
+  printf 'on:\n  push:\n    # Not read: cherry-pick-test/** in a comment.\n    branches: %s\n' "$branches" \
     > "$WORK/seed/.github/workflows/ci.yml"
   echo 'one' > "$WORK/seed/file"
   git -C "$WORK/seed" add -A
@@ -272,8 +272,8 @@ add_branch() {
   git -C "$WORK/seed" checkout -q master
 }
 
-WITH_TEST="'master', '*.x', 'cherry-pick-test/**'"
-WITHOUT_TEST="'master', '*.x'"
+WITH_TEST="[ 'master', '*.x', 'cherry-pick-test/**' ]"
+WITHOUT_TEST="[ 'master', '*.x' ]"
 
 # A run that starts late, and a failed read, are not a missing run.
 begin 'a pass lands the tested commit' "$WITH_TEST" none error running success
@@ -350,6 +350,28 @@ expect_landed
 expect 'the tested commits' '' "$(cat "$WORK/tested")"
 # shellcheck disable=SC2016 # The backticks are Markdown.
 expect_log 'does not run on `cherry-pick-test/**`'
+
+# Each of these names the branch outside the push branches.
+for OTHER_PLACE in \
+  "$WITHOUT_TEST # cherry-pick-test/**" \
+  "$WITHOUT_TEST"$'\n    branches-ignore: [ \'cherry-pick-test/**\' ]' \
+  "$WITHOUT_TEST"$'\n    paths:\n    - cherry-pick-test/**' \
+  "$WITHOUT_TEST"$'\n  pull_request:\n    branches: [ \'cherry-pick-test/**\' ]' \
+  "$WITHOUT_TEST"$'\njobs:\n  push:\n    branches: [ \'cherry-pick-test/**\' ]'; do
+  begin "a branch named in another place lands at once: $OTHER_PLACE" "$OTHER_PLACE" failure
+  run 60 5 '' ''
+  expect_landed
+  expect 'the tested commits' '' "$(cat "$WORK/tested")"
+done
+
+# YAML allows the items of a list at the indent of its key.
+for INDENT in '    ' '      '; do
+  begin "a list with the indent '$INDENT' runs the test" \
+    $'\n'"$INDENT- master"$'\n\n'"$INDENT# A comment"$'\n'"$INDENT- 'cherry-pick-test/**'"$'\n  pull_request:' success
+  run 60 5 '' ''
+  expect_landed
+  expect_log 'after its CI passed'
+done
 
 begin 'a CI with no job for a push lands' "$WITH_TEST" skipped
 run 60 5 '' ''

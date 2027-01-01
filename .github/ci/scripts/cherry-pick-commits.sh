@@ -100,8 +100,18 @@ pick_onto() {
 # Returns 0 when a push of the checked-out commit to a test branch starts CI. GitHub reads the
 # workflow from the pushed commit, so this reads the same file.
 starts_ci() {
-  git show "HEAD:.github/workflows/$CI_WORKFLOW" 2> /dev/null \
-    | grep -vE '^[[:space:]]*#' | grep -F "$TEST_PREFIX/**" > /dev/null
+  # Only the `branches` key of `on.push` counts, so a pull request filter or a comment does not.
+  git show "HEAD:.github/workflows/$CI_WORKFLOW" 2> /dev/null | awk -v branch="$TEST_PREFIX/**" '
+    { sub(/(^|[[:space:]])#.*/, "") }
+    /^[[:space:]]*$/ { next }
+    { indent = match($0, /[^ ]/) }
+    indent == 1 { in_on = /^on:/; in_push = 0 }
+    in_push && indent <= push_indent { in_push = 0 }
+    in_on && !in_push && /^ +push:/ { in_push = 1; push_indent = indent; in_branches = 0 }
+    in_push && /^ +[a-z-]+:/ { in_branches = /^ +branches:/ }
+    in_push && in_branches && index($0, branch) { found = 1 }
+    END { exit !found }
+  '
 }
 
 # Waits for the CI run that the push of one commit started.
