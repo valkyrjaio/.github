@@ -41,12 +41,16 @@ case "$TOOL" in
     COMMENT='ArchUnit failed. Please fix the architecture violations locally and commit the changes.'
     ;;
   errorprone)
-    TASK='compileJava'
+    # `compileJava` leaves the tests out, and `build` compiles them as well. It runs no test,
+    # because the build of this tool turns its own `test` task off.
+    TASK='build'
     COMMENT='ErrorProne failed. Please fix all the issues locally and commit the changes.'
     ;;
   spotbugs)
-    TASK='spotbugsMain'
-    COMMENT="SpotBugs failed. Please fix all the issues locally and commit the changes. To suppress a known false positive, add a \`<Match>\` entry to \`$CI_DIR/spotbugs-exclude.xml\`."
+    # `spotbugsMain` leaves the tests out, and `check` analyzes them as well. It runs no test,
+    # because the build of this tool turns its own `test` task off.
+    TASK='check'
+    COMMENT="SpotBugs failed. Please fix all the issues locally and commit the changes. To suppress a known false positive, add a \`<Match>\` entry to \`$CI_DIR/spotbugs-exclude.xml\`, or to \`$CI_DIR/spotbugs-exclude-test.xml\` for a test."
     ;;
   spotless)
     TASK='spotlessCheck'
