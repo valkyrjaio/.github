@@ -1761,6 +1761,7 @@ reusable workflows (leading `_`) are `workflow_call` only.
 | `_java-spotbugs.yml`          | Java static analysis (SpotBugs)                                    |
 | `_java-archunit.yml`          | Java architecture tests (ArchUnit)                                 |
 | `_java-junit.yml`             | Java tests (JUnit)                                                 |
+| `_java-pit.yml`               | Java mutation tests (PIT) on `master`, reported weekly             |
 | `_python-ruff.yml`            | Python lint/format (Ruff)                                          |
 | `_python-mypy.yml`            | Python type checking (mypy)                                        |
 | `_python-bandit.yml`          | Python security scan (Bandit)                                      |

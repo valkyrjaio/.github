@@ -10,13 +10,14 @@ on:
   schedule:
     - cron: '0 2 * * 0' # PHP
     - cron: '0 5 * * 0' # TypeScript
+    - cron: '0 8 * * 0' # Java
   workflow_dispatch:
     inputs:
       language:
         description: 'Language to test'
         type: choice
         required: true
-        options: [ PHP, TypeScript, Go ]
+        options: [ PHP, TypeScript, Java, Go ]
       dry_run:
         description: 'Preview only — print the issue without posting it'
         type: boolean
@@ -62,6 +63,22 @@ jobs:
       VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
       VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
 
+  java:
+    name: Java
+    if: inputs.language == 'Java' || github.event.schedule == '0 8 * * 0'
+    concurrency:
+      group: mutation-testing-java
+      cancel-in-progress: false
+    uses: ./.github/workflows/_java-pit.yml
+    with:
+      repository: valkyrja-java
+      ref: master
+      source-directory: src/main/java/io/valkyrja
+      dry_run: ${{ inputs.dry_run || false }}
+    secrets:
+      VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
+      VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
+
   go:
     name: Go
     if: inputs.language == 'Go'
@@ -80,7 +97,7 @@ jobs:
   # A schedule line that no job names would skip every job, and the run would look successful.
   matched:
     name: Check That a Language Ran
-    needs: [ php, typescript, go ]
+    needs: [ php, typescript, java, go ]
     if: >-
       ${{
         !cancelled()
