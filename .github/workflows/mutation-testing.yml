@@ -5,7 +5,8 @@ name: Mutation Testing
 
 on:
   # Each scheduled language has its own hour, so the runs never fill the queue together. The `if` of
-  # its job names the same line. A language without a line runs by hand only.
+  # its job names the same line. A language without a line runs by hand only. To schedule it, add the
+  # line and name it in that `if`.
   schedule:
     - cron: '0 2 * * 0' # PHP
     - cron: '0 5 * * 0' # TypeScript
