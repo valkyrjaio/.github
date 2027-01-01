@@ -37,9 +37,6 @@ Surrounding the framework are tools, integrations, and shared conventions:
   for faster runtime performance: [sindri-php][sindri-php url],
   [sindri-java][sindri-java url], [sindri-go][sindri-go url],
   [sindri-python][sindri-python url], [sindri-ts][sindri-ts url]
-- **Worker runtimes** — persistent-worker integrations for production, built
-  into the framework: OpenSwoole, FrankenPHP, and RoadRunner _(PHP)_; Netty,
-  Jetty, and Tomcat _(Java)_
 - **Docker** — [valkyrja-docker-php][docker url] — ready-made containers for
   running Valkyrja applications
 - **Architecture** — [architecture][architecture url] — design decisions and
