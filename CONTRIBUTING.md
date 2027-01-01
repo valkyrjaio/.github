@@ -327,35 +327,36 @@ The Changes section is optional for small single-file PRs where the description
 already covers everything. For any PR touching multiple files or making several
 discrete changes, fill it in.
 
-### Branches for Code Changes
-
-Temporary: the table below is not followed today. `26.x` is the development
-branch while the framework has no real users, so every change targets the
-current-year `??.x` branch, a new feature, a deprecation and a breaking change
-included. The canonical rule is in [VERSIONING.md][versioning url], and this
-paragraph is removed when adoption begins.
-
-| Branch   | Purpose                                                                                            |
-| -------- | -------------------------------------------------------------------------------------------------- |
-| `master` | Active development branch, open for backwards incompatible changes and major internal API changes. |
-| `??.x`   | Version maintenance branches. Open for bug fixes only.                                             |
-
 ### Which Branch to Target
 
-Temporary: the table below, and the sentence after the table, are not followed
-today. Every change targets the current-year `??.x` branch. This paragraph is
-removed when adoption begins.
+New work goes to `master`, which is open for backwards incompatible changes and major
+internal API changes. A `??.x` branch is a version maintenance branch. It takes only
+bug fixes to existing code, and a correction to an existing document counts as a bug
+fix.
 
-Choosing the right base branch depends on the type of change:
+| Change type     | Target branch                                                                            |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| Bug fix         | The lowest affected `??.x` branch that the port supports, or `master` when there is none |
+| Improvement     | `master`                                                                                 |
+| New feature     | `master`                                                                                 |
+| Deprecation     | `master`                                                                                 |
+| Breaking change | `master` — unless it's a bug fix, in which case please open an issue to discuss first    |
+| Documentation   | The same branch as a bug fix for a correction, otherwise `master`                        |
 
-| Change type     | Target branch                                                                         |
-| --------------- | ------------------------------------------------------------------------------------- |
-| Improvement     | Lowest major affected `??.x` branch                                                   |
-| Bug fix         | Lowest major affected `??.x` branch                                                   |
-| New feature     | `master`                                                                              |
-| Deprecation     | `master`                                                                              |
-| Breaking change | `master` — unless it's a bug fix, in which case please open an issue to discuss first |
-| Documentation   | Lowest major affected branch the docs apply to                                        |
+[`VERSION_SUPPORT.md`][version support url] says which version lines each port
+supports. A repository that is not a port uses the version lines that at least one
+port supports.
+
+The `.github` repository and the `ci-*` repositories are the exceptions to the table.
+The latest `??.x` branch of `.github` takes every change. A bug fix in a `ci-*`
+repository targets the lowest affected `??.x` branch that a repository still pins.
+
+Open one pull request for a bug fix, in every repository. After the merge, a workflow
+copies the fix to every higher supported branch and to `master`. A copy that conflicts
+opens a pull request of its own, and a person resolves it.
+
+[`PULL_REQUESTS.md`][pull requests url] holds the full rules: the reasons, the branch
+names, and how a large change splits into several pull requests.
 
 If you're unsure which branch to target, open an issue first or target `master`
 and a maintainer will redirect the PR if needed.
@@ -366,7 +367,9 @@ If you need help contributing code, open an [issue][issues url] with a title
 like `[Help] Title for what you need help with`.
 
 [issues url]: https://github.com/valkyrjaio/valkyrja-php/issues
-[commit convention url]: https://github.com/valkyrjaio/architecture/blob/26.x/COMMIT_CONVENTION.md
-[versioning url]: https://github.com/valkyrjaio/architecture/blob/26.x/VERSIONING.md
-[testing methodology url]: https://github.com/valkyrjaio/architecture/blob/26.x/TESTING_METHODOLOGY.md
-[pr description url]: https://github.com/valkyrjaio/architecture/blob/26.x/PR_DESCRIPTION.md
+[commit convention url]: https://github.com/valkyrjaio/architecture/blob/26.x/convention/COMMIT_CONVENTION.md
+[versioning url]: https://github.com/valkyrjaio/architecture/blob/26.x/convention/VERSIONING.md
+[version support url]: https://github.com/valkyrjaio/architecture/blob/26.x/convention/VERSION_SUPPORT.md
+[testing methodology url]: https://github.com/valkyrjaio/architecture/blob/26.x/convention/TESTING_METHODOLOGY.md
+[pull requests url]: https://github.com/valkyrjaio/architecture/blob/master/convention/PULL_REQUESTS.md
+[pr description url]: https://github.com/valkyrjaio/architecture/blob/26.x/convention/PR_DESCRIPTION.md
