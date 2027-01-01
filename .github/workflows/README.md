@@ -886,9 +886,9 @@ report never reaches the pull request.
 
 ### The cache of the OpenSwoole extension
 
-PECL ships OpenSwoole as source, and the build takes more than a minute in each job. The `setup-php`
-action builds the extension once and reads it from a cache after that. A caller changes nothing: the
-action uses the cache when `extensions` holds `openswoole`.
+PECL ships OpenSwoole as source, and the build takes more than a minute. The `setup-php` action
+builds the extension once and reads it from a cache after that. `_php-phpunit.yml` uses the action.
+A caller changes nothing: the action uses the cache when `extensions` holds `openswoole`.
 
 The key holds the version of the extension, the version of PHP, and the version of the runner image.
 A new version of any of them builds again. The action takes the version of the extension from PECL,
@@ -901,6 +901,14 @@ A job builds the extension as before in each of these cases:
 - The runner names no image.
 - The caller pins a version, such as `openswoole-26.2.0`.
 - The cached file does not load.
+
+GitHub never replaces a saved cache. When a cached file does not load, each job builds the
+extension until the key changes. Delete the entry, and the next job saves a new one:
+
+```bash
+gh cache list --repo valkyrjaio/valkyrja-php --key php-openswoole
+gh cache delete <id> --repo valkyrjaio/valkyrja-php
+```
 
 GitHub scopes a cache to the branch that wrote it. A run reads the caches of its own branch, of the
 base branch of its pull request, and of the default branch. A pull request writes under its own merge
@@ -1578,9 +1586,9 @@ platform requirement), embed them directly in the `command` string:
 
 ```yaml
 dependencies: |
-    [
-      {"name": "Root", "command": "update --ignore-platform-req=ext-openswoole", "directory": "."}
-    ]
+  [
+    {"name": "Root", "command": "update --ignore-platform-req=ext-openswoole", "directory": "."}
+  ]
 ```
 
 ---
