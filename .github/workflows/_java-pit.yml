@@ -1,0 +1,161 @@
+name: Z Reusable Java PIT
+
+on:
+  workflow_call:
+    inputs:
+      repository:
+        description: >
+          Name of the repository to test, without the owner. The repository must hold
+          `.github/ci/pitest/run-component.sh`, which takes the name of a component and writes
+          `build/<component>/mutations.xml` and the HTML report beside itself. It exits 0 once they
+          are written, whatever the score, because a failed component reports no result.
+        type: string
+        required: true
+      ref:
+        description: 'Branch to test'
+        type: string
+        default: 'master'
+      source-directory:
+        description: 'Directory that holds one directory for each component'
+        type: string
+        required: true
+      java-version:
+        description: 'Java version to install, the one that the PIT build of the repository names'
+        type: string
+        default: '21'
+      dry_run:
+        description: 'Print the issue without posting it'
+        type: boolean
+        default: false
+    secrets:
+      VALKYRJA_GHA_APP_ID:
+        description: 'App ID of the GitHub App that mints the token this workflow uses'
+        required: true
+      VALKYRJA_GHA_PRIVATE_KEY:
+        description: 'Private key of the GitHub App that mints the token this workflow uses'
+        required: true
+
+jobs:
+  components:
+    name: List Components
+
+    runs-on: ubuntu-latest
+
+    outputs:
+      components: ${{ steps.list.outputs.components }}
+      sha: ${{ steps.list.outputs.sha }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: ${{ github.repository_owner }}/${{ inputs.repository }}
+          ref: ${{ inputs.ref }}
+
+      - name: Checkout the CI scripts
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: valkyrjaio/.github
+          ref: ${{ job.workflow_sha }}
+          path: dot-github
+
+      - name: List the components that have tests
+        id: list
+        env:
+          SOURCE_DIRECTORY: ${{ inputs.source-directory }}
+          TEST_DIRECTORIES: >-
+            .github/ci/junit/src/test/java/io/valkyrja/tests/unit
+            .github/ci/junit/src/test/java/io/valkyrja/tests/functional
+        run: dot-github/.github/ci/scripts/list-components.sh
+
+  pit:
+    name: ${{ matrix.component }}
+
+    needs: components
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 30
+
+    strategy:
+      # One component that fails must not stop the others.
+      fail-fast: false
+      matrix:
+        component: ${{ fromJson(needs.components.outputs.components) }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: ${{ github.repository_owner }}/${{ inputs.repository }}
+          ref: ${{ needs.components.outputs.sha }}
+
+      - name: Checkout the CI scripts
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: valkyrjaio/.github
+          ref: ${{ job.workflow_sha }}
+          path: dot-github
+
+      - name: Setup Java
+        uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4.8.0
+        with:
+          java-version: ${{ inputs.java-version }}
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+
+      - name: Check out the test vectors
+        uses: ./dot-github/.github/actions/run-script
+        with:
+          script: checkout-test-vectors.sh
+          expected-ref: ${{ job.workflow_sha }}
+
+      - name: Run PIT
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: .github/ci/pitest/run-component.sh "$COMPONENT"
+
+      - name: Write the result for the report
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          cd ".github/ci/pitest/build/$COMPONENT"
+          python3 "$GITHUB_WORKSPACE/dot-github/.github/ci/scripts/mutation_result_pit.py" \
+            < mutations.xml > mutation.json
+
+      - name: Upload the reports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-java-${{ matrix.component }}
+          # The wildcard keeps the directory of the component in the artifact.
+          path: |
+            .github/ci/pitest/build/*/mutation.json
+            .github/ci/pitest/build/*/mutations.xml
+            .github/ci/pitest/build/*/index.html
+            .github/ci/pitest/build/*/style.css
+            .github/ci/pitest/build/*/io.valkyrja.*
+          # The reports are below `.github`, which the upload can treat as hidden.
+          include-hidden-files: true
+          overwrite: true
+
+  report:
+    name: Report
+
+    needs: [ components, pit ]
+
+    # A component that failed or timed out fails its own job, and the report must name it.
+    if: ${{ !cancelled() && needs.components.result == 'success' }}
+
+    uses: ./.github/workflows/_mutation-testing-report.yml
+    with:
+      repository: ${{ inputs.repository }}
+      ref: ${{ inputs.ref }}
+      sha: ${{ needs.components.outputs.sha }}
+      components: ${{ needs.components.outputs.components }}
+      artifacts: mutation-java-*
+      dry_run: ${{ inputs.dry_run }}
+    secrets:
+      VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
+      VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
