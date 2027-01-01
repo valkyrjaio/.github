@@ -99,7 +99,31 @@ jobs:
       - name: Run pytest
         if: steps.changes.outputs.files == 'true'
         id: pytest
+        env:
+          # The coverage task prints its report, and the upload reads a file.
+          PYTEST_ADDOPTS: '--cov-report=lcov:coverage.lcov'
         run: uv run poe pytest-coverage
+
+      # Coveralls drops a branch that has no number, and coverage.py writes text there.
+      - name: Number the branches in the coverage report
+        if: steps.changes.outputs.files == 'true'
+        id: number-branches
+        continue-on-error: true
+        uses: ./dot-github/.github/actions/run-script
+        with:
+          script: number-lcov-branches.sh
+          expected-ref: ${{ job.workflow_sha }}
+          env: |
+            LCOV_PATH=coverage.lcov
+
+      - name: Upload Coveralls coverage report
+        uses: coverallsapp/github-action@648a8eb78e6d50909eff900e4ec85cab4524a45b # v2.3.6
+        if: steps.number-branches.outcome == 'success'
+        continue-on-error: true
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          file: coverage.lcov
+          format: lcov
 
       # The gate is the run step's own outcome, never `failure()`. `failure()` is true for any
       # failed step, so a broken checkout, a failed dependency install, or a failed token mint
