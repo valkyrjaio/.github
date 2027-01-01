@@ -4,14 +4,14 @@
 
 # Valkyrja
 
-[Valkyrja][valkyrja url] is a framework for multi-protocol applications: HTTP,
-CLI, gRPC, and queues.
+[Valkyrja][valkyrja url] is a fast, light and robust framework for web, console,
+gRPC and queue applications.
 
 Valkyrja (pronounced "Valk-ear-ya") is the Old Norse spelling for Valkyrie, a
 mythical creature that would guide warriors to Valhalla after death. In a
 similar sense, the Valkyrja framework guides your application to be in a
-better state — fast, light, and robust, doing the heavy lifting so you can
-focus on what you're building.
+better state. It does the heavy lifting so you can focus on what you're
+building.
 
 Get Started
 -----------
