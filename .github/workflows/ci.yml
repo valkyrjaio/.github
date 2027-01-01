@@ -75,3 +75,6 @@ jobs:
 
       - name: Test the pull request comment decision
         run: .github/ci/tests/decide-pull-request-comment.sh
+
+      - name: Test the outdated PHP dependency check
+        run: .github/ci/tests/check-outdated-php-dependencies.sh

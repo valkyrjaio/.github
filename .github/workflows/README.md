@@ -822,7 +822,7 @@ it reaches, and a person starts every run of that workflow by hand.
 
 A test of a script lives in `.github/ci/tests/`, under the name of the script it tests. It is a
 shell script that runs the real script with a synthetic environment and compares the exit status
-and the files the script writes. The `Script Tests` job of `ci.yml` has one step for each test.
+and what the script writes. The `Script Tests` job of `ci.yml` has one step for each test.
 Run a test from a terminal the same way the job does:
 
 ```bash
