@@ -43,9 +43,6 @@ jobs:
   report:
     name: Issue
 
-    # Without this, a component that failed in the calling workflow can skip the report.
-    if: ${{ !cancelled() }}
-
     runs-on: ubuntu-latest
 
     steps:
