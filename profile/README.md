@@ -5,8 +5,7 @@
 # Valkyrja
 
 [Valkyrja][valkyrja url] is a framework for multi-protocol applications: HTTP,
-CLI, gRPC, and queues. It is complete in PHP, and the Java, Go, Python, and
-TypeScript ports are in progress.
+CLI, gRPC, and queues.
 
 Valkyrja (pronounced "Valk-ear-ya") is the Old Norse spelling for Valkyrie,
 a mythical creature that guides warriors to a better place. In the same
@@ -16,11 +15,13 @@ fast, light, and robust.
 Get Started
 -----------
 
-- **PHP** — [framework][valkyrja-php url] · [Sindri][sindri-php url] · [starter app][starter-php url]
-- **Java** — [framework][valkyrja-java url] · [Sindri][sindri-java url] · [starter app][starter-java url]
-- **Go** — [framework][valkyrja-go url] · [Sindri][sindri-go url] · [starter app][starter-go url]
-- **Python** — [framework][valkyrja-python url] · [Sindri][sindri-python url] · [starter app][starter-python url]
-- **TypeScript** — [framework][valkyrja-ts url] · [Sindri][sindri-ts url] · [starter app][starter-ts url]
+| Language       | Implemented             | Framework                              | Build tool                         | Starter app                              |
+| -------------- | ----------------------- | -------------------------------------- | ---------------------------------- | ---------------------------------------- |
+| **PHP**        | HTTP, CLI, gRPC, queues | [Valkyrja PHP][valkyrja-php url]       | [Sindri PHP][sindri-php url]       | [Starter App PHP][starter-php url]       |
+| **Java**       | HTTP, CLI, gRPC         | [Valkyrja Java][valkyrja-java url]     | [Sindri Java][sindri-java url]     | [Starter App Java][starter-java url]     |
+| **Go**         | HTTP, CLI               | [Valkyrja Go][valkyrja-go url]         | [Sindri Go][sindri-go url]         | [Starter App Go][starter-go url]         |
+| **TypeScript** | HTTP, CLI               | [Valkyrja TypeScript][valkyrja-ts url] | [Sindri TypeScript][sindri-ts url] | [Starter App TypeScript][starter-ts url] |
+| **Python**     | Just started            | [Valkyrja Python][valkyrja-python url] | [Sindri Python][sindri-python url] | [Starter App Python][starter-python url] |
 
 [Browse all repositories][org repos url].
 

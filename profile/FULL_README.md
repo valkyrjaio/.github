@@ -5,8 +5,7 @@
 # Valkyrja
 
 [Valkyrja][valkyrja url] is a framework for multi-protocol applications: HTTP,
-CLI, gRPC, and queues. It is complete in PHP, and the Java, Go, Python, and
-TypeScript ports are in progress.
+CLI, gRPC, and queues.
 
 Valkyrja (pronounced "Valk-ear-ya") is the Old Norse spelling for Valkyrie, a
 mythical creature that would guide warriors to Valhalla after death. In a
@@ -17,22 +16,17 @@ focus on what you're building.
 Get Started
 -----------
 
-Valkyrja is available in multiple languages. Start here:
+| Language       | Implemented             | Framework                              | Build tool                         | Starter app                              |
+| -------------- | ----------------------- | -------------------------------------- | ---------------------------------- | ---------------------------------------- |
+| **PHP**        | HTTP, CLI, gRPC, queues | [Valkyrja PHP][valkyrja-php url]       | [Sindri PHP][sindri-php url]       | [Starter App PHP][starter-php url]       |
+| **Java**       | HTTP, CLI, gRPC         | [Valkyrja Java][valkyrja-java url]     | [Sindri Java][sindri-java url]     | [Starter App Java][starter-java url]     |
+| **Go**         | HTTP, CLI               | [Valkyrja Go][valkyrja-go url]         | [Sindri Go][sindri-go url]         | [Starter App Go][starter-go url]         |
+| **TypeScript** | HTTP, CLI               | [Valkyrja TypeScript][valkyrja-ts url] | [Sindri TypeScript][sindri-ts url] | [Starter App TypeScript][starter-ts url] |
+| **Python**     | Just started            | [Valkyrja Python][valkyrja-python url] | [Sindri Python][sindri-python url] | [Starter App Python][starter-python url] |
 
-- **PHP** — [valkyrja-php][valkyrja-php url]
-- **Java** — [valkyrja-java][valkyrja-java url]
-- **Go** — [valkyrja-go][valkyrja-go url]
-- **Python** — [valkyrja-python][valkyrja-python url]
-- **TypeScript** — [valkyrja-ts][valkyrja-ts url]
-
-Or start a new application directly from a starter template:
-
-- **PHP** — [valkyrja-starter-app-php][starter-php url] — use "Use this
-  template" or `composer create-project valkyrja/application your-project`
-- **Java** — [valkyrja-starter-app-java][starter-java url]
-- **Go** — [valkyrja-starter-app-go][starter-go url]
-- **Python** — [valkyrja-starter-app-python][starter-python url]
-- **TypeScript** — [valkyrja-starter-app-ts][starter-ts url]
+To start a new application, open a starter app and select "Use this template".
+For PHP, `composer create-project valkyrja/application your-project` does the
+same.
 
 The Ecosystem
 -------------
