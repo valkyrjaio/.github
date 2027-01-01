@@ -1721,7 +1721,7 @@ reusable workflows (leading `_`) are `workflow_call` only.
 | `update-php-dependencies.yml`        | `workflow_dispatch`                   | Fan out PHP dependency updates across all PHP repos                   |
 | `update-dependencies-all-repos.yml`  | cron (04:00) + dispatch               | Fan out dependency updates across every cohort and version branch     |
 | `auto-merge-bot-prs.yml`             | cron (hourly :30) + dispatch          | Merge qualifying bot pull requests across all repos                   |
-| `mutation-testing.yml`               | cron (Sun 02:00) + dispatch           | Mutation test `valkyrja-php` and report in one issue there            |
+| `mutation-testing.yml`               | cron (Sun 02:00) + dispatch           | Mutation test one port at a time, and report in one issue there       |
 | `cherry-pick-commits.yml`            | `workflow_dispatch`, merged PR        | Cherry-pick a commit to a target branch, or a merge to later branches |
 | `rebase-to-master.yml`               | `workflow_dispatch`                   | Rebase `master` onto the current (latest major) version branch        |
 | `rebase-from-master.yml`             | `workflow_dispatch`                   | Rebase the current branch onto `master`                               |
@@ -1755,7 +1755,7 @@ reusable workflows (leading `_`) are `workflow_call` only.
 | `_commit-message-check.yml`   | Commit message format check (skips Dependabot)                 |
 | `_trailing-newline-check.yml` | Trailing newline check; posts/removes PR comment               |
 | `_markdown-check.yml`         | Markdown formatting check (Prettier); posts/removes PR comment |
-| `_php-infection.yml`          | PHP mutation tests (Infection); edits one issue, gates nothing |
+| `_php-infection.yml`          | PHP mutation tests (Infection) on `master`, reported weekly    |
 | `_java-spotless.yml`          | Java formatting (Spotless)                                     |
 | `_java-errorprone.yml`        | Java static analysis (Error Prone)                             |
 | `_java-spotbugs.yml`          | Java static analysis (SpotBugs)                                |
@@ -1790,13 +1790,14 @@ reusable workflows (leading `_`) are `workflow_call` only.
 
 ### Repository & workflow management (reusable)
 
-| File                                  | Description                                                     |
-| ------------------------------------- | --------------------------------------------------------------- |
-| `_ensure-workflows.yml`               | Ensure required workflow files across repos (opens PRs)         |
-| `_ensure-reusable-workflow-names.yml` | Verify reusable workflow `name:`/filename conventions           |
-| `_fix-trailing-newlines.yml`          | Add missing trailing newlines across repos (opens PRs)          |
-| `_update-workflow-refs.yml`           | Update workflow SHA pins across all repos (`source-repo` input) |
-| `_auto-merge-bot-prs.yml`             | Merge bot pull requests that clear the allowlist and check gate |
+| File                                  | Description                                                      |
+| ------------------------------------- | ---------------------------------------------------------------- |
+| `_ensure-workflows.yml`               | Ensure required workflow files across repos (opens PRs)          |
+| `_mutation-testing-report.yml`        | Edit the issue that shows the mutation testing results of a port |
+| `_ensure-reusable-workflow-names.yml` | Verify reusable workflow `name:`/filename conventions            |
+| `_fix-trailing-newlines.yml`          | Add missing trailing newlines across repos (opens PRs)           |
+| `_update-workflow-refs.yml`           | Update workflow SHA pins across all repos (`source-repo` input)  |
+| `_auto-merge-bot-prs.yml`             | Merge bot pull requests that clear the allowlist and check gate  |
 
 ### Branch utilities (reusable)
 
