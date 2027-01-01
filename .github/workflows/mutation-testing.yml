@@ -4,8 +4,9 @@ name: Mutation Testing
 # branch of a port is its version branch. This workflow names the branch to test instead.
 
 on:
-  # Each language has its own hour, so the runs never fill the queue together. The `if` of its job
-  # names the same line.
+  # Each scheduled language has its own hour, so the runs never fill the queue together. The `if` of
+  # its job names the same line. A language without a line runs by hand only. To schedule it, add the
+  # line and name it in that `if`.
   schedule:
     - cron: '0 2 * * 0' # PHP
     - cron: '0 5 * * 0' # TypeScript
@@ -15,7 +16,7 @@ on:
         description: 'Language to test'
         type: choice
         required: true
-        options: [ PHP, TypeScript ]
+        options: [ PHP, TypeScript, Go ]
       dry_run:
         description: 'Preview only — print the issue without posting it'
         type: boolean
@@ -61,10 +62,25 @@ jobs:
       VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
       VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
 
+  go:
+    name: Go
+    if: inputs.language == 'Go'
+    concurrency:
+      group: mutation-testing-go
+      cancel-in-progress: false
+    uses: ./.github/workflows/_go-gremlins.yml
+    with:
+      repository: valkyrja-go
+      ref: master
+      dry_run: ${{ inputs.dry_run || false }}
+    secrets:
+      VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
+      VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
+
   # A schedule line that no job names would skip every job, and the run would look successful.
   matched:
     name: Check That a Language Ran
-    needs: [ php, typescript ]
+    needs: [ php, typescript, go ]
     if: >-
       ${{
         !cancelled()

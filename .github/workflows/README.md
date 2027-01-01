@@ -1708,24 +1708,24 @@ reusable workflows (leading `_`) are `workflow_call` only.
 
 ### Entry points (public)
 
-| File                                 | Trigger                                  | Description                                                           |
-| ------------------------------------ | ---------------------------------------- | --------------------------------------------------------------------- |
-| `ci.yml`                             | `push` / `pull_request`                  | Umbrella CI. On PRs runs the trailing-newline and Markdown checks     |
-| `release-new-version.yml`            | `workflow_dispatch`                      | Create a new release (patch/minor/major/rc), then repin workflow refs |
-| `create-version-branch.yml`          | `workflow_dispatch`                      | Create a new yearly release version branch from `master`              |
-| `post-create.yml`                    | `workflow_dispatch`                      | Post-creation steps for a repository `infra-github` created           |
-| `ensure-workflows.yml`               | cron (Mon 12:00) + dispatch              | Ensure required workflow files exist across all repos                 |
-| `ensure-reusable-workflow-names.yml` | cron (Mon 13:00) + dispatch              | Verify reusable workflow names/filenames follow convention            |
-| `fix-trailing-newlines.yml`          | cron (Mon 11:00) + dispatch              | Add missing trailing newlines across all repos via PRs                |
-| `update-github-workflow-refs.yml`    | release + cron (Mon 10:00) + dispatch    | Pin workflow refs to latest `.github` release SHA                     |
-| `update-php-dependencies.yml`        | `workflow_dispatch`                      | Fan out PHP dependency updates across all PHP repos                   |
-| `update-dependencies-all-repos.yml`  | cron (04:00) + dispatch                  | Fan out dependency updates across every cohort and version branch     |
-| `auto-merge-bot-prs.yml`             | cron (hourly :30) + dispatch             | Merge qualifying bot pull requests across all repos                   |
-| `mutation-testing.yml`               | cron (Sun, one hour per port) + dispatch | Mutation test one port at a time, and report in one issue there       |
-| `cherry-pick-commits.yml`            | `workflow_dispatch`, merged PR           | Cherry-pick a commit to a target branch, or a merge to later branches |
-| `rebase-to-master.yml`               | `workflow_dispatch`                      | Rebase `master` onto the current (latest major) version branch        |
-| `rebase-from-master.yml`             | `workflow_dispatch`                      | Rebase the current branch onto `master`                               |
-| `restore-branch-from-backup.yml`     | `workflow_dispatch`                      | Restore a branch from its `<branch>-backup` counterpart               |
+| File                                 | Trigger                                            | Description                                                           |
+| ------------------------------------ | -------------------------------------------------- | --------------------------------------------------------------------- |
+| `ci.yml`                             | `push` / `pull_request`                            | Umbrella CI. On PRs runs the trailing-newline and Markdown checks     |
+| `release-new-version.yml`            | `workflow_dispatch`                                | Create a new release (patch/minor/major/rc), then repin workflow refs |
+| `create-version-branch.yml`          | `workflow_dispatch`                                | Create a new yearly release version branch from `master`              |
+| `post-create.yml`                    | `workflow_dispatch`                                | Post-creation steps for a repository `infra-github` created           |
+| `ensure-workflows.yml`               | cron (Mon 12:00) + dispatch                        | Ensure required workflow files exist across all repos                 |
+| `ensure-reusable-workflow-names.yml` | cron (Mon 13:00) + dispatch                        | Verify reusable workflow names/filenames follow convention            |
+| `fix-trailing-newlines.yml`          | cron (Mon 11:00) + dispatch                        | Add missing trailing newlines across all repos via PRs                |
+| `update-github-workflow-refs.yml`    | release + cron (Mon 10:00) + dispatch              | Pin workflow refs to latest `.github` release SHA                     |
+| `update-php-dependencies.yml`        | `workflow_dispatch`                                | Fan out PHP dependency updates across all PHP repos                   |
+| `update-dependencies-all-repos.yml`  | cron (04:00) + dispatch                            | Fan out dependency updates across every cohort and version branch     |
+| `auto-merge-bot-prs.yml`             | cron (hourly :30) + dispatch                       | Merge qualifying bot pull requests across all repos                   |
+| `mutation-testing.yml`               | cron (Sun, one hour per scheduled port) + dispatch | Mutation test one port at a time, and report in one issue there       |
+| `cherry-pick-commits.yml`            | `workflow_dispatch`, merged PR                     | Cherry-pick a commit to a target branch, or a merge to later branches |
+| `rebase-to-master.yml`               | `workflow_dispatch`                                | Rebase `master` onto the current (latest major) version branch        |
+| `rebase-from-master.yml`             | `workflow_dispatch`                                | Rebase the current branch onto `master`                               |
+| `restore-branch-from-backup.yml`     | `workflow_dispatch`                                | Restore a branch from its `<branch>-backup` counterpart               |
 
 ### Release & version (reusable)
 
@@ -1772,6 +1772,7 @@ reusable workflows (leading `_`) are `workflow_call` only.
 | `_ts-stryker.yml`             | TypeScript mutation tests (StrykerJS) on `master`, reported weekly |
 | `_ts-vitest.yml`              | TypeScript tests (Vitest)                                          |
 | `_go-golangci-lint.yml`       | Go lint (golangci-lint)                                            |
+| `_go-gremlins.yml`            | Go mutation tests (Gremlins) on `master`, reported in one issue    |
 | `_go-test.yml`                | Go tests (`go test`)                                               |
 
 ### Code review (reusable)

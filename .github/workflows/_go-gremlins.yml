@@ -1,0 +1,131 @@
+name: Z Reusable Go Gremlins
+
+on:
+  workflow_call:
+    inputs:
+      repository:
+        description: >
+          Name of the repository to test, without the owner. Its `make mutation` tests every
+          component in one run and writes the JSON report to `mutation.out`. It exits 0 once the
+          report is written, whatever the score, because a failed run reports no result.
+        type: string
+        required: true
+      ref:
+        description: 'Branch to test'
+        type: string
+        default: 'master'
+      dry_run:
+        description: 'Print the issue without posting it'
+        type: boolean
+        default: false
+    secrets:
+      VALKYRJA_GHA_APP_ID:
+        description: 'App ID of the GitHub App that mints the token this workflow uses'
+        required: true
+      VALKYRJA_GHA_PRIVATE_KEY:
+        description: 'Private key of the GitHub App that mints the token this workflow uses'
+        required: true
+
+jobs:
+  components:
+    name: List Components
+
+    runs-on: ubuntu-latest
+
+    outputs:
+      components: ${{ steps.list.outputs.components }}
+      sha: ${{ steps.list.outputs.sha }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: ${{ github.repository_owner }}/${{ inputs.repository }}
+          ref: ${{ inputs.ref }}
+
+      - name: Checkout the CI scripts
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: valkyrjaio/.github
+          ref: ${{ job.workflow_sha }}
+          path: dot-github
+
+      - name: List the components
+        id: list
+        run: dot-github/.github/ci/scripts/list-go-components.sh
+
+  gremlins:
+    name: Gremlins
+
+    needs: components
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: ${{ github.repository_owner }}/${{ inputs.repository }}
+          ref: ${{ needs.components.outputs.sha }}
+
+      - name: Checkout the CI scripts
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: valkyrjaio/.github
+          ref: ${{ job.workflow_sha }}
+          path: dot-github
+
+      - name: Setup Go
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            .github/ci/gremlins/go.sum
+
+      - name: Check out the test vectors
+        uses: ./dot-github/.github/actions/run-script
+        with:
+          script: checkout-test-vectors.sh
+          expected-ref: ${{ job.workflow_sha }}
+
+      - name: Run Gremlins
+        run: make mutation
+
+      - name: Write the results for the report
+        env:
+          COMPONENTS: ${{ needs.components.outputs.components }}
+        run: |
+          python3 dot-github/.github/ci/scripts/mutation_result_gremlins.py < mutation.out
+          cp mutation.out mutation-results/gremlins.json
+
+      - name: Upload the reports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-go
+          # The artifact starts at the directory that holds every uploaded file, so a file from
+          # another directory moves the results to a path that the report does not read.
+          path: mutation-results
+          overwrite: true
+
+  report:
+    name: Report
+
+    needs: [ components, gremlins ]
+
+    # A run that failed or timed out fails its own job, and the report must say so.
+    if: ${{ !cancelled() && needs.components.result == 'success' }}
+
+    uses: ./.github/workflows/_mutation-testing-report.yml
+    with:
+      repository: ${{ inputs.repository }}
+      ref: ${{ inputs.ref }}
+      sha: ${{ needs.components.outputs.sha }}
+      components: ${{ needs.components.outputs.components }}
+      artifacts: mutation-go
+      dry_run: ${{ inputs.dry_run }}
+    secrets:
+      VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
+      VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
