@@ -37,10 +37,9 @@ Surrounding the framework are tools, integrations, and shared conventions:
   for faster runtime performance: [sindri-php][sindri-php url],
   [sindri-java][sindri-java url], [sindri-go][sindri-go url],
   [sindri-python][sindri-python url], [sindri-ts][sindri-ts url]
-- **Worker runtimes** — persistent-worker integrations for production:
-  [OpenSwoole][openswoole url], [FrankenPHP][frankenphp url],
-  [RoadRunner][roadrunner url] _(PHP)_; [Netty][netty url],
-  [Jetty][jetty url], [Tomcat][tomcat url] _(Java)_
+- **Worker runtimes** — persistent-worker integrations for production, built
+  into the framework: OpenSwoole, FrankenPHP, and RoadRunner _(PHP)_; Netty,
+  Jetty, and Tomcat _(Java)_
 - **Docker** — [valkyrja-docker-php][docker url] — ready-made containers for
   running Valkyrja applications
 - **Architecture** — [architecture][architecture url] — design decisions and
@@ -80,12 +79,6 @@ Community
 [sindri-go url]: https://github.com/valkyrjaio/sindri-go
 [sindri-python url]: https://github.com/valkyrjaio/sindri-python
 [sindri-ts url]: https://github.com/valkyrjaio/sindri-ts
-[openswoole url]: https://github.com/valkyrjaio/valkyrja-openswoole-php
-[frankenphp url]: https://github.com/valkyrjaio/valkyrja-frankenphp-php
-[roadrunner url]: https://github.com/valkyrjaio/valkyrja-roadrunner-php
-[netty url]: https://github.com/valkyrjaio/valkyrja-netty-java
-[jetty url]: https://github.com/valkyrjaio/valkyrja-jetty-java
-[tomcat url]: https://github.com/valkyrjaio/valkyrja-tomcat-java
 [docker url]: https://github.com/valkyrjaio/valkyrja-docker-php
 [architecture url]: https://github.com/valkyrjaio/architecture
 [org repos url]: https://github.com/valkyrjaio
