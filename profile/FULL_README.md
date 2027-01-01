@@ -50,7 +50,7 @@ Community
 ---------
 
 - [valkyrja.io][valkyrja url] — project website
-- [docs.valkyrja.io][docs site url] — framework documentation
+- [valkyrja.io/docs][docs site url] — framework documentation
 - [Contributing guidelines][contributing url] — how to contribute code,
   tests, and documentation
 - [Project vocabulary][vocabulary url] — canonical definitions of Valkyrja
@@ -60,7 +60,7 @@ Community
 - [Security policy][security url] — vulnerability disclosure procedure
 
 [valkyrja url]: https://valkyrja.io
-[docs site url]: https://docs.valkyrja.io
+[docs site url]: https://valkyrja.io/docs/
 [valkyrja-php url]: https://github.com/valkyrjaio/valkyrja-php
 [valkyrja-java url]: https://github.com/valkyrjaio/valkyrja-java
 [valkyrja-go url]: https://github.com/valkyrjaio/valkyrja-go

@@ -45,10 +45,10 @@ framework," anything that treats it as a brand.
 The project's website. The canonical public home for news and project
 information.
 
-### docs.valkyrja.io
+### valkyrja.io/docs
 
-The documentation site. It builds the documentation of each supported version
-and language from the framework repositories.
+The documentation on the website. The `site` repository builds it for each
+supported version and language from the framework repositories.
 
 ## Project-Level Terms
 
