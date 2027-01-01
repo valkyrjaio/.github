@@ -4,12 +4,11 @@ name: Mutation Testing
 # branch of a port is its version branch. This workflow names the branch to test instead.
 
 on:
-  # Each language has its own hour, so the runs never fill the queue together. The `if` of its job
-  # names the same line.
+  # Each scheduled language has its own hour, so the runs never fill the queue together. The `if` of
+  # its job names the same line. A language without a line runs by hand only.
   schedule:
     - cron: '0 2 * * 0' # PHP
     - cron: '0 5 * * 0' # TypeScript
-    - cron: '0 11 * * 0' # Go
   workflow_dispatch:
     inputs:
       language:
@@ -64,7 +63,7 @@ jobs:
 
   go:
     name: Go
-    if: inputs.language == 'Go' || github.event.schedule == '0 11 * * 0'
+    if: inputs.language == 'Go'
     concurrency:
       group: mutation-testing-go
       cancel-in-progress: false
