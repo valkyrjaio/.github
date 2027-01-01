@@ -202,9 +202,10 @@ jobs:
           env: |
             PSALM_OUTPUT=${{ runner.temp }}/ci-tool.log
 
-      # The script writes its own remediation text, so the report is posted as it stands.
+      # The script writes its own remediation text, so the report is posted as it stands. A skipped
+      # check measured nothing, so the report of the run before it stays.
       - name: Report the type coverage on the pull request
-        if: ${{ !cancelled() && inputs.tool == 'psalm' && inputs.require-type-coverage && steps.changes.outputs.files == 'true' && github.event.pull_request.number && inputs.post-pr-comment }}
+        if: ${{ !cancelled() && steps.type-coverage.outcome != 'skipped' && github.event.pull_request.number && inputs.post-pr-comment }}
         uses: ./dot-github/.github/actions/post-comment
         with:
           marker: psalm-type-coverage-check
