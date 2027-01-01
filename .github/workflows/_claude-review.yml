@@ -218,10 +218,10 @@ jobs:
           REVIEW_OUTCOME: ${{ steps.review.outcome }}
           STRUCTURED_OUTPUT: ${{ steps.review.outputs.structured_output }}
         run: dot-github/.github/ci/scripts/read-review-verdict.sh
-      # Only after a review that finished and read the diff. Any other run has not replaced the findings
-      # of the run before it, so retiring those threads would drop them with nothing in their place.
+      # Only after a review that reached a conclusion. Any other run has not replaced the findings of
+      # the run before it, so retiring those threads would drop them with nothing in their place.
       - name: Resolve the threads of earlier runs
-        if: ${{ !cancelled() && steps.review.outcome == 'success' && steps.read-verdict.outputs.verdict != 'errored' }}
+        if: ${{ !cancelled() && contains(fromJSON('["approved", "changes_requested", "commented"]'), steps.read-verdict.outputs.verdict) }}
         uses: ./dot-github/.github/actions/resolve-review-threads
         with:
           before: ${{ steps.stamp.outputs.started-at }}

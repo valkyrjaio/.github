@@ -1397,8 +1397,8 @@ The reviewer therefore reports a verdict, and the workflow turns it into a state
 | none                | `COMMENT`        | fails                     |
 
 The reviewer never reports `errored`. The workflow sets it when the review step fails, and when the
-reviewer reports `incomplete`, which says that it could not read the diff. An `errored` review
-resolves no thread of an earlier run.
+reviewer reports `incomplete`, which says that it could not read the diff. A review that
+is `errored`, or that reports no usable verdict, resolves no thread of an earlier run.
 
 `--json-schema` in `claude_args` is what carries the verdict back. It fills the action's
 `structured_output`, which the workflow reads with `jq`, so nothing parses the reviewer's prose. The
