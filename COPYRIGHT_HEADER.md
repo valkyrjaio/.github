@@ -139,7 +139,7 @@ that can be used alongside Valkyrja but is not part of it.
 
 `{Name}` is the repository name, title-cased. `.github` keeps the
 capitalization that GitHub uses, so it resolves to `Valkyrja GitHub`.
-`REPOSITORY_NAMING.md` names these four repositories, and each one is
+`REPOSITORY_NAMING.md` names these repositories, and each one is
 Valkyrja-native, so each takes the prefix.
 
 **8. Operational infrastructure (`infra-{product}`)** →
