@@ -212,7 +212,7 @@ jobs:
           app-id: ${{ secrets.VALKYRJA_GHA_APP_ID }}
           private-key: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
 
-      # A skipped check has an empty outcome, and an empty outcome is not a failure.
+      # A skipped check has the outcome `skipped`, so only `failure` fails the job.
       - name: Fail when an expression has no type
         if: ${{ !cancelled() }}
         env:
