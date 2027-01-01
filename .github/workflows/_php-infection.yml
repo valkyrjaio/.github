@@ -7,7 +7,8 @@ on:
         description: >
           Name of the repository to test, without the owner. The repository must hold
           `.github/ci/infection/run-component.sh`, which takes the name of a component and writes
-          `build/<component>/infection.json` and `infection.log` beside itself.
+          `build/<component>/infection.json` and `infection.log` beside itself. It exits 0 once both
+          are written, whatever the score, because a failed component reports no result.
         type: string
         required: true
       ref:
