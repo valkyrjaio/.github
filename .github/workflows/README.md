@@ -1759,7 +1759,8 @@ the comment lists no paths, so compare the branch with the merged pull request. 
 markers on that branch, then merge it.
 
 A pick that did not pass its CI opens the same pull request, with the same label and assignee. Its
-commit holds the clean pick. Fix the checks on that branch, then merge it. A manual run assigns
+commit holds the clean pick, unless an earlier run made the branch. Fix the checks on that branch,
+then merge it. A manual run assigns
 the pull request to the person who started the run.
 
 The workflow then comments on the merged pull request, with the result for each destination. The run

@@ -348,25 +348,21 @@ open_pull_request() {
 
 Co-authored-by: $CO_AUTHOR"
 
-  if [[ -n "$reason" ]] && [[ -z "$conflicted" ]]; then
-    notes="The pick is clean, but it did not land. $reason
+  if [[ -n "$reused" ]]; then
+    notes="An earlier run made this branch, and this run did not change it. ${reason:-The pick conflicted, so the branch can hold conflict markers.}
 
-Get the checks to pass on this branch, then merge."
-  else
-    notes="The pick conflicted, so the commit holds the conflict markers. Resolve them on this branch, then merge."
-  fi
-
-  if [[ -n "$conflicted" ]]; then
+Compare the branch with $SOURCE, because a path that a conflicted pick deletes holds no marker. Finish the pick on this branch, then merge."
+  elif [[ -n "$conflicted" ]]; then
     # shellcheck disable=SC2016 # The backticks are Markdown for the comment.
-    notes+="
+    notes="The pick conflicted, so the commit holds the conflict markers. Resolve them on this branch, then merge.
 
 Check each conflicted path. A path the pick deletes holds the destination's copy and no marker.
 
 $(sed 's/^/- `/; s/$/`/' <<< "$conflicted")"
-  elif [[ -n "$reused" ]]; then
-    notes+="
+  else
+    notes="The pick is clean, but it did not land. $reason
 
-An earlier run made this branch. Compare it with $SOURCE, because a path that a conflicted pick deletes holds no marker."
+Get the checks to pass on this branch, then merge."
   fi
 
   PULL_REQUEST_URL=$(gh pr create --head "$branch" --base "$destination" --title "$TITLE" \

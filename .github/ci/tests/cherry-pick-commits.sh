@@ -414,6 +414,30 @@ expect 'the exit status' 1 "$status"
 expect 'master' "$before" "$(remote rev-parse master)"
 expect_log 'The CI of the copy failed, and the pull request for it failed'
 
+begin 'a manual failure without a pull request fails' "$WITH_TEST" failure
+: > "$work/no-pull"
+run 60 '' "$hash" master
+expect 'the exit status' 1 "$status"
+expect 'master' "$before" "$(remote rev-parse master)"
+grep -qF 'The pull request for it failed' "$work/log" || fail 'the run ended before the pull request'
+
+begin 'a conflict names the branch of an earlier run' "$WITH_TEST" success
+echo 'three' > "$work/seed/file"
+git -C "$work/seed" commit -q -a -m 'Conflict'
+git -C "$work/seed" push -q origin master master:cherry-pick/5-to-master
+run 60 5 '' ''
+expect 'the exit status' 0 "$status"
+expect 'the branch' "$before" "$(remote rev-parse cherry-pick/5-to-master)"
+expect_log 'this run did not change it. The pick conflicted'
+
+begin 'a branch of an earlier run does not change' "$WITH_TEST" failure
+git -C "$work/seed" push -q origin master:cherry-pick/5-to-master
+run 60 5 '' ''
+expect 'the exit status' 0 "$status"
+expect 'the branch' "$before" "$(remote rev-parse cherry-pick/5-to-master)"
+expect_log 'An earlier run made this branch, and this run did not change it. The CI of the copy ended with'
+grep -qF 'The pick is clean' "$work/gh.log" && fail 'the comment calls the pick of an earlier run clean'
+
 begin 'the deletion leaves the branches of other runs' "$WITH_TEST" success
 git -C "$work/seed" push -q origin HEAD:cherry-pick-test/5-to-master HEAD:cherry-pick-test/15-to-master \
   "HEAD:cherry-pick-test/${hash:0:12}-to-27.x" "HEAD:cherry-pick-test/${hash:0:12}-to-master"
