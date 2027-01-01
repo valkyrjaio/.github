@@ -25,6 +25,30 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 failures=0
 
+# Prints one sorted `key=value` line for each output, read the way GitHub reads the file.
+parse_outputs() {
+  local line
+  local key
+  local delimiter
+  local value
+
+  while IFS= read -r line; do
+    if [[ "$line" =~ ^([a-z-]+)'<<'(CLAUDE_REVIEW_EOF_[0-9a-f]{32})$ ]]; then
+      key="${BASH_REMATCH[1]}"
+      delimiter="${BASH_REMATCH[2]}"
+      value=''
+
+      while IFS= read -r line && [[ "$line" != "$delimiter" ]]; do
+        value+="$line"$'\n'
+      done
+
+      printf '%s=%q\n' "$key" "${value%$'\n'}"
+    else
+      printf '%s=%q\n' "${line%%=*}" "${line#*=}"
+    fi
+  done < "$work/output" | sort
+}
+
 # check <name> <review outcome> <structured output> <verdict> <blocking> <advisory> <summary>
 check() {
   local name="$1"
@@ -34,15 +58,13 @@ check() {
   local status=0
   local output
 
-  expected="$(printf 'verdict=%s\nblocking-findings=%s\nadvisory-findings=%s\nsummary=%s' "$4" "$5" "$6" "$7" | sort)"
+  expected="$(printf '%s=%q\n' verdict "$4" blocking-findings "$5" advisory-findings "$6" summary "$7" | sort)"
   : > "$work/output"
 
   REVIEW_OUTCOME="$outcome" STRUCTURED_OUTPUT="$structured_output" GITHUB_OUTPUT="$work/output" \
     "$SCRIPT" > "$work/log" 2>&1 || status=$?
 
-  # The delimiter of the summary is random, so the heredoc form becomes `summary=` and its text.
-  output="$(sed -e '/^CLAUDE_REVIEW_EOF_/d' -e '/^summary<</{' -e 'N' -e 's/^summary<<.*\n/summary=/' -e '}' \
-    "$work/output" | sort)"
+  output="$(parse_outputs)"
 
   if [[ "$status" -eq 0 && "$output" == "$expected" ]]; then
     echo "ok: $name"
@@ -51,7 +73,7 @@ check() {
 
   echo "FAILED: $name"
   printf '  status %q, expected 0\n' "$status"
-  printf '  output %q\n  expected %q\n' "$output" "$expected"
+  printf '  output:\n%s\n  expected:\n%s\n' "$output" "$expected"
   cat "$work/log"
   failures=$((failures + 1))
 }
