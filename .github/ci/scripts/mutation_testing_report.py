@@ -67,6 +67,7 @@ def main():
     state = read_state(previous.read_text())
     rerun = state["run"] == os.environ["RUN_URL"]
     before = state["before"] if rerun else state["after"]
+    # A rerun comments only on a component that had no result the first time.
     after, new, worse, stopped, unfinished = {}, [], [], [], []
 
     for component in json.loads(os.environ["COMPONENTS"]):
@@ -75,7 +76,7 @@ def main():
 
         if not path.is_file():
             unfinished.append(component)
-            if old is None or old["finished"]:
+            if not rerun and (old is None or old["finished"]):
                 stopped.append(component)
             after[component] = {**(old or {"caught": 0, "unclear": 0, "escaped": []}), "finished": False, "change": 0}
             continue
@@ -93,7 +94,7 @@ def main():
                     continue
                 mutator = mutant["mutator"]
                 new.append(f"- `{relative(mutator['originalFilePath'])}:{mutator['originalStartLine']}`, `{mutator['mutatorName']}`")
-            if change > 0:
+            if change > 0 and not (rerun and state["after"][component]["finished"]):
                 worse.append(f"{component} has {change} more")
 
         after[component] = {
@@ -105,8 +106,8 @@ def main():
         }
 
     body_path.write_text(render(before, after, new, unfinished))
-    # The first run has nothing to compare with, and a rerun has commented already.
-    comment_path.write_text(render_comment(worse, stopped) if before and not rerun else "")
+    # The first run has nothing to compare with.
+    comment_path.write_text(render_comment(worse, stopped) if before else "")
 
 
 def render(before, after, new, unfinished):
