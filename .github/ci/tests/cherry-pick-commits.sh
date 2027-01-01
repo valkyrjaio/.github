@@ -99,26 +99,37 @@ case "$*" in
   'pr list'*) cat "$WORK/open-pull" ;;
   "api repos/o/r/pulls/5") cat "$WORK/pull.json" ;;
   *'--body-file comment.md') cat comment.md >> "$WORK/gh.log" ;;
-  'pr create'*) echo 'https://pull/9' ;;
+  'pr create'*)
+    [[ -e "$WORK/no-pull" ]] && exit 1
+    echo 'https://pull/9'
+    ;;
   *) ;;
 esac
 STUB
 chmod +x "$work/bin/gh"
 
 fail() {
-  echo "FAIL $case_name: $1"
+  local message="$1"
+
+  echo "FAIL $case_name: $message"
   sed 's/^/    /' "$work/log"
   failures=$((failures + 1))
 }
 
 # expect <what> <expected> <actual>
 expect() {
-  [[ "$2" == "$3" ]] || fail "$1 is '$3' rather than '$2'"
+  local what="$1"
+  local expected="$2"
+  local actual="$3"
+
+  [[ "$expected" == "$actual" ]] || fail "$what is '$actual' rather than '$expected'"
 }
 
 # expect_log <text>, where the calls to gh must hold the text
 expect_log() {
-  grep -qF -- "$1" "$work/gh.log" || fail "no call to gh holds '$1'"
+  local text="$1"
+
+  grep -qF -- "$text" "$work/gh.log" || fail "no call to gh holds '$text'"
 }
 
 remote() {
@@ -131,7 +142,7 @@ begin() {
   local branches="$2"
   shift 2
 
-  rm -rf "$work/remote" "$work/seed" "$work/clone"
+  rm -rf "$work/remote" "$work/seed" "$work/clone" "$work/no-pull"
   : > "$work/gh.log"
   : > "$work/tested"
   : > "$work/open-pull"
@@ -159,14 +170,23 @@ begin() {
 
 # clean_up <PR_NUMBER> <HASH> <DESTINATION>, as the last step of the workflow does
 clean_up() {
+  local number="$1"
+  local commit="$2"
+  local destination="$3"
+
   (
     cd "$work/clone"
-    PR_NUMBER="$1" HASH="$2" DESTINATION="$3" bash "$SCRIPT" --delete-test-branches
+    PR_NUMBER="$number" HASH="$commit" DESTINATION="$destination" bash "$SCRIPT" --delete-test-branches
   )
 }
 
 # run <WAIT_SECONDS> <PR_NUMBER> <HASH> <DESTINATION>, and sets `status`
 run() {
+  local wait_seconds="$1"
+  local number="$2"
+  local commit="$3"
+  local destination="$4"
+
   before=$(remote rev-parse master)
   git clone -q "$work/remote" "$work/clone"
   status=0
@@ -175,9 +195,9 @@ run() {
     cd "$work/clone"
     WORK="$work" PATH="$work/bin:$PATH" GH_REPO='o/r' GITHUB_ACTOR='runner' \
       SUPPORTED_VERSIONS='' VALID_BRANCH_PATTERN='^2([6-9]).x$' POLL_SECONDS=0 \
-      WAIT_SECONDS="$1" PR_NUMBER="$2" HASH="$3" DESTINATION="$4" bash "$SCRIPT"
+      WAIT_SECONDS="$wait_seconds" PR_NUMBER="$number" HASH="$commit" DESTINATION="$destination" bash "$SCRIPT"
   ) > "$work/log" 2>&1 || status=$?
-  clean_up "$2" "$3" "$4" >> "$work/log" 2>&1 || fail 'the deletion of the test branches failed'
+  clean_up "$number" "$commit" "$destination" >> "$work/log" 2>&1 || fail 'the deletion of the test branches failed'
 }
 
 expect_no_test_branch() {
@@ -194,13 +214,36 @@ expect_landed() {
 
 # expect_pull_request <branch>
 expect_pull_request() {
+  local branch="$1"
+
   expect 'the exit status' 0 "$status"
   expect 'master' "$before" "$(remote rev-parse master)"
   expect_no_test_branch
-  expect 'the branch subject' '[Http] fix: Change the file.' "$(remote log -1 --format=%s "$1")"
-  expect 'the branch author' 'Ann' "$(remote log -1 --format=%an "$1")"
-  expect_log "pr create --head $1 --base master --title [Http] fix: Change the file --body"
+  expect 'the branch subject' '[Http] fix: Change the file.' "$(remote log -1 --format=%s "$branch")"
+  expect 'the branch author' 'Ann' "$(remote log -1 --format=%an "$branch")"
+  expect_log "pr create --head $branch --base master --title [Http] fix: Change the file --body"
   expect_log '--label cherry-pick-conflict'
+}
+
+# hook <shell command>, which a push runs for each branch with the name of the branch in `$1`
+hook() {
+  local command="$1"
+
+  printf '#!/bin/sh\n%s\n' "$command" > "$work/remote/hooks/update"
+  chmod +x "$work/remote/hooks/update"
+}
+
+# refuse <branch pattern>, and refuse_once <branch pattern>
+refuse() {
+  local pattern="$1"
+
+  hook "case \"\$1\" in $pattern) exit 1 ;; esac"
+}
+
+refuse_once() {
+  local pattern="$1"
+
+  hook "case \"\$1\" in $pattern) [ -e refused ] || { touch refused; exit 1; } ;; esac"
 }
 
 WITH_TEST="'master', '*.x', 'cherry-pick-test/**'"
@@ -287,9 +330,7 @@ expect 'master' "$before" "$(remote rev-parse master)"
 expect_log 'Holds the change already'
 
 begin 'a refused push fails' "$WITH_TEST" success
-# shellcheck disable=SC2016 # The hook expands its own argument.
-printf '#!/bin/sh\n[ "$1" != refs/heads/master ]\n' > "$work/remote/hooks/update"
-chmod +x "$work/remote/hooks/update"
+refuse 'refs/heads/master'
 run 60 5 '' ''
 expect 'the exit status' 1 "$status"
 expect 'master' "$before" "$(remote rev-parse master)"
@@ -298,12 +339,15 @@ expect_log 'The pick failed'
 
 # add_branch <name> <file content>, which adds a version branch above 26.x
 add_branch() {
-  git -C "$work/seed" checkout -q -B "$1" origin/master
-  if [[ "$2" != 'one' ]]; then
-    echo "$2" > "$work/seed/file"
-    git -C "$work/seed" commit -q -a -m "Content of $1"
+  local name="$1"
+  local content="$2"
+
+  git -C "$work/seed" checkout -q -B "$name" origin/master
+  if [[ "$content" != 'one' ]]; then
+    echo "$content" > "$work/seed/file"
+    git -C "$work/seed" commit -q -a -m "Content of $name"
   fi
-  git -C "$work/seed" push -q origin "$1"
+  git -C "$work/seed" push -q origin "$name"
   git -C "$work/seed" checkout -q master
 }
 
@@ -338,19 +382,46 @@ expect_landed
 expect_log 'Close https://pull/8, because the change landed'
 
 begin 'one refused push of the test branch is tried again' "$WITH_TEST" success
-printf '#!/bin/sh\n[ -e refused ] && exit 0\ntouch refused\nexit 1\n' > "$work/remote/hooks/update"
-chmod +x "$work/remote/hooks/update"
+refuse_once 'refs/heads/cherry-pick-test/*'
 run 60 5 '' ''
 expect_landed
 
+begin 'one refused push of the destination is tried again' "$WITH_TEST" success
+refuse_once 'refs/heads/master'
+run 60 5 '' ''
+expect_landed
+expect 'the count of tested commits' 1 "$(sort -u "$work/tested" | wc -l | tr -d ' ')"
+
+begin 'a test branch that no push reaches fails' "$WITH_TEST" success
+refuse 'refs/heads/cherry-pick-test/*'
+run 60 5 '' ''
+expect 'the exit status' 1 "$status"
+expect 'master' "$before" "$(remote rev-parse master)"
+expect 'the tested commits' '' "$(cat "$work/tested")"
+expect_log 'The pick failed'
+
+begin 'a backup that no push reaches fails' "$WITH_TEST" success
+refuse 'refs/heads/master-backup'
+run 60 '' "$hash" master
+expect 'the exit status' 1 "$status"
+expect 'master' "$before" "$(remote rev-parse master)"
+expect_no_test_branch
+
+begin 'a failure without a pull request fails' "$WITH_TEST" failure
+: > "$work/no-pull"
+run 60 5 '' ''
+expect 'the exit status' 1 "$status"
+expect 'master' "$before" "$(remote rev-parse master)"
+expect_log 'The CI of the copy failed, and the pull request for it failed'
+
 begin 'the deletion leaves the branches of other runs' "$WITH_TEST" success
 git -C "$work/seed" push -q origin HEAD:cherry-pick-test/5-to-master HEAD:cherry-pick-test/15-to-master \
-  HEAD:cherry-pick-test/abc-to-27.x HEAD:cherry-pick-test/abc-to-master
+  "HEAD:cherry-pick-test/${hash:0:12}-to-27.x" "HEAD:cherry-pick-test/${hash:0:12}-to-master"
 git clone -q "$work/remote" "$work/clone"
 clean_up 5 '' ''
-clean_up '' abc master
-expect 'the branches left' $'cherry-pick-test/15-to-master\ncherry-pick-test/abc-to-27.x' \
-  "$(remote for-each-ref --format='%(refname:short)' refs/heads/cherry-pick-test)"
+clean_up '' "${hash:0:7}" master
+expect 'the branches left' "$(printf '%s\n' cherry-pick-test/15-to-master "cherry-pick-test/${hash:0:12}-to-27.x" | sort)" \
+  "$(remote for-each-ref --format='%(refname:short)' refs/heads/cherry-pick-test | sort)"
 mv "$work/remote" "$work/gone"
 clean_up 15 '' '' > "$work/log" 2>&1 || fail 'a deletion that cannot run fails the job'
 grep -q '^::warning::' "$work/log" || fail 'a deletion that cannot run gives no warning'
@@ -373,8 +444,10 @@ expect 'the tested commit' "$(remote rev-parse master) cherry-pick-test/${hash:0
 expect 'the backup' "$before" "$(remote rev-parse master-backup)"
 
 begin 'a manual run opens a pull request for a failure' "$WITH_TEST" failure
-run 60 '' "$hash" master
+run 60 '' "${hash:0:7}" master
 expect_pull_request "cherry-pick/${hash:0:12}-to-master"
+expect 'the ledger line' "(cherry picked from commit $hash)" \
+  "$(remote log -1 --format=%b "cherry-pick/${hash:0:12}-to-master")"
 expect_log 'Co-authored-by: Ann <ann@example.com>'
 expect_log 'pr edit https://pull/9 --add-assignee runner'
 

@@ -348,7 +348,7 @@ open_pull_request() {
 
 Co-authored-by: $CO_AUTHOR"
 
-  if [[ -n "$reason" ]]; then
+  if [[ -n "$reason" ]] && [[ -z "$conflicted" ]]; then
     notes="The pick is clean, but it did not land. $reason
 
 Get the checks to pass on this branch, then merge."
@@ -556,6 +556,11 @@ $(printf '%s\n' "${RESULTS[@]}")"
     exit 1
   fi
 }
+
+# The branch names and the ledger line need the full hash, and a person can enter a short one.
+if [[ -z "$PR_NUMBER" ]] && [[ -n "$HASH" ]]; then
+  HASH=$(git rev-parse --verify "$HASH^{commit}")
+fi
 
 if [[ "$1" == "--delete-test-branches" ]]; then
   delete_test_branches || echo "::warning::The deletion of the test branches failed."
