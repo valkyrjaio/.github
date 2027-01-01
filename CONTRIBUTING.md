@@ -347,12 +347,13 @@ fix.
 supports. A repository that is not a port uses the version lines that at least one
 port supports.
 
-Open one pull request for a bug fix. After the merge, a workflow copies the fix to
-every higher supported branch and to `master`.
+The `.github` repository and the `ci-*` repositories are the exceptions to the table.
+The latest `??.x` branch of `.github` takes every change. A bug fix in a `ci-*`
+repository targets the lowest affected `??.x` branch that a repository still pins.
 
-The `.github` repository and the `ci-*` repositories are the exceptions. The latest
-`??.x` branch of `.github` takes every change. A bug fix in a `ci-*` repository
-targets the lowest affected `??.x` branch that a repository still pins.
+Open one pull request for a bug fix, in every repository. After the merge, a workflow
+copies the fix to every higher supported branch and to `master`. A copy that conflicts
+opens a pull request of its own, and a person resolves it.
 
 [`PULL_REQUESTS.md`][pull requests url] holds the full rules: the reasons, the branch
 names, and how a large change splits into several pull requests.
