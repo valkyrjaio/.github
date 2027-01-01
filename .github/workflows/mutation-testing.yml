@@ -4,20 +4,26 @@ name: Mutation Testing
 # branch of a port is its version branch. This workflow names the branch to test instead.
 
 on:
+  # Each language has its own hour, so the runs never fill the queue together. The `if` of its job
+  # names the same line.
   schedule:
-    - cron: '0 2 * * 0'
+    - cron: '0 2 * * 0' # PHP
   workflow_dispatch:
     inputs:
+      language:
+        description: 'Language to test'
+        type: choice
+        options: [ PHP ]
       dry_run:
         description: 'Preview only — print the issue without posting it'
         type: boolean
         default: false
 
-run-name: "Mutation testing"
+run-name: "Mutation testing ${{ inputs.language }}"
 
 # The report edits one issue per repository, so two runs would overwrite each other.
 concurrency:
-  group: mutation-testing
+  group: mutation-testing-${{ inputs.language || github.event.schedule }}
   cancel-in-progress: false
 
 permissions:
@@ -26,6 +32,7 @@ permissions:
 jobs:
   php:
     name: PHP
+    if: inputs.language == 'PHP' || github.event.schedule == '0 2 * * 0'
     uses: ./.github/workflows/_php-infection.yml
     with:
       repository: valkyrja-php
