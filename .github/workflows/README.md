@@ -903,11 +903,11 @@ A job builds the extension as before in each of these cases:
 - The cached file does not load.
 
 GitHub never replaces a saved cache. When a cached file does not load, each job builds the
-extension until the key changes. Delete the entry, and the next job saves a new one:
+extension until the key changes. Delete the key from every branch, and the next job saves a new file:
 
 ```bash
 gh cache list --repo valkyrjaio/valkyrja-php --key php-openswoole
-gh cache delete <id> --repo valkyrjaio/valkyrja-php
+gh cache delete <key> --repo valkyrjaio/valkyrja-php
 ```
 
 GitHub scopes a cache to the branch that wrote it. A run reads the caches of its own branch, of the
