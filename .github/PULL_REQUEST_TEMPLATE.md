@@ -13,15 +13,11 @@ Title format: [Root] type: Description of change
 - See CONTRIBUTING.md for the root rules and worked examples.
 
 Branch targeting (see CONTRIBUTING.md for the full table):
-- Improvements / Bug fixes → lowest major affected ??.x branch
-- New features / Deprecations / Breaking changes → master
-- Documentation → lowest major affected branch the docs apply to
+- Bug fixes → lowest affected ??.x branch that the port supports, else master
+- Improvements / New features / Deprecations / Breaking changes → master
+- Documentation → same as a bug fix for a correction, otherwise master
+- The .github and ci-* repositories differ; CONTRIBUTING.md says how.
 - Unsure? Target master and a maintainer will redirect if needed.
-
-Temporary: the targeting above is not followed today. 26.x is the development
-branch while the framework has no real users, so every change targets the
-current-year ??.x branch, a new feature, a deprecation and a breaking change
-included. This paragraph is removed when adoption begins.
 
 Before submitting, please confirm:
 - You've read CONTRIBUTING.md
