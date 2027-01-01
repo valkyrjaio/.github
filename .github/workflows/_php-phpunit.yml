@@ -227,7 +227,7 @@ jobs:
           OUTCOME: ${{ steps.coverage-floor.outcome }}
         run: |
           if [[ "$OUTCOME" == 'failure' ]]; then
-            echo 'Line coverage is below the floor. The report is above, and on the pull request.'
+            echo 'Line coverage is below the floor. The report is above, and on the pull request or in the job summary.'
             exit 1
           fi
 

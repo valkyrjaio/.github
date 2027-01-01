@@ -818,6 +818,17 @@ proof that `expected-ref` carries, which no constraint forces here, and the job'
 checkout is what it has. `trigger-php-dependency-updates.sh` reports one line for each repository
 it reaches, and a person starts every run of that workflow by hand.
 
+### Testing a script
+
+A test of a script lives in `.github/ci/tests/`, under the name of the script it tests. It is a
+shell script that runs the real script with a synthetic environment and compares the exit status
+and the files the script writes. The `Script Tests` job of `ci.yml` has one step for each test.
+Run a test from a terminal the same way the job does:
+
+```bash
+.github/ci/tests/decide-pull-request-comment.sh
+```
+
 ---
 
 ## Composite Actions
@@ -871,6 +882,21 @@ compares it against the commit it was checked out at, so an empty or wrong value
 Warning: mark the step that runs a check `continue-on-error: true`, and end the job with a step that
 fails on the outcome. Without it a failing script ends the job before the comment is posted, and the
 report never reaches the pull request.
+
+### A pull request from a fork
+
+GitHub gives no secret to a `pull_request` run from a fork, so `post-comment` has no app key there
+and cannot comment. The action writes the report to the job summary instead, and the step succeeds.
+The last step of the job, or the step that runs the tool, still fails the job when the check failed.
+
+A missing key in any other run fails the step, because it means that a secret is not set or that a
+caller does not pass it. A Dependabot pull request is such a run: its branch is in the repository,
+and it reads the [Dependabot secrets](#dependabot).
+
+`decide-pull-request-comment.sh` makes that decision.
+
+Warning: never use `pull_request_target` to give a check its key. That event hands the secrets to a
+run that then executes the code of the fork.
 
 ---
 
