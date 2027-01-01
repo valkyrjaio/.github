@@ -307,7 +307,7 @@ expect_pull_request 'cherry-pick/5-to-master'
 begin 'a timeout opens a pull request' "$WITH_TEST" late:running
 run 10 5 '' ''
 expect_pull_request 'cherry-pick/5-to-master'
-expect_log 'The time for the test of the copy ran out'
+expect_log 'The time for the copy ran out'
 expect_log 'did not finish in the time that the job has. See https://run/7'
 
 begin 'a run that never starts leaves time for the next branch' "$WITH_TEST" slow:none success
@@ -328,7 +328,7 @@ expect_landed
 begin 'a run that does not start before the time ends is named' "$WITH_TEST" late:none
 run 10 5 '' ''
 expect_pull_request 'cherry-pick/5-to-master'
-expect_log 'The time for the test of the copy ran out'
+expect_log 'The time for the copy ran out'
 expect_log 'No CI run started for the copy in the time that the job has.'
 
 begin 'a failed read is not a missing run' "$WITH_TEST" late:error
@@ -341,15 +341,31 @@ run 10 5 '' ''
 expect 'the exit status' 0 "$STATUS"
 expect 'the file on master' 'one' "$(remote show master:file)"
 expect_no_test_branch
-expect_log 'moved each time the CI of a copy passed'
+expect_log 'moved each time before a copy landed'
 grep -qF 'started no CI run' "$WORK/gh.log" && fail 'the comment blames a missing run'
 
-begin 'a repository without the line lands at once' "$WITHOUT_TEST" failure
-run 60 5 '' ''
+begin 'a repository without the line lands at once, also with no time left' "$WITHOUT_TEST" failure
+run 0 5 '' ''
 expect_landed
 expect 'the tested commits' '' "$(cat "$WORK/tested")"
 # shellcheck disable=SC2016 # The backticks are Markdown.
 expect_log 'does not run on `cherry-pick-test/**`'
+
+begin 'a destination that keeps moving ends the picks that run no test' "$WITHOUT_TEST" failure
+# shellcheck disable=SC2016 # The hook expands them.
+hook '[[ "$1" == refs/heads/master ]] || exit 0
+git update-ref "$1" "$(git commit-tree -p "$1" -m "A concurrent merge" "$1^{tree}")"
+# The second move ends the time of the run, so the case does not race the clock.
+[[ -e moved ]] && sleep 11
+touch moved
+exit 1'
+run 10 5 '' ''
+expect 'the exit status' 0 "$STATUS"
+expect 'the file on master' 'one' "$(remote show master:file)"
+expect 'the tested commits' '' "$(cat "$WORK/tested")"
+expect_log 'pr create --head cherry-pick/5-to-master --base master'
+expect_log 'moved each time before a copy landed'
+expect 'the count of concurrent merges' 2 "$(remote rev-list --count "$MASTER_BEFORE..master")"
 
 # Each of these names the branch outside the push branches.
 for OTHER_PLACE in \

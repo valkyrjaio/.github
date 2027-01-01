@@ -231,19 +231,20 @@ pick_and_land() {
 
     base=$(git rev-parse "origin/$destination")
 
-    if starts_ci; then
-      if [[ "$SECONDS" -ge "$DEADLINE" ]]; then
-        PICK_STATUS="untested"
-        CI_RESULT="late"
-        PICK_NOTE="The picks before this one used the time that the job has."
+    # A first pick that runs no test needs no time. Every other pick stops at the deadline.
+    if [[ "$SECONDS" -ge "$DEADLINE" ]] && { [[ -n "$moved" ]] || starts_ci; }; then
+      PICK_STATUS="untested"
+      CI_RESULT="late"
+      PICK_NOTE="The picks before this one used the time that the job has."
 
-        if [[ -n "$moved" ]]; then
-          PICK_NOTE="\`$destination\` moved each time the CI of a copy passed, and the time that the job has ran out."
-        fi
-
-        break
+      if [[ -n "$moved" ]]; then
+        PICK_NOTE="\`$destination\` moved each time before a copy landed, and the time that the job has ran out."
       fi
 
+      break
+    fi
+
+    if starts_ci; then
       push_test_branch "$TEST_PREFIX/$branch" || break
       wait_for_ci "$(git rev-parse HEAD)"
 
@@ -543,7 +544,7 @@ run_merged_pull_request() {
         case "$CI_RESULT" in
           failed) result="The CI of the copy failed" ;;
           missing) result="No CI started for the copy" ;;
-          *) result="The time for the test of the copy ran out" ;;
+          *) result="The time for the copy ran out" ;;
         esac
 
         if open_pull_request "$destination" "$hash" "$PICK_NOTE"; then

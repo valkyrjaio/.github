@@ -1728,8 +1728,9 @@ run uses the first 12 characters of the hash in place of the number.
 | Does not run on `cherry-pick-test/**` | Pushes the pick to the destination, and the result says it was not tested |
 
 The push to the destination never uses force, so Git refuses it when the destination moved. Every
-destination of one run shares the 45 minutes, and so does every new pick after a move. The last step
-deletes the test branches, also when the run fails or is cancelled.
+destination of one run shares the 45 minutes, and so does every new pick after a move. When the
+destination keeps moving until the time ends, the run opens a pull request. The last step deletes
+the test branches, also when the run fails or is cancelled.
 
 When a rerun lands a pick, its result names the pull request that the earlier run left open. Close
 that pull request, because the change landed. A manual run does not know the pull request that a
