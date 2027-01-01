@@ -4,7 +4,10 @@ on:
   workflow_call:
     inputs:
       repository:
-        description: 'Name of the repository to test, without the owner'
+        description: >
+          Name of the repository to test, without the owner. The repository must hold
+          `.github/ci/infection/run-component.sh`, which takes the name of a component and writes
+          `build/<component>/infection.json` and `infection.log` beside itself.
         type: string
         required: true
       ref:
@@ -123,6 +126,8 @@ jobs:
           path: |
             .github/ci/infection/build/*/infection.json
             .github/ci/infection/build/*/infection.log
+          # The reports are below `.github`, which the upload can treat as hidden.
+          include-hidden-files: true
           overwrite: true
 
   report:
