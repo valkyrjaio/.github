@@ -1772,6 +1772,7 @@ reusable workflows (leading `_`) are `workflow_call` only.
 | `_ts-stryker.yml`             | TypeScript mutation tests (StrykerJS) on `master`, reported weekly |
 | `_ts-vitest.yml`              | TypeScript tests (Vitest)                                          |
 | `_go-golangci-lint.yml`       | Go lint (golangci-lint)                                            |
+| `_go-gremlins.yml`            | Go mutation tests (Gremlins) on `master`, reported weekly          |
 | `_go-test.yml`                | Go tests (`go test`)                                               |
 
 ### Code review (reusable)
