@@ -72,6 +72,7 @@ Package Identifier Resolution
 | `art`                       | `Valkyrja Art`              |
 | `forseti`                   | `Valkyrja Forseti`          |
 | `infra-github`              | `Valkyrja GitHub Infra`     |
+| `site`                      | `Valkyrja Site`             |
 
 The table lists each repository that exists now. A new repository takes its
 identifier from the [Pattern Rules](#pattern-rules) section. Add a row to the
