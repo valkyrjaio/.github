@@ -26,7 +26,8 @@ Get Started
 
 To start a new application in PHP, Java, or TypeScript, open its starter app and
 select "Use this template". For PHP,
-`composer create-project valkyrja/application your-project` does the same.
+`composer create-project valkyrja/application your-project` does the same. The
+Go and Python starter apps hold no application yet.
 
 The Ecosystem
 -------------
