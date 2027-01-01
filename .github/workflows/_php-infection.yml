@@ -1,0 +1,159 @@
+name: Z Reusable PHP Infection
+
+on:
+  workflow_call:
+    inputs:
+      repository:
+        description: 'Name of the repository to test, without the owner'
+        type: string
+        required: true
+      ref:
+        description: 'Branch to test'
+        type: string
+        default: 'master'
+      source-directory:
+        description: 'Directory that holds one directory for each component'
+        type: string
+        required: true
+      php-version:
+        description: 'PHP version that runs the tests'
+        type: string
+        default: '8.4'
+      extensions:
+        description: 'PHP extensions to install'
+        type: string
+        default: 'mbstring, intl, xdebug'
+      dry_run:
+        description: 'Print the issue without posting it'
+        type: boolean
+        default: false
+    secrets:
+      VALKYRJA_GHA_APP_ID:
+        description: 'App ID of the GitHub App that mints the token this workflow uses'
+        required: true
+      VALKYRJA_GHA_PRIVATE_KEY:
+        description: 'Private key of the GitHub App that mints the token this workflow uses'
+        required: true
+
+jobs:
+  components:
+    name: List Components
+
+    runs-on: ubuntu-latest
+
+    outputs:
+      components: ${{ steps.list.outputs.components }}
+      sha: ${{ steps.list.outputs.sha }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: ${{ github.repository_owner }}/${{ inputs.repository }}
+          ref: ${{ inputs.ref }}
+
+      - name: Checkout the CI scripts
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          path: dot-github
+
+      - name: List the components that have tests
+        id: list
+        env:
+          SOURCE_DIRECTORY: ${{ inputs.source-directory }}
+        run: dot-github/.github/ci/scripts/list-php-components.sh
+
+  infection:
+    name: ${{ matrix.component }}
+
+    needs: components
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 30
+
+    strategy:
+      # One component that fails must not stop the others.
+      fail-fast: false
+      matrix:
+        component: ${{ fromJson(needs.components.outputs.components) }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: ${{ github.repository_owner }}/${{ inputs.repository }}
+          ref: ${{ needs.components.outputs.sha }}
+
+      - name: Checkout the CI scripts
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          path: dot-github
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2.37.2
+        with:
+          php-version: ${{ inputs.php-version }}
+          extensions: ${{ inputs.extensions }}
+          ini-values: zend.assertions=1
+
+      - name: Install the Composer dependencies
+        run: dot-github/.github/ci/scripts/install-php-infection.sh
+
+      - name: Check out the test vectors
+        run: dot-github/.github/ci/scripts/checkout-test-vectors.sh
+
+      - name: Run Infection
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: .github/ci/infection/run-component.sh "$COMPONENT"
+
+      - name: Upload the reports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: infection-${{ matrix.component }}
+          path: |
+            .github/ci/infection/build/${{ matrix.component }}/infection.json
+            .github/ci/infection/build/${{ matrix.component }}/infection.log
+
+  report:
+    name: Report
+
+    needs: [ components, infection ]
+
+    # A component that failed or timed out fails its own job, and the report must name it.
+    if: ${{ !cancelled() && needs.components.result == 'success' }}
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the CI scripts
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Generate a token
+        id: generate-token
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        with:
+          app-id: ${{ secrets.VALKYRJA_GHA_APP_ID }}
+          private-key: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ inputs.repository }}
+          permission-issues: write
+
+      - name: Download the reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: infection-*
+          path: reports
+
+      - name: Update the issue
+        env:
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+          GH_REPO: ${{ github.repository_owner }}/${{ inputs.repository }}
+          APP_SLUG: ${{ steps.generate-token.outputs.app-slug }}
+          COMPONENTS: ${{ needs.components.outputs.components }}
+          REF: ${{ inputs.ref }}
+          SHA: ${{ needs.components.outputs.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: .github/ci/scripts/report-mutation-testing.sh

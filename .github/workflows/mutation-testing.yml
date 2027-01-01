@@ -1,0 +1,38 @@
+name: Mutation Testing
+
+# The schedule lives here because GitHub runs one on the default branch alone, and the default
+# branch of a port is its version branch. This workflow names the branch to test instead.
+
+on:
+  schedule:
+    - cron: '0 2 * * 0'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Preview only — print the issue without posting it'
+        type: boolean
+        default: false
+
+run-name: "Mutation testing"
+
+# The report edits one issue per repository, so two runs would overwrite each other.
+concurrency:
+  group: mutation-testing
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: PHP
+    uses: ./.github/workflows/_php-infection.yml
+    with:
+      repository: valkyrja-php
+      ref: master
+      source-directory: src/Valkyrja
+      extensions: 'mbstring, intl, sodium, fileinfo, pdo, php-mysql, php-sqlite3, php-pgsql, pdo_sqlite, pdo_pgsql, pdo_mysql, openswoole, xdebug'
+      dry_run: ${{ inputs.dry_run || false }}
+    secrets:
+      VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
+      VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
