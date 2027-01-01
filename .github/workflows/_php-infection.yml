@@ -124,8 +124,9 @@ jobs:
         env:
           COMPONENT: ${{ matrix.component }}
         run: |
-          python3 dot-github/.github/ci/scripts/mutation_result_infection.py \
-            ".github/ci/infection/build/$COMPONENT"
+          cd ".github/ci/infection/build/$COMPONENT"
+          python3 "$GITHUB_WORKSPACE/dot-github/.github/ci/scripts/mutation_result_infection.py" \
+            < infection.json > mutation.json
 
       - name: Upload the reports
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

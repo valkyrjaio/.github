@@ -8,12 +8,12 @@
 # ---------------------------------------------------------------------------
 # Mutation testing result of Infection.
 #
-# Reads `infection.json` in the directory that is given as the argument, and
-# writes `mutation.json` beside it. `_mutation-testing-report.yml` describes
-# the form of that file.
+# Reads the JSON report of Infection from the standard input, and writes the
+# result to the standard output. `_mutation-testing-report.yml` describes the
+# form of the result.
 # ---------------------------------------------------------------------------
 
-import json, pathlib, re, sys
+import json, re, sys
 
 
 def changed_lines(diff):
@@ -24,8 +24,7 @@ def changed_lines(diff):
     )
 
 
-directory = pathlib.Path(sys.argv[1])
-report = json.loads((directory / "infection.json").read_text())
+report = json.load(sys.stdin)
 
 result = {
     "caught": len(report["killed"]) + len(report.get("killedByStaticAnalysis", [])),
@@ -42,4 +41,4 @@ result = {
     ],
 }
 
-(directory / "mutation.json").write_text(json.dumps(result))
+json.dump(result, sys.stdout)
