@@ -58,6 +58,9 @@
 # script runs DRAWS draws in parallel. The script passes only when every draw
 # is clean.
 #
+# The reviewer reads the test vectors from a temporary checkout, which
+# `checkout-review-vectors.sh` makes for each run, as it does for the bot.
+#
 # Run the script from the repository under review. BASE is the branch that
 # the pull request goes into, and the script requires it. DRAWS is 1 by
 # default. OUTPUT_DIR keeps the findings of each draw. The default is a new
@@ -143,9 +146,11 @@ fi
 
 PROMPT_FILE="$GITHUB_ROOT/.github/ci/claude-review/prompt.md"
 WORKFLOW_FILE="$GITHUB_ROOT/.github/workflows/_claude-review.yml"
+VECTORS_SCRIPT="$GITHUB_ROOT/.github/ci/scripts/checkout-review-vectors.sh"
 
 [[ -s "$PROMPT_FILE" ]] || fail "No review prompt at $PROMPT_FILE."
 [[ -f "$WORKFLOW_FILE" ]] || fail "No review workflow at $WORKFLOW_FILE."
+[[ -x "$VECTORS_SCRIPT" ]] || fail "No test vector checkout script at $VECTORS_SCRIPT. Rebase the .github branch."
 [[ -f "$ARCHITECTURE_DIR/AGENTS.md" ]] || fail "No architecture checkout at $ARCHITECTURE_DIR. Set ARCHITECTURE_DIR."
 
 # Each draw runs from the repository root, so a relative path has to become absolute first.
@@ -188,7 +193,12 @@ uncommitted() {
 # The instructions in this `.github` checkout must match the base branch tip and be committed.
 # The bot reads the canonical repository, not the local `origin`, which can be a fork.
 GITHUB_REMOTE='https://github.com/valkyrjaio/.github.git'
-INSTRUCTION_FILES=('.github/ci/claude-review/prompt.md' '.github/workflows/_claude-review.yml')
+INSTRUCTION_FILES=(
+  '.github/ci/claude-review/prompt.md'
+  '.github/workflows/_claude-review.yml'
+  '.github/ci/scripts/checkout-review-vectors.sh'
+  '.github/ci/scripts/checkout-test-vectors.sh'
+)
 
 if [[ "$REVIEWING_GITHUB" == 'false' ]]; then
   if git -C "$GITHUB_ROOT" fetch --quiet "$GITHUB_REMOTE" "refs/heads/$BASE_REF" 2> /dev/null; then
@@ -232,6 +242,16 @@ architecture_has_branch() {
   esac
 }
 
+# The bot falls back to the default branch that GitHub records, which a fork's `origin` may not
+# share. Without `gh`, the remote's HEAD is the nearest answer.
+DEFAULT_REF="$(cd -- "$REPO_ROOT" && gh repo view --json defaultBranchRef \
+  --jq .defaultBranchRef.name 2> /dev/null || true)"
+
+if [[ -z "$DEFAULT_REF" ]]; then
+  DEFAULT_REF="$(git -C "$REPO_ROOT" ls-remote --symref origin HEAD 2> /dev/null \
+    | sed -n 's|^ref: refs/heads/\([^[:space:]]*\).*|\1|p' | sed -n 1p || true)"
+fi
+
 # The script finds the guides branch by the fallbacks of `checkout-architecture-guides.sh`. The
 # value is empty when any query failed.
 GUIDES_REF=''
@@ -242,16 +262,6 @@ if [[ "$GUIDES_STATUS" -eq 0 ]]; then
   GUIDES_REF="$BASE_REF"
 elif [[ "$GUIDES_STATUS" -eq 1 ]]; then
   DEFAULT_STATUS=1
-
-  # The bot falls back to the default branch that GitHub records, which a fork's `origin` may not
-  # share. Without `gh`, the remote's HEAD is the nearest answer.
-  DEFAULT_REF="$(cd -- "$REPO_ROOT" && gh repo view --json defaultBranchRef \
-    --jq .defaultBranchRef.name 2> /dev/null || true)"
-
-  if [[ -z "$DEFAULT_REF" ]]; then
-    DEFAULT_REF="$(git -C "$REPO_ROOT" ls-remote --symref origin HEAD 2> /dev/null \
-      | sed -n 's|^ref: refs/heads/\([^[:space:]]*\).*|\1|p' | sed -n 1p || true)"
-  fi
 
   # An empty DEFAULT_REF means its own query failed, which is not the same as an absent branch.
   if [[ -z "$DEFAULT_REF" ]]; then
@@ -347,6 +357,17 @@ REPO_PHYSICAL="$(cd -- "$REPO_ROOT" && pwd -P)"
 mkdir -p -- "$OUTPUT_DIR" 2> /dev/null && [[ -w "$OUTPUT_DIR" ]] || fail "Could not write to $OUTPUT_DIR."
 OUTPUT_DIR="$(cd -- "$OUTPUT_DIR" && pwd -P)"
 
+# The checkout is temporary, because a pin and a base branch differ from one run to the next.
+VECTORS_TEMP="$(mktemp -d "${TMPDIR:-/tmp}/local-review-vectors.XXXXXX")" || fail 'Could not make a temporary directory.'
+trap 'rm -rf -- "$VECTORS_TEMP"' EXIT
+VECTORS_TEMP="$(cd -- "$VECTORS_TEMP" && pwd -P)"
+
+(
+  cd -- "$REPO_ROOT"
+  export REPOSITORY="${REPO_REMOTE%.git}" BASE_REF DEFAULT_REF="${DEFAULT_REF:-$BASE_REF}" RUNNER_TEMP="$VECTORS_TEMP"
+  "$VECTORS_SCRIPT"
+) || fail 'The test vector checkout failed.'
+
 # The guides paragraph follows the prompt output in the workflow's `prompt:` block, indented by
 # twelve literal spaces, since some awk versions lack the `{12}` interval.
 GUIDES_PARAGRAPH="$(awk '
@@ -358,7 +379,11 @@ GUIDES_PARAGRAPH="$(awk '
 RUNNER_GUIDES_DIR="\${{ runner.temp }}/architecture"
 GUIDES_PARAGRAPH="${GUIDES_PARAGRAPH//"$RUNNER_GUIDES_DIR"/"$ARCHITECTURE_DIR"}"
 
+RUNNER_VECTORS_DIR="\${{ runner.temp }}/test-vectors"
+GUIDES_PARAGRAPH="${GUIDES_PARAGRAPH//"$RUNNER_VECTORS_DIR"/"$VECTORS_TEMP/test-vectors"}"
+
 [[ "$GUIDES_PARAGRAPH" == *"$ARCHITECTURE_DIR"* ]] || fail "No guides paragraph in the prompt of $WORKFLOW_FILE."
+[[ "$GUIDES_PARAGRAPH" == *"$VECTORS_TEMP"* ]] || fail "No test vector paragraph in the prompt of $WORKFLOW_FILE."
 
 PROMPT="$(cat "$PROMPT_FILE")
 
@@ -402,6 +427,7 @@ for ((DRAW = 1; DRAW <= DRAWS; DRAW++)); do
       --setting-sources project \
       --no-session-persistence \
       --add-dir "$ARCHITECTURE_DIR" \
+      --add-dir "$VECTORS_TEMP/test-vectors" \
       --allowedTools "$ALLOWED_TOOLS" \
       --disallowedTools "$DISALLOWED_TOOLS" \
       --json-schema "$SCHEMA" \

@@ -25,6 +25,12 @@ the rest, list the architecture checkout and read the headings of each
 guide, then read only the guides and sections whose subject the change
 touches.
 
+A component can have test vectors, which state the behavior that every
+port must have. They are in `component/<name>/`: `VECTORS.md` says how
+to read them, `vectors/` holds the cases, and `fixtures/` holds their
+file inputs. Read the ones that the change touches: a port that runs
+them, a vector file, or a document that states the same behavior.
+
 Work in as few turns as you can. Make every read, search, and command
 that does not depend on another one in the same turn, in parallel.
 
