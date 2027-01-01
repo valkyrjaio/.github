@@ -23,6 +23,9 @@
 # `.github/workflows/README.md` holds the rule for each family, under Scripts.
 set -euo pipefail
 
+: "${COMPOSER_COMMAND:?COMPOSER_COMMAND must name the composer script to run}"
+: "${NAME:?NAME must name the dependency context}"
+
 # A *-major-release check asks whether a newer MAJOR exists. That lives
 # outside the current constraints, so `composer update` can never propose it —
 # taking a major means editing composer.json by hand. Deciding this check with
