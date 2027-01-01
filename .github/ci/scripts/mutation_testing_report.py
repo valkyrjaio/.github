@@ -24,7 +24,8 @@
 import collections, datetime, hashlib, json, os, pathlib, re, sys
 
 STATE = re.compile(r"^<!-- mutation-state: (.*) -->$", re.MULTILINE)
-# GitHub refuses a body above 65536 characters, and the state needs about half of that.
+# GitHub refuses a longer body.
+BODY_LIMIT = 65536
 NEW_LIMIT = 20
 
 
@@ -105,7 +106,11 @@ def main():
             "change": change,
         }
 
-    body_path.write_text(render(before, after, new, unfinished))
+    body = render(before, after, new, unfinished)
+    if len(body) > BODY_LIMIT:
+        # Only a rerun reads the earlier results, so they are the part to leave out.
+        body = render({}, after, new, unfinished)
+    body_path.write_text(body)
     # The first run has nothing to compare with.
     comment_path.write_text(render_comment(worse, stopped) if before else "")
 
