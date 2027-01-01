@@ -36,15 +36,15 @@ that does not depend on another one in the same turn, in parallel.
 
 Read the change as a diff. The files at the head do not show a line
 that the change removed. On a pull request, run `gh pr diff` with its
-number. `git diff origin/<base>...HEAD` can fail there, because the
-checkout is shallow and the base branch can hold newer commits. Use
-`git diff` when `gh pr diff` fails, such as on a diff that is too large.
-A review that runs before the push names its own command below.
+number, even where another instruction names `git diff`. The checkout is
+shallow there, so `git diff origin/<base>...HEAD` can fail when the base
+branch holds newer commits. Use `git diff` only when `gh pr diff` fails,
+such as on a diff that is too large. A review that runs before the push
+names its own command below, and that command replaces `gh pr diff`.
 
-When no command gives you the diff, never approve. Say in the first
-sentence of `summary` that you could not read the diff. The verdict is
-then `commented`, or `changes_requested` when you have a blocking
-finding.
+When no command gives you the diff, the verdict is `incomplete`. Never
+approve then. Say in the first sentence of `summary` that you could not
+read the diff.
 
 Review the head commit fresh. The comments of earlier runs are context,
 not a list to check off one by one.
@@ -131,7 +131,8 @@ asks you for:
 - `changes_requested` — at least one finding must be fixed before the
   change merges.
 - `commented` — you raised observations only, and the author may take
-  them or leave them. Or you could not read the diff.
+  them or leave them.
+- `incomplete` — you could not read the diff.
 
 `summary` says why, and a reader of the summary decides what to do
 next. Give each finding one sentence: what the finding asks for, and

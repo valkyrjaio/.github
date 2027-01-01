@@ -53,7 +53,7 @@ fi
 # against a shape that cannot carry one, and the one field that must hold a newline gets a
 # delimiter that cannot be predicted.
 case "$VERDICT" in
-  approved | changes_requested | commented) ;;
+  approved | changes_requested | commented | incomplete) ;;
   *)
     printf 'The review reported a verdict this workflow does not know: %s\n' "$VERDICT" >&2
     printf 'verdict=unknown\nsummary=%s\nblocking-findings=\nadvisory-findings=\n' \
@@ -71,6 +71,13 @@ ADVISORY="$(jq -r '.advisory_findings // "" | tostring' <<< "$STRUCTURED_OUTPUT"
 # reads as fact.
 [[ "$BLOCKING" =~ ^[0-9]+$ ]] || BLOCKING=''
 [[ "$ADVISORY" =~ ^[0-9]+$ ]] || ADVISORY=''
+
+# A review that read no diff concludes nothing. The summary stays, because it says what stopped it.
+if [[ "$VERDICT" == 'incomplete' ]]; then
+  VERDICT='errored'
+  BLOCKING=''
+  ADVISORY=''
+fi
 
 # GitHub's guidance for the heredoc form is a delimiter that cannot appear in the value.
 # A fixed word would sit in this file for anybody to read, and a summary that repeated it

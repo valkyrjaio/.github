@@ -1299,11 +1299,12 @@ Behavior:
   purpose: its real path contains the action's pinned SHA, and naming that SHA
   here would put the action's version in a second place, where a version bump
   would leave the rule matching nothing and grant push again in silence.
-- Reads the change with `gh pr diff`. The review action fetches only the newest
-  commit of the base branch, so `git diff origin/<base>...HEAD` has no merge base
-  when that branch moved after the pull request's branch was cut. A deeper
-  checkout does not help, because the action fetches after it. A review that
-  cannot read the diff does not approve.
+- Gets the instruction to read the change with `gh pr diff`. The review action
+  fetches only the newest commit of the base branch, so
+  `git diff origin/<base>...HEAD` has no merge base when that branch moved after
+  the pull request's branch was cut. A deeper checkout does not help, because the
+  action fetches after it. A reviewer that cannot read the diff reports
+  `incomplete`.
 - Cannot run the test suite, the coverage report, or any other CI tool. The
   prompt tells the reviewer to name a branch it believes no test reaches and to
   mark the finding unverified, rather than state a coverage number it cannot
@@ -1394,6 +1395,10 @@ The reviewer therefore reports a verdict, and the workflow turns it into a state
 | `changes_requested` | `COMMENT`        | fails                     |
 | `errored`           | `COMMENT`        | fails                     |
 | none                | `COMMENT`        | fails                     |
+
+The reviewer never reports `errored`. The workflow sets it when the review step fails, and when the
+reviewer reports `incomplete`, which says that it could not read the diff. An `errored` review
+resolves no thread of an earlier run.
 
 `--json-schema` in `claude_args` is what carries the verdict back. It fills the action's
 `structured_output`, which the workflow reads with `jq`, so nothing parses the reviewer's prose. The

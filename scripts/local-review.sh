@@ -461,6 +461,12 @@ for INDEX in "${!PIDS[@]}"; do
     | "\n== Draw \($draw): \(.verdict), \(.blocking_findings) blocking, "
       + "\(.advisory_findings) advisory\n\n\(.summary)"' "$RESULT"
 
+  # The reviewer read no diff, so the draw concludes nothing.
+  if jq -e '.structured_output.verdict == "incomplete"' "$RESULT" > /dev/null; then
+    STATUS=2
+    continue
+  fi
+
   # Clean means the reviewer approved and counted nothing, so a verdict the counts contradict fails.
   if ! jq -e '.structured_output | .verdict == "approved" and .blocking_findings == 0 and .advisory_findings == 0' \
     "$RESULT" > /dev/null; then
