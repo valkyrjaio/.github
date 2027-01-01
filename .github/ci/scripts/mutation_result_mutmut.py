@@ -30,7 +30,7 @@ def function_of(key):
     return ".".join(name.split("ǁ")[1:]) if "ǁ" in name else name.removeprefix("x_")
 
 
-def line_of(file, function, before):
+def line_of(file, function, before, offset):
     """Finds the changed line in the source, because a diff of mutmut counts from the function."""
     *classes, method = function.split(".")
     lines = (pathlib.Path(os.environ["SOURCE_ROOT"]) / file).read_text().splitlines()
@@ -39,7 +39,10 @@ def line_of(file, function, before):
     for pattern in [rf"\s*class {name}\b" for name in classes] + [rf"\s*(async )?def {method}\b"]:
         line = next((n for n in range(line, len(lines)) if re.match(pattern, lines[n])), line)
 
-    return next((n for n in range(line, len(lines)) if before and lines[n].strip() == before[0]), line) + 1
+    # One function can hold the same line twice, and a decorator moves the count of the diff
+    same = [n for n in range(line, len(lines)) if before and lines[n].strip() == before[0]]
+
+    return min(same, key=lambda n: abs(n - line - offset), default=line) + 1
 
 
 missed = []
@@ -48,12 +51,15 @@ for entry in re.split(r"^# (?=.+: (?:survived|no tests)$)", pathlib.Path("unnoti
     header, old, _, *body = entry.splitlines()
     function = function_of(header.rpartition(": ")[0])
     file = old.removeprefix("--- ")
+    hunk = next(n for n, line in enumerate(body) if line.startswith("@@"))
+    changed = next(n for n, line in enumerate(body) if n > hunk and line[:1] in ("-", "+"))
+    offset = int(re.match(r"@@ -(\d+)", body[hunk])[1]) - 1 + changed - hunk - 1
     before, after = ([line[1:].strip() for line in body if line.startswith(sign)] for sign in "-+")
 
     missed.append(
         {
             "file": file,
-            "line": line_of(file, function, before),
+            "line": line_of(file, function, before, offset),
             "mutator": function,
             "change": f"{' '.join(before)} -> {' '.join(after)}",
         }
