@@ -5,6 +5,7 @@
 # Copyright (c) 2016-present Melech Mizrachi
 #
 # Released under the MIT License. See LICENSE.md for details.
+#
 # ---------------------------------------------------------------------------
 # PHP CI tool run.
 #

@@ -5,6 +5,7 @@
 # Copyright (c) 2016-present Melech Mizrachi
 #
 # Released under the MIT License. See LICENSE.md for details.
+#
 # ---------------------------------------------------------------------------
 # Tests of run-php-ci-tool.sh.
 #
@@ -35,19 +36,21 @@ chmod +x "$work/composer"
 
 # check <name> <exit status of the tool>
 check() {
+  local name="$1"
+  local expected_status="$2"
   local expected=$'ran psalm\na statistic'
   local status=0
   local output
 
-  output="$(PATH="$work:$PATH" FAKE_STATUS="$2" RUN_SCRIPT='psalm' TOOL_OUTPUT="$work/tool.log" "$SCRIPT")" || status=$?
+  output="$(PATH="$work:$PATH" FAKE_STATUS="$expected_status" RUN_SCRIPT='psalm' TOOL_OUTPUT="$work/tool.log" "$SCRIPT")" || status=$?
 
-  if [[ "$status" == "$2" && "$output" == "$expected" && "$(<"$work/tool.log")" == "$expected" ]]; then
-    echo "ok: $1"
+  if [[ "$status" == "$expected_status" && "$output" == "$expected" && "$(<"$work/tool.log")" == "$expected" ]]; then
+    echo "ok: $name"
     return
   fi
 
-  echo "FAILED: $1"
-  printf '  status %q, expected %q\n' "$status" "$2"
+  echo "FAILED: $name"
+  printf '  status %q, expected %q\n' "$status" "$expected_status"
   printf '  output %q, copy %q, expected %q\n' "$output" "$(<"$work/tool.log")" "$expected"
   failures=$((failures + 1))
 }
