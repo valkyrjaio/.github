@@ -36,7 +36,10 @@ def line_of(file, function, before, offset):
     lines = (pathlib.Path(os.environ["SOURCE_ROOT"]) / file).read_text().splitlines()
     line = 0
 
-    for pattern in [rf"\s*class {name}\b" for name in classes] + [rf"\s*(async )?def {method}\b"]:
+    # mutmut changes only the functions of a module and the methods of its classes
+    indent = r"\s+" if classes else ""
+
+    for pattern in [rf"class {name}\b" for name in classes] + [rf"{indent}(async )?def {method}\b"]:
         line = next((n for n in range(line, len(lines)) if re.match(pattern, lines[n])), line)
 
     # The count starts at the first comment or decorator above the function
