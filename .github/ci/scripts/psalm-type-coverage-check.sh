@@ -69,6 +69,7 @@ if [[ "$TOTAL" -gt 0 ]]; then
     exit 1
 fi
 
+# Psalm prints `100` only when no expression lacks a type, and four decimals otherwise.
 if [[ "$SUMMARY" != '100' ]]; then
     printf 'Psalm infers %s%% of the types, but no file in its statistics has a gap.\n' "$SUMMARY" >&2
     exit 1
