@@ -48,7 +48,13 @@ jobs:
   matched:
     name: Check That a Language Ran
     needs: [ php ]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'success') && !contains(needs.*.result, 'failure') }}
+    if: >-
+      ${{
+        !cancelled()
+        && !contains(needs.*.result, 'success')
+        && !contains(needs.*.result, 'failure')
+        && !contains(needs.*.result, 'cancelled')
+      }}
 
     runs-on: ubuntu-latest
 
