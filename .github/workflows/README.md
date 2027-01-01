@@ -1254,8 +1254,8 @@ Behavior:
   commit. Any other repository gets the branch of
   [`valkyrjaio/forseti`](https://github.com/valkyrjaio/forseti) that the pull
   request bases on. A stacked pull request gets its own default branch, and then
-  `master`, whichever holds vectors first. A repository that holds vectors
-  itself is reviewed against its own files. A checkout that fails is a warning: the
+  `master`, whichever holds vectors first. Forseti itself
+  is reviewed against its own files. A checkout that fails is a warning: the
   review runs without the vectors, and the test suite is the check that fails on
   a pin that no repository holds.
 - Uses a sticky comment, so re-runs update one comment instead of accumulating.
