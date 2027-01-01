@@ -25,7 +25,7 @@
 set -e
 
 if [[ "$OUTCOME" != 'success' ]]; then
-  echo 'The check reported a failure. Its output is above, and on the pull request.'
+  echo 'The check reported a failure. Its output is above, and on the pull request or in the job summary.'
 
   exit 1
 fi

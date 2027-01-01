@@ -8,6 +8,9 @@ description: Keeps one comment per marker on a pull request
 # Post and remove are not two modes. The action always removes the comment that carries the marker,
 # and it then posts a new one only when it is given a body. An empty body therefore means "clear
 # it", which is what a check does when it starts passing again.
+#
+# GitHub gives no secret to a `pull_request` run from a fork, so that run cannot comment. The action
+# writes the body to the job summary instead, and it succeeds. A missing key fails every other run.
 
 inputs:
   marker:
@@ -23,10 +26,14 @@ inputs:
     required: false
     default: ''
   app-id:
-    description: 'App ID of the GitHub App that mints the token this action uses'
+    description: >
+      App ID of the GitHub App that mints the token this action uses. Only a pull request from a
+      fork may leave it empty.
     required: true
   private-key:
-    description: 'Private key of the GitHub App that mints the token this action uses'
+    description: >
+      Private key of the GitHub App that mints the token this action uses. Only a pull request from
+      a fork may leave it empty.
     required: true
   pr-number:
     description: 'Pull request to comment on. Leave empty to use the one the event carries.'
@@ -37,14 +44,29 @@ runs:
   using: composite
 
   steps:
+    - name: Decide whether the run can comment
+      id: decide
+      shell: bash
+      env:
+        HAS_APP_KEY: ${{ inputs.app-id != '' && inputs.private-key != '' }}
+        EVENT_NAME: ${{ github.event_name }}
+        HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        GH_REPO: ${{ github.repository }}
+        MARKER: ${{ inputs.marker }}
+        BODY: ${{ inputs.body }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: '"$ACTION_PATH/../../ci/scripts/decide-pull-request-comment.sh"'
+
     - name: Generate a token
       id: generate-token
+      if: steps.decide.outputs.can-comment == 'true'
       uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
       with:
         app-id: ${{ inputs.app-id }}
         private-key: ${{ inputs.private-key }}
 
     - name: Keep one comment for the marker
+      if: steps.decide.outputs.can-comment == 'true'
       shell: bash
       env:
         GH_TOKEN: ${{ steps.generate-token.outputs.token }}
