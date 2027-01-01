@@ -38,6 +38,12 @@ on:
           use the tool's own check script.
         type: string
         default: ''
+      require-type-coverage:
+        description: >
+          Whether the job fails when Psalm infers no type for an expression. It applies to Psalm only,
+          and `run-script` must name a script that runs Psalm with `--stats`.
+        type: boolean
+        default: false
       extensions:
         description: 'PHP extensions to install'
         type: string
@@ -160,7 +166,10 @@ jobs:
         env:
           RUN_SCRIPT: ${{ steps.tool.outputs.run-script }}
           PSALM_ALLOW_XDEBUG: ${{ inputs.tool == 'psalm' && '1' || '' }}
-        run: composer "$RUN_SCRIPT"
+          TOOL_OUTPUT: ${{ runner.temp }}/ci-tool.log
+        # `shell: bash` sets `pipefail`, so the step keeps the exit status of the tool.
+        shell: bash
+        run: composer "$RUN_SCRIPT" 2>&1 | tee "$TOOL_OUTPUT"
 
       # The gate is the tool run step's own outcome, never `failure()`. `failure()` is true for any
       # failed step, so a broken checkout, a failed dependency install, or a failed token mint
@@ -183,3 +192,35 @@ jobs:
           body: ${{ steps.run.outcome == 'failure' && steps.tool.outputs.comment || '' }}
           app-id: ${{ secrets.VALKYRJA_GHA_APP_ID }}
           private-key: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
+
+      - name: Check the type coverage
+        id: type-coverage
+        if: inputs.tool == 'psalm' && inputs.require-type-coverage && steps.changes.outputs.files == 'true'
+        continue-on-error: true
+        uses: ./dot-github/.github/actions/run-script
+        with:
+          script: psalm-type-coverage-check.sh
+          expected-ref: ${{ job.workflow_sha }}
+          env: |
+            PSALM_OUTPUT=${{ runner.temp }}/ci-tool.log
+
+      # The script writes its own remediation text, so the report is posted as it stands.
+      - name: Report the type coverage on the pull request
+        if: ${{ !cancelled() && inputs.tool == 'psalm' && inputs.require-type-coverage && steps.changes.outputs.files == 'true' && github.event.pull_request.number && inputs.post-pr-comment }}
+        uses: ./dot-github/.github/actions/post-comment
+        with:
+          marker: psalm-type-coverage-check
+          body: ${{ steps.type-coverage.outcome == 'failure' && steps.type-coverage.outputs.report-markdown || '' }}
+          app-id: ${{ secrets.VALKYRJA_GHA_APP_ID }}
+          private-key: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
+
+      # A skipped check has an empty outcome, and an empty outcome is not a failure.
+      - name: Fail when an expression has no type
+        if: ${{ !cancelled() }}
+        env:
+          OUTCOME: ${{ steps.type-coverage.outcome }}
+        run: |
+          if [[ "$OUTCOME" == 'failure' ]]; then
+            echo 'The type coverage check failed. The report is above, and on the pull request or in the job summary.'
+            exit 1
+          fi

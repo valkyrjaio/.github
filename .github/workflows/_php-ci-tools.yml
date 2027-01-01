@@ -30,6 +30,12 @@ on:
         description: 'Composer script Psalm runs (e.g. psalm-shepherd-with-stats)'
         type: string
         default: 'psalm'
+      psalm-require-type-coverage:
+        description: >
+          Whether the Psalm job fails when Psalm infers no type for an expression. `psalm-run-script`
+          must then name a script that runs Psalm with `--stats`.
+        type: boolean
+        default: false
       php-versions:
         description: 'JSON array of PHP versions PHPUnit runs against'
         type: string
@@ -137,6 +143,7 @@ jobs:
       composer-options: ${{ inputs.composer-options }}
       additional-directory: ${{ inputs.additional-directory }}
       run-script: ${{ inputs.psalm-run-script }}
+      require-type-coverage: ${{ inputs.psalm-require-type-coverage }}
       source-paths: ${{ inputs.source-paths }}
       post-pr-comment: ${{ inputs.post-pr-comment }}
     secrets:

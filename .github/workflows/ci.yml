@@ -78,3 +78,6 @@ jobs:
 
       - name: Test the outdated PHP dependency check
         run: .github/ci/tests/check-outdated-php-dependencies.sh
+
+      - name: Test the Psalm type coverage check
+        run: .github/ci/tests/psalm-type-coverage-check.sh
