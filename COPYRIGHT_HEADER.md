@@ -112,10 +112,9 @@ Valkyrja-native projects.
 `Valkyrja {Thingy}`
 
 `{Thingy}` is title-cased, preserving the tool's official capitalization
-where applicable (`OpenSwoole`, `FrankenPHP`, `RoadRunner`, etc.). This
-pattern applies to worker integrations, Docker support, benchmarking, and
-any other Valkyrja-specific code that integrates with an external tool or
-runtime.
+where applicable, such as `Docker`. This pattern applies to Docker support,
+benchmarking, and any other Valkyrja-specific repository that integrates with
+an external tool.
 
 **5. CI tool (`ci-{tool}-{lang}`)** → `Valkyrja {Tool}`
 
@@ -155,7 +154,7 @@ Three conceptual modes govern when to include `Valkyrja` in a package
 identifier:
 
 - **Valkyrja-native** → prefixed with `Valkyrja` (framework, starter
-  application, worker integrations, docker, benchmarking, CI tool
+  application, docker, benchmarking, CI tool
   packages, language-agnostic infrastructure, operational infrastructure)
 - **Standalone application** → no prefix (Sindri)
 - **Reusable template** → no prefix (project templates)
