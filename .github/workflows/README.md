@@ -1767,6 +1767,7 @@ reusable workflows (leading `_`) are `workflow_call` only.
 | `_python-bandit.yml`          | Python security scan (Bandit)                                      |
 | `_python-import-linter.yml`   | Python import contracts (import-linter)                            |
 | `_python-pytest.yml`          | Python tests (pytest)                                              |
+| `_python-mutmut.yml`          | Python mutation tests (mutmut) on `master`, reported in one issue  |
 | `_ts-eslint.yml`              | TypeScript lint (ESLint)                                           |
 | `_ts-prettier.yml`            | TypeScript formatting (Prettier)                                   |
 | `_ts-typescript.yml`          | TypeScript type checking (`tsc`)                                   |
