@@ -114,9 +114,8 @@ function?**
   (4a). Examples: the Valkyrja framework, the Sindri build tool — each is
   complete on its own, even though they interoperate.
 - A repo that requires a base project to function is a **project component**
-  (4b). Examples: worker runtime integrations, starter templates, benchmarking
-  harnesses, Docker configs — none of these have meaning without their parent
-  project.
+  (4b). Examples: starter templates, benchmarking harnesses, Docker configs —
+  none of these have meaning without their parent project.
 
 The `{project}-` prefix on 4b repos names the parent they depend on.
 
@@ -154,8 +153,8 @@ component cannot function on its own — it requires the named parent project
 - `valkyrja-benchmarking-php` — benchmarking harness for Valkyrja
 
 **Rule:** The `{component}` name is either the third-party thing being
-integrated (Docker) or the role the component plays (benchmarking). Describe the specifics in the repo's description, not its
-name.
+integrated (Docker) or the role the component plays (benchmarking). Describe
+the specifics in the repo's description, not its name.
 
 A worker runtime, such as OpenSwoole or Netty, gets no repo of its own. The
 framework repo of the language holds its integration.

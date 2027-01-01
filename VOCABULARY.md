@@ -213,8 +213,8 @@ repo to function. Examples: the framework itself, Sindri. See
 
 ### Project component (repo sense)
 
-A repo that requires a base project to function. Examples: worker runtime
-integrations, starter templates, benchmarking harnesses, Docker configs.
+A repo that requires a base project to function. Examples: starter templates,
+benchmarking harnesses, Docker configs.
 See `REPOSITORY_NAMING.md` Category 4b.
 
 **Note on overloading:** "component" is used in two senses in Valkyrja.
