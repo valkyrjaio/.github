@@ -110,6 +110,8 @@ def main():
     if len(body) > BODY_LIMIT:
         # Only a rerun reads the earlier results, so they are the part to leave out.
         body = render({}, after, new, unfinished)
+    if len(body) > BODY_LIMIT:
+        sys.exit(f"The issue needs {len(body)} characters, and GitHub accepts {BODY_LIMIT}. Keep the state elsewhere.")
     body_path.write_text(body)
     # The first run has nothing to compare with.
     comment_path.write_text(render_comment(worse, stopped) if before else "")
