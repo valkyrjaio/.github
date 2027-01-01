@@ -810,7 +810,7 @@ shape. `derive-path-filters.sh` writes the spec that
 gates the expensive steps of a job. Every workflow with a path filter carries that step.
 `compute-release-version.sh` writes the version that a release publishes.
 
-The steps that run `run-go-ci-tool-targets.sh`, `run-python-ci-tool-tasks.sh`,
+The steps that run `run-go-ci-tool-targets.sh`, `run-php-ci-tool.sh`, `run-python-ci-tool-tasks.sh`,
 `verify-go-module-builds.sh`, and `trigger-php-dependency-updates.sh` take the direct form on the
 first preference alone, and no constraint reaches them. A person reads the output while the script
 runs, and the action would hold that output back until the script finished. Each step gives up the
