@@ -1413,7 +1413,8 @@ Two jobs report, and they answer different questions. `Claude Review / Claude Re
 the review ran, so a broken runner is red there. `Claude Review / Verdict` says what the review
 concluded. Keeping them apart is what lets a person trust a red check: it means a finding, not an
 outage. Two cases differ: `Verdict` alone is red, with no finding, when the reviewer could not read
-the diff, and when it reported no usable verdict. `fail-on-blocking` turns the second one off, and leaves the review state as the only signal.
+the diff, and when it reported no usable verdict. `fail-on-blocking: false` lets `Verdict` pass on a
+blocking finding, and leaves the review state as the only signal. The two cases above still fail it.
 
 `blocking-verdict` submits a `changes_requested` verdict as `REQUEST_CHANGES` rather than `COMMENT`.
 It is off.
