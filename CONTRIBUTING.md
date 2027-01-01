@@ -23,6 +23,10 @@ These documents govern how Valkyrja is organized and described:
 
 Contributors should skim both before their first PR.
 
+Before you start a change, find it in [Read before you start][reading table url]
+in the `architecture` repository. That table names the documents to read for each
+kind of work.
+
 ## Submitting Code Changes
 
 If you have a feature, bug fix, documentation update, or any other type of code
@@ -367,6 +371,7 @@ If you need help contributing code, open an [issue][issues url] with a title
 like `[Help] Title for what you need help with`.
 
 [issues url]: https://github.com/valkyrjaio/valkyrja-php/issues
+[reading table url]: https://github.com/valkyrjaio/architecture/blob/master/README.md#read-before-you-start
 [commit convention url]: https://github.com/valkyrjaio/architecture/blob/26.x/convention/COMMIT_CONVENTION.md
 [versioning url]: https://github.com/valkyrjaio/architecture/blob/26.x/convention/VERSIONING.md
 [version support url]: https://github.com/valkyrjaio/architecture/blob/26.x/convention/VERSION_SUPPORT.md
