@@ -133,7 +133,7 @@ def render(before, after, new, unfinished):
         "",
         "An unclear change caused a timeout or a fatal error. It is not a gap by itself.",
         "",
-        "The full list, with the diff of each change, is in the files of the run.",
+        "The full list, with each change, is in the files of the run.",
         "",
         f"<!-- mutation-state: {json.dumps(state, separators=(',', ':'))} -->",
         "",
