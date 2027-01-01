@@ -1249,6 +1249,15 @@ Behavior:
   repository creates its own. The ref then falls back to the default branch of
   the repository under review, and to the default branch of the architecture
   repository after that. The `architecture-ref` input names a ref instead.
+- Gives the reviewer the test vectors the same way. A repository with a
+  `parity.json` gets the commit it pins, because its tests run against that
+  commit. Any other repository gets the branch of
+  [`valkyrjaio/forseti`](https://github.com/valkyrjaio/forseti) that the pull
+  request bases on. A stacked pull request gets its own default branch, and then
+  `master`, whichever holds vectors first. A repository that holds vectors
+  itself is reviewed against its own files. A checkout that fails is a warning: the
+  review runs without the vectors, and the test suite is the check that fails on
+  a pin that no repository holds.
 - Uses a sticky comment, so re-runs update one comment instead of accumulating.
 - Gives the reviewer read-only tools with `--allowedTools`. It reads files,
   greps, runs `git diff` / `git log` / `gh pr diff` / `gh pr view`, reads both
@@ -1281,7 +1290,8 @@ judge a change by the same instructions.
 on your machine before the push. The script reads the prompt from
 `.github/ci/claude-review/prompt.md`. The script reads the model, the verdict
 schema, the tool lists and the guides paragraph from this workflow. The script
-leaves out the tools that reach a pull request.
+leaves out the tools that reach a pull request. It gets the test vectors with
+the script the bot uses, in a temporary directory that it removes at the end.
 
 Each draw is one run of `claude`, with no memory of an earlier draw. The script
 runs `claude` in `--safe-mode`, with no auto-memory and no user settings.
