@@ -343,6 +343,13 @@ fix.
 | Breaking change | `master` — unless it's a bug fix, in which case please open an issue to discuss first    |
 | Documentation   | The same branch as a bug fix for a correction, otherwise `master`                        |
 
+[`VERSION_SUPPORT.md`][version support url] says which version lines each port
+supports. A repository that is not a port uses the version lines that at least one
+port supports.
+
+Open one pull request for a bug fix. After the merge, a workflow copies the fix to
+every higher supported branch and to `master`.
+
 The `.github` repository and the `ci-*` repositories are the exceptions. The latest
 `??.x` branch of `.github` takes every change. A bug fix in a `ci-*` repository
 targets the lowest affected `??.x` branch that a repository still pins.
@@ -361,6 +368,7 @@ like `[Help] Title for what you need help with`.
 [issues url]: https://github.com/valkyrjaio/valkyrja-php/issues
 [commit convention url]: https://github.com/valkyrjaio/architecture/blob/26.x/convention/COMMIT_CONVENTION.md
 [versioning url]: https://github.com/valkyrjaio/architecture/blob/26.x/convention/VERSIONING.md
+[version support url]: https://github.com/valkyrjaio/architecture/blob/26.x/convention/VERSION_SUPPORT.md
 [testing methodology url]: https://github.com/valkyrjaio/architecture/blob/26.x/convention/TESTING_METHODOLOGY.md
 [pull requests url]: https://github.com/valkyrjaio/architecture/blob/master/convention/PULL_REQUESTS.md
 [pr description url]: https://github.com/valkyrjaio/architecture/blob/26.x/convention/PR_DESCRIPTION.md
