@@ -1,0 +1,76 @@
+name: Setup PHP
+description: Installs PHP with its extensions, and keeps the built OpenSwoole extension in a cache
+
+# A building block for the workflows in this repository, not something a repository calls directly.
+#
+# PECL ships OpenSwoole as source, and the build takes more than a minute. `shivammathur/setup-php`
+# enables an extension that is in PHP's extension directory already, and it builds one that is not
+# there or that does not load. So a missing cache costs the time of the build and nothing else.
+#
+# The save runs right after the build, and not at the end of the job. No code of the caller ran by
+# then, so that code cannot change the file that later runs load.
+
+inputs:
+  php-version:
+    description: 'PHP version to install'
+    required: true
+  extensions:
+    description: 'PHP extensions to install, separated by commas'
+    required: true
+  ini-values:
+    description: 'Values to add to php.ini, separated by commas'
+    required: false
+    default: ''
+
+runs:
+  using: composite
+
+  steps:
+    - name: Resolve the cache of the built extension
+      id: cache
+      shell: bash
+      env:
+        PHP_VERSION: ${{ inputs.php-version }}
+        EXTENSIONS: ${{ inputs.extensions }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: '"$ACTION_PATH/../../ci/scripts/resolve-php-extension-cache.sh"'
+
+    - name: Restore the built extension
+      id: restore
+      if: steps.cache.outputs.key != ''
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.cache.outputs.path }}
+        key: ${{ steps.cache.outputs.key }}
+
+    - name: Put the built extension where PHP loads it
+      if: steps.restore.outputs.cache-hit == 'true'
+      shell: bash
+      env:
+        CACHE_PATH: ${{ steps.cache.outputs.path }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: '"$ACTION_PATH/../../ci/scripts/install-cached-php-extension.sh"'
+
+    - name: Install PHP
+      uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2.37.2
+      with:
+        php-version: ${{ inputs.php-version }}
+        extensions: ${{ inputs.extensions }}
+        ini-values: ${{ inputs.ini-values }}
+
+    - name: Collect the built extension
+      id: collect
+      if: steps.cache.outputs.key != '' && steps.restore.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        CACHE_PATH: ${{ steps.cache.outputs.path }}
+        VERSION: ${{ steps.cache.outputs.version }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: '"$ACTION_PATH/../../ci/scripts/collect-built-php-extension.sh"'
+
+    - name: Save the built extension
+      if: steps.collect.outputs.collected == 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.cache.outputs.path }}
+        key: ${{ steps.cache.outputs.key }}
