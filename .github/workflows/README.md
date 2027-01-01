@@ -845,6 +845,7 @@ name however the work inside it is arranged.
 | `.github/actions/post-comment`           | Keeps one comment per marker on a pull request                       |
 | `.github/actions/post-review-verdict`    | Submits one review that carries the verdict of a Claude review       |
 | `.github/actions/resolve-review-threads` | Resolves the review threads an earlier automated review left behind  |
+| `.github/actions/setup-php`              | Installs PHP, and keeps the built OpenSwoole extension in a cache    |
 
 An action cannot fetch the files it is itself made of, so a workflow checks this repository out
 before it uses one:
@@ -882,6 +883,34 @@ compares it against the commit it was checked out at, so an empty or wrong value
 Warning: mark the step that runs a check `continue-on-error: true`, and end the job with a step that
 fails on the outcome. Without it a failing script ends the job before the comment is posted, and the
 report never reaches the pull request.
+
+### The cache of the OpenSwoole extension
+
+PECL ships OpenSwoole as source, and the build takes more than a minute in each job. The `setup-php`
+action builds the extension once and reads it from a cache after that. A caller changes nothing: the
+action uses the cache when `extensions` holds `openswoole`.
+
+The key holds the version of the extension, the version of PHP, and the version of the runner image.
+A new version of any of them builds again. The action takes the version of the extension from PECL,
+so a new release reaches every job on its next run.
+
+A job builds the extension as before in each of these cases:
+
+- The cache holds no entry for the key.
+- PECL does not name the newest version.
+- The runner names no image.
+- The caller pins a version, such as `openswoole-26.2.0`.
+- The cached file does not load.
+
+GitHub scopes a cache to the branch that wrote it. A run reads the caches of its own branch, of the
+base branch of its pull request, and of the default branch. A pull request writes under its own merge
+ref, and only a re-run of that pull request reads it. So a file that a fork wrote never reaches a
+push, a release, or another pull request. The
+[GitHub documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache)
+holds the full rule.
+
+Warning: save the cache right after the build, and not at the end of the job. The code of the caller
+runs in between, and it can change the file.
 
 ### A pull request from a fork
 
@@ -1549,9 +1578,9 @@ platform requirement), embed them directly in the `command` string:
 
 ```yaml
 dependencies: |
-  [
-    {"name": "Root", "command": "update --ignore-platform-req=ext-openswoole", "directory": "."}
-  ]
+    [
+      {"name": "Root", "command": "update --ignore-platform-req=ext-openswoole", "directory": "."}
+    ]
 ```
 
 ---
