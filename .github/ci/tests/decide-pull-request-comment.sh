@@ -22,7 +22,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPT="$SCRIPT_DIR/../scripts/decide-pull-request-comment.sh"
 REPO='valkyrjaio/.github'
 FORK='contributor/.github'
-REPORT=$'Two files failed:\n\n```\na.md\n```'
+REPORT=$'Coverage is 99%s of 100%:\n\n```\na\\nb.md\n```'
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -45,6 +45,9 @@ check() {
   output="$(<"$work/output")"
   summary="$(<"$work/summary")"
 
+  # The substitution strips newlines, so a summary of blank lines would read as an empty one.
+  [[ -z "$summary" && -s "$work/summary" ]] && summary='(blank lines)'
+
   if [[ "$status" == "$6" && "$output" == "$7" && "$summary" == "$8" ]]; then
     echo "ok: $name"
     return
@@ -60,6 +63,7 @@ check() {
 
 check 'fork without a key, failed check' false pull_request "$FORK" "$REPORT" 0 'can-comment=false' "$REPORT"
 check 'fork without a key, passed check' false pull_request "$FORK" '' 0 'can-comment=false' ''
+check 'deleted fork without a key' false pull_request '' "$REPORT" 0 'can-comment=false' "$REPORT"
 check 'fork with a key' true pull_request "$FORK" "$REPORT" 0 'can-comment=true' ''
 check 'own pull request without a key' false pull_request "$REPO" "$REPORT" 1 '' ''
 check 'own pull request with a key' true pull_request "$REPO" "$REPORT" 0 'can-comment=true' ''

@@ -33,8 +33,8 @@ if [[ "$HAS_APP_KEY" == 'true' ]]; then
   exit 0
 fi
 
-# An empty HEAD_REPO is an event with no pull request, so it is not a fork.
-if [[ "$EVENT_NAME" != 'pull_request' || -z "$HEAD_REPO" || "$HEAD_REPO" == "$GH_REPO" ]]; then
+# HEAD_REPO is empty when the fork was deleted, so an empty value still means a fork.
+if [[ "$EVENT_NAME" != 'pull_request' || "$HEAD_REPO" == "$GH_REPO" ]]; then
   echo "The app ID or the private key is missing, so the $MARKER comment cannot be updated." >&2
   echo 'Only a pull request from a fork runs without them. Check the secrets that the caller passes.' >&2
   exit 1
