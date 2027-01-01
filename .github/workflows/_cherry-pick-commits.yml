@@ -14,8 +14,8 @@ on:
       pull-request:
         description: >
           Number of a merged pull request. Its merge commit goes to every supported version
-          branch above its base and to master, and a conflict opens a pull request. Replaces
-          `destination` and `hash`.
+          branch above its base and to master. A conflict, or a pick whose CI fails, opens a pull
+          request. Replaces `destination` and `hash`.
         type: string
         default: ''
       valid-branch-pattern:
@@ -35,6 +35,10 @@ jobs:
     name: Cherry Pick ${{ inputs.pull-request && format('#{0} Forward', inputs.pull-request) || format('{0} to {1}', inputs.hash, inputs.destination) }}
 
     runs-on: ubuntu-latest
+
+    # The script waits up to 45 minutes for CI. The app token lives for one hour, and the last step
+    # still needs it after the limit.
+    timeout-minutes: 55
 
     permissions:
       contents: write
@@ -81,8 +85,9 @@ jobs:
         run: dot-github/.github/ci/scripts/configure-bot-git-identity.sh
 
       # The token is the app's, not `GITHUB_TOKEN`, so a push and a conflict pull request each
-      # start the CI of the branch they reach.
+      # start the CI of the branch they reach. The script waits for that CI on a test branch.
       - name: Cherry-pick
+        id: cherry-pick
         env:
           GH_TOKEN: ${{ steps.generate-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
@@ -92,3 +97,12 @@ jobs:
           VALID_BRANCH_PATTERN: ${{ inputs.valid-branch-pattern }}
           SUPPORTED_VERSIONS: ${{ vars.SUPPORTED_VERSIONS }}
         run: dot-github/.github/ci/scripts/cherry-pick-commits.sh
+
+      # `always()` covers a failed run, a cancelled run, and a run that the job limit ends.
+      - name: Delete the test branches
+        if: always() && steps.cherry-pick.outcome != 'skipped'
+        env:
+          PR_NUMBER: ${{ inputs.pull-request }}
+          HASH: ${{ inputs.hash }}
+          DESTINATION: ${{ inputs.destination }}
+        run: dot-github/.github/ci/scripts/cherry-pick-commits.sh --delete-test-branches
