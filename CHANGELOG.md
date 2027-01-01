@@ -1,6 +1,13 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.32.0...26.x)
+## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.32.1...26.x)
+
+## [v26.32.1](https://github.com/valkyrjaio/.github/compare/v26.32.0...v26.32.1) - 2027-01-01
+
+* [Process] docs: Link to the table of documents to read before a change by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/436
+* [CopyrightHeader] docs: Add the identifiers of the other Forseti harnesses by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/437
+* [Infection] fix: Turn the JIT off where Xdebug measures the coverage by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/438
+* [Workflow] perf: Keep the built OpenSwoole extension in a cache by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/439
 
 ## [v26.32.0](https://github.com/valkyrjaio/.github/compare/v26.31.0...v26.32.0) - 2027-01-01
 
