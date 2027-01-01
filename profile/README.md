@@ -4,7 +4,9 @@
 
 # Valkyrja
 
-[Valkyrja][valkyrja url] is a framework for web and console applications.
+[Valkyrja][valkyrja url] is a framework for multi-protocol applications: HTTP,
+CLI, gRPC, and queues. It is complete in PHP, and the Java, Go, Python, and
+TypeScript ports are in progress.
 
 Valkyrja (pronounced "Valk-ear-ya") is the Old Norse spelling for Valkyrie,
 a mythical creature that guides warriors to a better place. In the same
