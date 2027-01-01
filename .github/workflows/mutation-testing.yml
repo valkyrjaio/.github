@@ -43,3 +43,19 @@ jobs:
     secrets:
       VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
       VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
+
+  # A schedule line that no job names would skip every job, and the run would look successful.
+  matched:
+    name: Check That a Language Ran
+    needs: [ php ]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'success') && !contains(needs.*.result, 'failure') }}
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Report the schedule line that has no job
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          echo "No job names the schedule line $SCHEDULE."
+          exit 1
