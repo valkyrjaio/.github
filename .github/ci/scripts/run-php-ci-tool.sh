@@ -21,12 +21,14 @@
 #         .github/ci/scripts/run-php-ci-tool.sh
 # ---------------------------------------------------------------------------
 
-# A bare `run:` step invokes this script, so it sets `set -e`. `pipefail` is an
-# addition: without it, the script ends with the status of `tee`, and a tool
-# that fails passes.
-set -eo pipefail
+# A bare `run:` step invokes this script, so it sets `set -e`.
+# `.github/workflows/README.md` holds the rule for each family, under Scripts.
+set -e
 
 : "${RUN_SCRIPT:?RUN_SCRIPT is required}"
 : "${TOOL_OUTPUT:?TOOL_OUTPUT is required}"
 
 composer "$RUN_SCRIPT" 2>&1 | tee "$TOOL_OUTPUT"
+
+# The pipeline ends with the status of `tee`, so the status of the tool is read from its place.
+exit "${PIPESTATUS[0]}"
