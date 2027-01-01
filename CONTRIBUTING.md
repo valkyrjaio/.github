@@ -359,8 +359,8 @@ If you need help contributing code, open an [issue][issues url] with a title
 like `[Help] Title for what you need help with`.
 
 [issues url]: https://github.com/valkyrjaio/valkyrja-php/issues
-[commit convention url]: https://github.com/valkyrjaio/architecture/blob/26.x/COMMIT_CONVENTION.md
-[versioning url]: https://github.com/valkyrjaio/architecture/blob/26.x/VERSIONING.md
-[testing methodology url]: https://github.com/valkyrjaio/architecture/blob/26.x/TESTING_METHODOLOGY.md
+[commit convention url]: https://github.com/valkyrjaio/architecture/blob/26.x/convention/COMMIT_CONVENTION.md
+[versioning url]: https://github.com/valkyrjaio/architecture/blob/26.x/convention/VERSIONING.md
+[testing methodology url]: https://github.com/valkyrjaio/architecture/blob/26.x/convention/TESTING_METHODOLOGY.md
 [pull requests url]: https://github.com/valkyrjaio/architecture/blob/master/convention/PULL_REQUESTS.md
-[pr description url]: https://github.com/valkyrjaio/architecture/blob/26.x/PR_DESCRIPTION.md
+[pr description url]: https://github.com/valkyrjaio/architecture/blob/26.x/convention/PR_DESCRIPTION.md
