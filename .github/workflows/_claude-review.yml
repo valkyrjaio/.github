@@ -273,7 +273,7 @@ jobs:
       # Warning: the shell below stays in this block, and a script must not replace it. A script
       # needs a checkout of the CI scripts, and this job makes no network call of its own. A
       # checkout here would let a failed fetch make this check red on a review that approved.
-      # `README.md` promises a reader that a red `Verdict` means a finding and not an outage.
+      # `README.md` promises a reader that an outage never makes `Verdict` alone red.
       - name: Report what the review concluded
         env:
           VERDICT: ${{ needs.claude-review.outputs.verdict }}
