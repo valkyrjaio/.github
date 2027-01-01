@@ -1448,8 +1448,9 @@ comment predates the stamp. Two threads are left alone by that rule:
   that finding to its thread, so the finding is not lost.
 - A thread from this run, because the stamp predates it.
 
-Warning: a run that did not complete resolves nothing. It has not replaced the findings of the run
-before it, so retiring those threads would drop them and put nothing in their place.
+Warning: a run that did not complete, or that reports no usable verdict, resolves nothing. It has not
+replaced the findings of the run before it, so retiring those threads would drop them and put
+nothing in their place.
 
 ### Adding to a consumer repo
 
