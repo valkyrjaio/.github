@@ -400,6 +400,10 @@ package is not resolvable yet, so nothing may release against it.
 - Computed version must match expected semver structure for the bump type
   (`yearly` → `X.0.0`, `feature` → `X.Y.0`). `auto` is exempt because it has
   already resolved to `feature` or `patch` by then.
+- The major version must not be lower than the one in `VERSION.md` of the branch.
+  A `ci-forseti-*` repository starts at version 27, and it has a `26.x` branch
+  from its template, so a release from that branch stops here. A branch with no
+  `VERSION.md` passes.
 - Tag must not already exist.
 - For stable releases, major version must match `SUPPORTED_VERSIONS`.
 
