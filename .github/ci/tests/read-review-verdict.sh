@@ -42,6 +42,10 @@ parse_outputs() {
         value+="$line"$'\n'
       done
 
+      # GitHub rejects a file with a block that never closes.
+      [[ "$line" == "$delimiter" ]] || printf 'unclosed block: %s\n' "$key"
+
+      printf '%s\n' "$delimiter" >> "$work/delimiters"
       printf '%s=%q\n' "$key" "${value%$'\n'}"
     else
       printf '%s=%q\n' "${line%%=*}" "${line#*=}"
@@ -96,6 +100,14 @@ check 'failed review' failure "$(review approved 0 0 'Sound.')" errored '' '' \
 check 'no structured output' success '' unknown '' '' 'The review finished, and it reported no verdict.'
 check 'unknown verdict' success "$(review merged 0 0 'Sound.')" unknown '' '' \
   'The review finished, and it reported a verdict this workflow does not know.'
+
+# A delimiter that repeats can be predicted, and a summary that holds it forges an output.
+if [[ -n "$(sort "$work/delimiters" | uniq -d)" ]]; then
+  echo 'FAILED: each run has its own delimiter'
+  failures=$((failures + 1))
+else
+  echo 'ok: each run has its own delimiter'
+fi
 
 if [[ "$failures" -gt 0 ]]; then
   echo "$failures cases failed."
