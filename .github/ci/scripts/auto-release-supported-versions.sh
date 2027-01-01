@@ -13,7 +13,8 @@
 # dependency refresh or a release — to one cohort of repositories, on every
 # `??.x` branch whose major matches SUPPORTED_VERSIONS. A dependency refresh also
 # runs on `master`. A release never does, because a release is never cut from
-# `master`.
+# `master`. `releases_from` names the version branches that a release slot
+# leaves out.
 #
 # The release slots carry the day's plan, and a release refreshes its own
 # dependencies as its first step. No slot refreshes them beforehand, and no
@@ -287,6 +288,14 @@ wait_for_dispatch() {
   if [[ -n "$run_id" ]]; then echo "timeout"; else echo "missing"; fi
 }
 
+# A harness package starts at version 27, so its `26.x` branch never releases.
+releases_from() {
+  case "$1 $2" in
+    "ci-forseti-"*" 26.x") return 1 ;;
+    *) return 0 ;;
+  esac
+}
+
 action_branches_for() {
   local repo="$1" action="$2" all b major out=""
 
@@ -303,6 +312,10 @@ action_branches_for() {
   fi
 
   while IFS= read -r b; do
+    if [[ "$action" == "release" ]] && ! releases_from "$repo" "$b"; then
+      continue
+    fi
+
     if [[ "$b" =~ ^([0-9]+)\.x$ ]]; then
       major="${BASH_REMATCH[1]}"
       if [[ "$major" =~ $SUPPORTED_VERSIONS ]]; then
@@ -394,7 +407,7 @@ while IFS= read -r REPO_NAME; do
   fi
 
   if [[ -z "$(printf '%s' "$BRANCHES" | tr -d '[:space:]')" ]]; then
-    echo "$ORG/$REPO_NAME: no supported version branch, skipping."
+    echo "$ORG/$REPO_NAME: no branch for this action, skipping."
     SKIPPED_NO_BRANCH=$((SKIPPED_NO_BRANCH + 1))
     continue
   fi
@@ -553,7 +566,7 @@ fi
   echo "| Skipped (other cohort) | $SKIPPED_OTHER_COHORT |"
   echo "| Skipped (no $ACTION_WORKFLOW on the default branch) | $SKIPPED_NO_WORKFLOW |"
   echo "| Skipped (branch carries no $ACTION_WORKFLOW) | $SKIPPED_NO_BRANCH_WORKFLOW |"
-  echo "| Skipped (no supported version branch) | $SKIPPED_NO_BRANCH |"
+  echo "| Skipped (no branch for this action) | $SKIPPED_NO_BRANCH |"
 
   if [[ -n "$RESULTS" ]]; then
     echo

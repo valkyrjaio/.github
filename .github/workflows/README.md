@@ -241,6 +241,10 @@ sweep dispatched every repository at once in `gh repo list` order, so `sindri`
 released before or after `valkyrja` by chance. When it lost the toss it either
 shipped against a stale framework or failed its outdated-dependency gate.
 
+A release slot never dispatches to the `26.x` branch of a test vector harness,
+`ci-forseti-{lang}`, because a harness package starts at version 27. A dependency
+slot dispatches to that branch.
+
 A release slot **never dispatches to `master`.** A release must never be cut from `master`,
 because that is where the next year is prepared, and `rc` is the only release type that comes from
 there. A dependency slot dispatches to `master` as well as to each supported version branch, so
