@@ -1722,6 +1722,7 @@ run uses the first 12 characters of the hash in place of the number.
 | Passes                                | Pushes the tested commit to the destination                               |
 | Passes, but the destination moved     | Picks again on the new tip, and tests the new pick                        |
 | Fails, or is cancelled                | Opens a pull request, and its comment names the jobs that failed          |
+| Does not start within 5 minutes       | Opens a pull request, and its comment says that no CI run started         |
 | Does not finish within 45 minutes     | Opens a pull request, and its comment says that the time ran out          |
 | Skips every job on a push             | Pushes the pick to the destination, and the result says it was not tested |
 | Does not run on `cherry-pick-test/**` | Pushes the pick to the destination, and the result says it was not tested |
@@ -1749,19 +1750,19 @@ request.
 Warning: use `cherry-pick-test/**`, and not `cherry-pick/**`. A conflict pull request uses a
 `cherry-pick/` branch, so each push to it would run the CI twice.
 
-A pick that conflicts runs no test. It opens a pull request against the destination. Its branch is
-`cherry-pick/<number>-to-<destination>`, and its one commit holds the conflict markers. The pull
-request carries the `cherry-pick-conflict` label, and the workflow assigns it to the author of the
-merged pull request. The squash merge copies the description into the commit body, so the
-description holds only the `cherry picked from` line and a `Co-authored-by` trailer for that author.
+A pick that conflicts runs no test. A manual run then fails. A merge run opens a pull request
+against the destination. Its branch is `cherry-pick/<number>-to-<destination>`, and its one commit
+holds the conflict markers. The pull request carries the `cherry-pick-conflict` label, and the
+workflow assigns it to the author of the merged pull request. The squash merge copies the
+description into the commit body, so the description holds only three lines: one that names the
+merged pull request, the `cherry picked from` line, and a `Co-authored-by` trailer for that author.
 A comment on the pull request lists the conflicted paths. When an earlier run made the branch,
 the comment lists no paths, so compare the branch with the merged pull request. Resolve the
 markers on that branch, then merge it.
 
-A pick that did not pass its CI opens the same pull request, with the same label and assignee. Its
-commit holds the clean pick, unless an earlier run made the branch. Fix the checks on that branch,
-then merge it. A manual run assigns
-the pull request to the person who started the run.
+A pick that did not pass its CI opens the same pull request, with the same label. Its commit holds
+the clean pick, unless an earlier run made the branch. Fix the checks on that branch, then merge it.
+A manual run assigns the pull request to the person who started the run.
 
 The workflow then comments on the merged pull request, with the result for each destination. The run
 fails only when a destination holds neither the change nor a pull request for it.

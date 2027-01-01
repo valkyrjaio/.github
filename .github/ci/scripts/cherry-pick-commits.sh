@@ -20,13 +20,14 @@
 #   the merged pull request then lists the result for each branch.
 #
 # Both modes push a clean pick to a `cherry-pick-test/` branch and wait for the
-# CI of that commit. A pass pushes the same commit to the destination. A failure
-# or a timeout opens a pull request. A pick lands with no test when its `ci.yml`
-# names no `cherry-pick-test/**` branch.
+# CI of that commit. A pass pushes the same commit to the destination. A CI that
+# fails, does not start, or does not finish in time opens a pull request. A pick
+# lands with no test when its `ci.yml` names no `cherry-pick-test/**` branch, or
+# when its CI runs no job on a push.
 #
 # Reads GH_TOKEN, GH_REPO, PR_NUMBER, HASH, DESTINATION, VALID_BRANCH_PATTERN,
-# and SUPPORTED_VERSIONS from the environment. WAIT_SECONDS and POLL_SECONDS are
-# optional. The working directory is a full clone of GH_REPO.
+# and SUPPORTED_VERSIONS from the environment. WAIT_SECONDS, START_SECONDS, and
+# POLL_SECONDS are optional. The working directory is a full clone of GH_REPO.
 #
 # `--delete-test-branches` deletes the test branches of the run that has the same
 # environment, and it picks nothing. The workflow calls it last in every end
@@ -56,6 +57,9 @@ TEST_PREFIX="cherry-pick-test"
 POLL_SECONDS="${POLL_SECONDS:-15}"
 # Every destination shares the time. The app token lives for one hour.
 DEADLINE=$((SECONDS + ${WAIT_SECONDS:-2700}))
+# GitHub creates a run within seconds of a push, also when its jobs wait for a runner. So a run
+# that is missing for longer is not expected, and the next destination needs the time.
+START_SECONDS="${START_SECONDS:-300}"
 
 # Each result is one Markdown table row. FAILED counts the destinations that hold neither the
 # change nor a pull request for it.
@@ -101,10 +105,11 @@ starts_ci() {
 }
 
 # Waits for the CI run that the push of one commit started.
-# Sets CI_RESULT to `passed`, `skipped`, `failed`, or `late`, and CI_NOTE to the reason.
+# Sets CI_RESULT to `passed`, `skipped`, `failed`, `missing`, or `late`, and CI_NOTE to the reason.
 wait_for_ci() {
   local commit="$1"
-  local run id status conclusion url jobs
+  local start_limit=$((SECONDS + START_SECONDS))
+  local run id="" status conclusion url jobs
 
   CI_RESULT="late"
   CI_NOTE="GitHub gave no answer about the CI of the copy in the time that the job has."
@@ -114,9 +119,15 @@ wait_for_ci() {
     run=$(gh api "repos/$GH_REPO/actions/workflows/$CI_WORKFLOW/runs?head_sha=$commit&event=push" \
       --jq '.workflow_runs[0] | "\(.id) \(.status) \(.conclusion) \(.html_url)"') || run=""
 
-    if [[ "$run" == null* ]]; then
+    if [[ "$run" == null* ]] && [[ -z "$id" ]]; then
       CI_NOTE="No CI run started for the copy in the time that the job has."
-    elif [[ -n "$run" ]]; then
+
+      if [[ "$SECONDS" -ge "$start_limit" ]]; then
+        CI_RESULT="missing"
+        CI_NOTE="GitHub started no CI run for the copy. A \`[skip ci]\` in the commit message has this effect."
+        return 0
+      fi
+    elif [[ "$run" != null* ]] && [[ -n "$run" ]]; then
       read -r id status conclusion url <<< "$run"
       CI_NOTE="The CI of the copy did not finish in the time that the job has. See $url"
 
@@ -519,11 +530,11 @@ run_merged_pull_request() {
         fi
         ;;
       untested)
-        if [[ "$CI_RESULT" == "failed" ]]; then
-          result="The CI of the copy failed"
-        else
-          result="The time for the test of the copy ran out"
-        fi
+        case "$CI_RESULT" in
+          failed) result="The CI of the copy failed" ;;
+          missing) result="No CI started for the copy" ;;
+          *) result="The time for the test of the copy ran out" ;;
+        esac
 
         if open_pull_request "$destination" "$hash" "$PICK_NOTE"; then
           record "$destination" "$result, finish it in $PULL_REQUEST_URL"
