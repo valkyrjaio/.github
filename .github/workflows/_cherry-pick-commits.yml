@@ -36,8 +36,9 @@ jobs:
 
     runs-on: ubuntu-latest
 
-    # The script waits for the CI of each pick, and the app token lives for one hour.
-    timeout-minutes: 60
+    # The script waits up to 45 minutes for CI. The app token lives for one hour, and the last step
+    # still needs it after the limit.
+    timeout-minutes: 55
 
     permissions:
       contents: write

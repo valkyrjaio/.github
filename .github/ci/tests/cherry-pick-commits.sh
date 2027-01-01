@@ -65,6 +65,17 @@ case "$*" in
       | grep "^$sha " >> "$WORK/tested"
     next_answer
 
+    # A `late:` answer arrives after the time of the run, so no case races the clock.
+    if [[ "$answer" == late:* ]]; then
+      answer="${answer#late:}"
+      sleep "$((WAIT_SECONDS + 1))"
+    fi
+
+    if [[ "$answer" == 'backup' ]]; then
+      git -C "$WORK/seed" push -q --force origin 26.x:master-backup
+      answer='success'
+    fi
+
     if [[ "$answer" == 'moved' ]]; then
       git -C "$WORK/seed" pull -q origin master
       echo "$RANDOM$RANDOM" >> "$WORK/seed/other"
@@ -224,19 +235,19 @@ begin 'a cancelled run opens a pull request' "$WITH_TEST" cancelled
 run 60 5 '' ''
 expect_pull_request 'cherry-pick/5-to-master'
 
-begin 'a timeout opens a pull request' "$WITH_TEST" none
-run 6 5 '' ''
+begin 'a timeout opens a pull request' "$WITH_TEST" late:none
+run 10 5 '' ''
 expect_pull_request 'cherry-pick/5-to-master'
 expect_log 'The time for the test of the copy ran out'
 expect_log 'No CI run started for the copy'
 
-begin 'a failed read is not a missing run' "$WITH_TEST" error
-run 6 5 '' ''
+begin 'a failed read is not a missing run' "$WITH_TEST" late:error
+run 10 5 '' ''
 expect_pull_request 'cherry-pick/5-to-master'
 expect_log 'GitHub gave no answer'
 
-begin 'a destination that keeps moving opens a pull request' "$WITH_TEST" moved
-run 6 5 '' ''
+begin 'a destination that keeps moving opens a pull request' "$WITH_TEST" late:moved
+run 10 5 '' ''
 expect 'the exit status' 0 "$status"
 expect 'the file on master' 'one' "$(remote show master:file)"
 expect_no_test_branch
@@ -313,6 +324,13 @@ expect 'the file on 27.x' 'three' "$(remote show 27.x:file)"
 # shellcheck disable=SC2016 # The backticks are Markdown.
 expect_log '| `27.x` | Conflict, resolve it in https://pull/9'
 
+begin 'a branch that gets no time opens a pull request' "$WITH_TEST" late:success
+add_branch 27.x one
+run 10 5 '' ''
+expect_pull_request 'cherry-pick/5-to-master'
+expect 'the file on 27.x' 'two' "$(remote show 27.x:file)"
+expect_log 'The picks before this one used the time'
+
 begin 'a pick that lands names the pull request of an earlier run' "$WITH_TEST" success
 echo 'https://pull/8' > "$work/open-pull"
 run 60 5 '' ''
@@ -333,11 +351,20 @@ clean_up 5 '' ''
 clean_up '' abc master
 expect 'the branches left' $'cherry-pick-test/15-to-master\ncherry-pick-test/abc-to-27.x' \
   "$(remote for-each-ref --format='%(refname:short)' refs/heads/cherry-pick-test)"
+mv "$work/remote" "$work/gone"
+clean_up 15 '' '' > "$work/log" 2>&1 || fail 'a deletion that cannot run fails the job'
+grep -q '^::warning::' "$work/log" || fail 'a deletion that cannot run gives no warning'
+rm -rf "$work/gone"
 
 begin 'the backup of a manual run holds a concurrent merge' "$WITH_TEST" moved success
 run 60 '' "$hash" master
 expect_landed
 expect 'the backup' "$(remote rev-parse master~1)" "$(remote rev-parse master-backup)"
+
+begin 'another manual run can write the backup during the wait' "$WITH_TEST" backup
+run 60 '' "$hash" master
+expect_landed
+expect 'the backup' "$before" "$(remote rev-parse master-backup)"
 
 begin 'a manual run lands the tested commit' "$WITH_TEST" success
 run 60 '' "$hash" master

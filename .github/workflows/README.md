@@ -1730,8 +1730,9 @@ The push to the destination never uses force, so Git refuses it when the destina
 destination of one run shares the 45 minutes, and so does every new pick after a move. The last step
 deletes the test branches, also when the run fails or is cancelled.
 
-When an earlier run of the same pick left a pull request open, the result names it. Close that pull
-request, because the change landed.
+When a rerun lands a pick, its result names the pull request that the earlier run left open. Close
+that pull request, because the change landed. A manual run does not know the pull request that a
+merge opened for the same commit.
 
 A repository turns the test on in its `ci.yml`:
 

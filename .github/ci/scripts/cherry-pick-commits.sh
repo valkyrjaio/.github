@@ -109,7 +109,7 @@ wait_for_ci() {
   CI_RESULT="late"
   CI_NOTE="GitHub gave no answer about the CI of the copy in the time that the job has."
 
-  while [[ "$SECONDS" -lt "$DEADLINE" ]]; do
+  while true; do
     # A failed read counts as no answer yet, because the next pass asks again.
     run=$(gh api "repos/$GH_REPO/actions/workflows/$CI_WORKFLOW/runs?head_sha=$commit&event=push" \
       --jq '.workflow_runs[0] | "\(.id) \(.status) \(.conclusion) \(.html_url)"') || run=""
@@ -141,6 +141,7 @@ $jobs}"
       fi
     fi
 
+    [[ "$SECONDS" -ge "$DEADLINE" ]] && return 0
     sleep "$POLL_SECONDS"
   done
 }
@@ -235,8 +236,9 @@ pick_and_land() {
     fi
 
     # The backup is the tip that the pick lands on, so a restore drops the pick and nothing else.
+    # A lease would refuse the push when another manual run wrote the backup during the wait.
     if [[ -z "$PR_NUMBER" ]]; then
-      git push -q --force-with-lease origin "$base:refs/heads/$destination-backup" || break
+      git push -q --force origin "$base:refs/heads/$destination-backup" || break
     fi
 
     land "$destination" "$base" && status=0 || status=$?
@@ -265,21 +267,29 @@ pick_and_land() {
   done
 }
 
+# A branch that stays is only litter, so a failure here is a warning and not a failed run.
 delete_test_branches() {
   local key="$PR_NUMBER-to-*"
-  local ref status=0
+  local refs ref attempt
 
   # Another manual run can test the same hash for another destination.
   if [[ -z "$PR_NUMBER" ]]; then
     key="${HASH:0:12}-to-$DESTINATION"
   fi
 
-  while read -r _ ref; do
-    [[ -z "$ref" ]] && continue
-    git push -q origin --delete "$ref" || status=1
-  done <<< "$(git ls-remote origin "refs/heads/$TEST_PREFIX/$key")"
+  for attempt in 1 2 3; do
+    if refs=$(git ls-remote origin "refs/heads/$TEST_PREFIX/$key"); then
+      [[ -z "$refs" ]] && return 0
 
-  return "$status"
+      while read -r _ ref; do
+        git push -q origin --delete "$ref" || true
+      done <<< "$refs"
+    fi
+
+    sleep "$attempt"
+  done
+
+  echo "::warning::Could not confirm that the branches $TEST_PREFIX/$key are gone."
 }
 
 # Opens the pull request for a pick that did not land. It never pushes a branch that exists, since
