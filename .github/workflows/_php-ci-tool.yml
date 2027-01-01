@@ -213,13 +213,9 @@ jobs:
           app-id: ${{ secrets.VALKYRJA_GHA_APP_ID }}
           private-key: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
 
-      # A skipped check has the outcome `skipped`, so only `failure` fails the job.
+      # A skipped check is not a failure, so this step runs only when the check ran.
       - name: Fail when an expression has no type
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.type-coverage.outcome != 'skipped' }}
         env:
           OUTCOME: ${{ steps.type-coverage.outcome }}
-        run: |
-          if [[ "$OUTCOME" == 'failure' ]]; then
-            echo 'The type coverage check failed. The report is above, and on the pull request or in the job summary.'
-            exit 1
-          fi
+        run: dot-github/.github/ci/scripts/fail-when-check-failed.sh
