@@ -81,6 +81,17 @@ jobs:
           script: validate-release-version.sh
           expected-ref: ${{ job.workflow_sha }}
 
+      - name: Check the major version against VERSION.md
+        if: steps.compute-version.outputs.should-release == 'true'
+        env:
+          GH_TOKEN: ${{ steps.generate-token.outputs.token || secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.ref_name }}
+          VERSION: ${{ steps.compute-version.outputs.version }}
+        uses: ./dot-github/.github/actions/run-script
+        with:
+          script: check-release-major.sh
+          expected-ref: ${{ job.workflow_sha }}
+
       - name: Check if version tag already exists
         if: steps.compute-version.outputs.should-release == 'true'
         env:

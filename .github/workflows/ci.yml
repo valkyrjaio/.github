@@ -88,6 +88,9 @@ jobs:
       - name: Test the review verdict reader
         run: .github/ci/tests/read-review-verdict.sh
 
+      - name: Test the major version check of a release
+        run: .github/ci/tests/check-release-major.sh
+
       - name: Test the cache key of a PHP extension
         run: .github/ci/tests/resolve-php-extension-cache.sh
 
