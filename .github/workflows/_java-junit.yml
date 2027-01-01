@@ -33,7 +33,10 @@ on:
         default: false
         required: false
       upload-coverage:
-        description: 'Upload the JaCoCo report to Coveralls. Turn off for a job whose report does not describe the repo''s test coverage (e.g. one that compiles the whole app but only asserts generated code)'
+        description: >
+          Hold the coverage to the minimum that the repository sets, and upload the JaCoCo report to
+          Coveralls. Turn off for a job whose report does not describe the repo's test coverage
+          (e.g. one that compiles the whole app but only asserts generated code).
         type: boolean
         default: true
         required: false
@@ -132,11 +135,20 @@ jobs:
           format: jacoco
           base-path: src/main/java
 
-      # The gate is the JUnit step's own outcome, never `failure()`. `failure()` is true for any
-      # failed step, so a broken checkout or a failed token mint would post a comment that tells
-      # the developer to fix the failing tests. That advice does not help, because JUnit never
-      # reported a failing test. `!cancelled()` is required: a step whose `if:` holds no status
-      # check function gets `success() &&` prepended, and the job status is already `failure` here.
+      # `gradle test` writes the report, and only this task compares it with the minimum. It stands
+      # after the upload, so a drop still reaches Coveralls. Gradle does not run the tests again.
+      - name: Check the coverage
+        if: steps.changes.outputs.files == 'true' && inputs.upload-coverage
+        id: coverage
+        working-directory: ${{ inputs.ci-directory }}
+        run: gradle jacocoTestCoverageVerification
+
+      # The gate is the outcome of the JUnit step and of the coverage step, never `failure()`.
+      # `failure()` is true for any failed step, so a broken checkout or a failed token mint would
+      # post a comment that tells the developer to fix the tests. That advice does not help,
+      # because neither step reported a problem. `!cancelled()` is required: a step whose `if:`
+      # holds no status check function gets `success() &&` prepended, and the job status is already
+      # `failure` here.
       # The `post-comment` action keeps one comment per marker: it removes every stale one, and it
       # posts a new one only when given a body. A passing run gives none, which clears the report an
       # earlier run left behind.
@@ -148,6 +160,7 @@ jobs:
         uses: ./dot-github/.github/actions/post-comment
         with:
           marker: java-junit
-          body: ${{ steps.build_step.outcome == 'failure' && 'JUnit tests failed. Please fix the failing tests locally and commit the changes.' || '' }}
+          body: ${{ steps.build_step.outcome == 'failure' && 'JUnit tests failed. Please fix the failing tests locally and commit the changes.'
+            || steps.coverage.outcome == 'failure' && 'The coverage is below the minimum. Please run `gradle junit` locally, cover the missing lines and branches, and commit the changes.' || '' }}
           app-id: ${{ secrets.VALKYRJA_GHA_APP_ID }}
           private-key: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
