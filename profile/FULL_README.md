@@ -20,13 +20,13 @@ Get Started
 | -------------- | ----------------------- | -------------------------------------- | ---------------------------------- | ---------------------------------------- |
 | **PHP**        | HTTP, CLI, gRPC, queues | [Valkyrja PHP][valkyrja-php url]       | [Sindri PHP][sindri-php url]       | [Starter App PHP][starter-php url]       |
 | **Java**       | HTTP, CLI, gRPC         | [Valkyrja Java][valkyrja-java url]     | [Sindri Java][sindri-java url]     | [Starter App Java][starter-java url]     |
-| **Go**         | HTTP, CLI               | [Valkyrja Go][valkyrja-go url]         | [Sindri Go][sindri-go url]         | [Starter App Go][starter-go url]         |
 | **TypeScript** | HTTP, CLI               | [Valkyrja TypeScript][valkyrja-ts url] | [Sindri TypeScript][sindri-ts url] | [Starter App TypeScript][starter-ts url] |
+| **Go**         | In progress             | [Valkyrja Go][valkyrja-go url]         | [Sindri Go][sindri-go url]         | [Starter App Go][starter-go url]         |
 | **Python**     | Just started            | [Valkyrja Python][valkyrja-python url] | [Sindri Python][sindri-python url] | [Starter App Python][starter-python url] |
 
-To start a new application, open a starter app and select "Use this template".
-For PHP, `composer create-project valkyrja/application your-project` does the
-same.
+To start a new application in PHP, Java, or TypeScript, open its starter app and
+select "Use this template". For PHP,
+`composer create-project valkyrja/application your-project` does the same.
 
 The Ecosystem
 -------------
