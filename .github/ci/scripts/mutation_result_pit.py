@@ -32,6 +32,7 @@ for mutant in ElementTree.parse(sys.stdin.buffer).getroot():
 
         missed.append(
             {
+                # PIT names no directory, and `src/main/java` is the standard source root of Gradle.
                 "file": f"src/main/java/{package}/{mutant.findtext('sourceFile')}",
                 "line": int(mutant.findtext("lineNumber")),
                 "mutator": mutant.findtext("mutator").rpartition(".")[2],
