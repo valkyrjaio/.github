@@ -1,6 +1,42 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.31.0...26.x)
+## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.32.0...26.x)
+
+## [v26.32.0](https://github.com/valkyrjaio/.github/compare/v26.31.0...v26.32.0) - 2027-01-01
+
+* [Vitest] feat: Check out the pinned test vectors before the tests run by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/398
+* [Workflow] fix: Stop the version gates reading any failure as a free version by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/403
+* [Workflow] refactor: Extract the pyproject version update shell by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/405
+* [Workflow] refactor: Extract the review authorization shell by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/404
+* [Workflow] docs: Name the second thing that stays inline by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/406
+* [Workflow] refactor: Extract the organization rebase dispatch shell by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/407
+* [Forseti] chore: Name the forseti repository, its header and its release cohort by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/408
+* [Pytest] feat: Check out the pinned test vectors before the tests run by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/409
+* [TestVector] feat: Fetch a pinned commit from forseti or architecture by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/410
+* [Workflow] feat: Give the Claude review the test vectors by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/411
+* [Workflow] feat: Upload the Python coverage report to Coveralls by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/412
+* [Profile] docs: Name the four protocols and list the ports in a table by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/413
+* [Workflow] fix: Give a review in architecture the vectors of Forseti by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/414
+* [Workflow] feat: Skip the 26.x branch of a test vector harness in the nightly release by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/416
+* [Workflow] feat: Mutation test valkyrja-php each week and report in one issue by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/415
+* [CopyrightHeader] docs: Add the identifier of ci-forseti-php by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/417
+* [CopyrightHeader] fix: Set the package identifier that a tool takes as an argument by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/419
+* [Workflow] feat: Let the mutation testing report take any language by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/418
+* [Workflow] feat: Run the mutation tests of TypeScript each week by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/420
+* [Profile] docs: Name the four kinds of application in the first sentence by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/421
+* [StrykerJS] fix: Run no lifecycle script of an npm package by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/423
+* [Workflow] feat: Add the mutation tests of Go by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/422
+* [Workflow] feat: Run the mutation tests of Java each week by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/424
+* [Workflow] feat: Add the mutation tests of Python by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/425
+* [Workflow] fix: Let a check pass on a pull request from a fork by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/427
+* [Workflow] fix(#368): Reject missing inputs in the PHP dependency check by [@motongv](https://github.com/motongv) in https://github.com/valkyrjaio/.github/pull/426
+* [Workflow] ci: Give the write permission to the jobs that need it by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/428
+* [Workflow] test: Run the test of the outdated PHP dependency check by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/429
+* [Site] docs: Describe the website at its current address by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/430
+* [Workflow] fix: Cherry-pick a merged pull request from a fork by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/432
+* [Psalm] feat: Add a check that fails when an expression has no inferred type by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/433
+* [Workflow] fix: Let the review read the diff when the base branch moved by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/434
+* [Process] docs: Say which branch each kind of change targets by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/435
 
 ## [v26.31.0](https://github.com/valkyrjaio/.github/compare/v26.30.0...v26.31.0) - 2026-12-31
 
