@@ -13,6 +13,7 @@ on:
       language:
         description: 'Language to test'
         type: choice
+        required: true
         options: [ PHP ]
       dry_run:
         description: 'Preview only — print the issue without posting it'
@@ -21,11 +22,6 @@ on:
 
 run-name: "Mutation testing ${{ inputs.language }}"
 
-# The report edits one issue per repository, so two runs would overwrite each other.
-concurrency:
-  group: mutation-testing-${{ inputs.language || github.event.schedule }}
-  cancel-in-progress: false
-
 permissions:
   contents: read
 
@@ -33,6 +29,10 @@ jobs:
   php:
     name: PHP
     if: inputs.language == 'PHP' || github.event.schedule == '0 2 * * 0'
+    # The report edits one issue per repository, so two runs of a language would overwrite each other.
+    concurrency:
+      group: mutation-testing-php
+      cancel-in-progress: false
     uses: ./.github/workflows/_php-infection.yml
     with:
       repository: valkyrja-php
