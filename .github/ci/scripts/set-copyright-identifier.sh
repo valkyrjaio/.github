@@ -84,6 +84,16 @@ if git grep -lq "^IDENTIFIER='Project Template'$"; then
       "s/^IDENTIFIER='Project Template'\$/IDENTIFIER='\$ENV{IDENTIFIER}'/g"
 fi
 
+# Warning: a tool that writes the header takes the identifier as a quoted argument. Left alone,
+# its check demands `Project Template` in every source file, and its fix writes that name back.
+# A template whose tools hold the whole sentence has no such argument.
+if git grep -lqE "['\"]Project Template['\"]" -- .github/ci; then
+  # shellcheck disable=SC2016 # `perl` reads $ENV{IDENTIFIER}, so the shell must not expand it.
+  git grep -lzE "['\"]Project Template['\"]" -- .github/ci \
+    | xargs -0 perl -pi -e \
+      's/(["\x27])Project Template\1/$1$ENV{IDENTIFIER}$1/g'
+fi
+
 git config user.name "${APP_SLUG}[bot]"
 git config user.email "${BOT_USER_ID}+${APP_SLUG}[bot]@users.noreply.github.com"
 git add -A
