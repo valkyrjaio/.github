@@ -39,10 +39,17 @@ def line_of(file, function, before, offset):
     for pattern in [rf"\s*class {name}\b" for name in classes] + [rf"\s*(async )?def {method}\b"]:
         line = next((n for n in range(line, len(lines)) if re.match(pattern, lines[n])), line)
 
-    # One function can hold the same line twice, and a decorator moves the count of the diff
+    # The count starts at the first comment or decorator above the function
+    start = line
+    while start and re.match(r"\s*([#@]|$)", lines[start - 1]):
+        start -= 1
+    while not lines[start].strip():
+        start += 1
+
+    # One function can hold the same line twice
     same = [n for n in range(line, len(lines)) if before and lines[n].strip() == before[0]]
 
-    return min(same, key=lambda n: abs(n - line - offset), default=line) + 1
+    return min(same, key=lambda n: abs(n - start - offset), default=line) + 1
 
 
 missed = []
