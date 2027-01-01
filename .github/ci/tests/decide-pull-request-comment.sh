@@ -31,6 +31,9 @@ failures=0
 # check <name> <has key> <event> <head repo> <body> <exit status> <output> <summary>
 check() {
   local name="$1"
+  local expected_status="$6"
+  local expected_output="$7"
+  local expected_summary="$8"
   local status=0
   local output
   local summary
@@ -48,15 +51,15 @@ check() {
   # The substitution strips newlines, so a summary of blank lines would read as an empty one.
   [[ -z "$summary" && -s "$work/summary" ]] && summary='(blank lines)'
 
-  if [[ "$status" == "$6" && "$output" == "$7" && "$summary" == "$8" ]]; then
+  if [[ "$status" == "$expected_status" && "$output" == "$expected_output" && "$summary" == "$expected_summary" ]]; then
     echo "ok: $name"
     return
   fi
 
   echo "FAILED: $name"
-  printf '  status  %q, expected %q\n' "$status" "$6"
-  printf '  output  %q, expected %q\n' "$output" "$7"
-  printf '  summary %q, expected %q\n' "$summary" "$8"
+  printf '  status  %q, expected %q\n' "$status" "$expected_status"
+  printf '  output  %q, expected %q\n' "$output" "$expected_output"
+  printf '  summary %q, expected %q\n' "$summary" "$expected_summary"
   cat "$work/log"
   failures=$((failures + 1))
 }
