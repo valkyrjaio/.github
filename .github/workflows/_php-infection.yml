@@ -104,7 +104,9 @@ jobs:
         with:
           php-version: ${{ inputs.php-version }}
           extensions: ${{ inputs.extensions }}
-          ini-values: zend.assertions=1
+          # The web server of PHP prints a warning when Xdebug and the JIT are both on, and a test that
+          # starts the server then reads the warning.
+          ini-values: zend.assertions=1, opcache.jit=disable
 
       - name: Install the Composer dependencies
         run: dot-github/.github/ci/scripts/install-php-infection.sh
