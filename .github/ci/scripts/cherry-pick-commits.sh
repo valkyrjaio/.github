@@ -558,7 +558,7 @@ $(printf '%s\n' "${RESULTS[@]}")"
 }
 
 if [[ "$1" == "--delete-test-branches" ]]; then
-  delete_test_branches
+  delete_test_branches || echo "::warning::The deletion of the test branches failed."
 elif [[ -n "$PR_NUMBER" ]]; then
   run_merged_pull_request
 else
