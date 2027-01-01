@@ -1683,6 +1683,14 @@ destination.
 Warning: the workflow uses the app token, not `GITHUB_TOKEN`. A push made with `GITHUB_TOKEN` starts
 no other workflow, so the destination's CI would not run.
 
+`actions/checkout` refuses the merge commit of a pull request from a fork when a `pull_request_target`
+run names it by its SHA. When that commit is also `job.workflow_sha`, as after a merge in this
+repository, the workflow checks its scripts out from the base branch by name. A merge that lands in
+between gives that run newer scripts than its workflow file.
+
+Warning: never set `allow-unsafe-pr-checkout`, and never check out the head of a pull request here.
+The run holds the app token.
+
 ### `rebase-to-master.yml` / `rebase-from-master.yml`
 
 Rebase the current version branch **to** master (rebases `master` onto the
