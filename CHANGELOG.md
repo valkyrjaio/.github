@@ -1,6 +1,10 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.33.0...26.x)
+## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.33.1...26.x)
+
+## [v26.33.1](https://github.com/valkyrjaio/.github/compare/v26.33.0...v26.33.1) - 2027-01-02
+
+* [Workflow] fix: Run the TypeScript mutation tests on Node 24 by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/443
 
 ## [v26.33.0](https://github.com/valkyrjaio/.github/compare/v26.32.1...v26.33.0) - 2027-01-01
 
