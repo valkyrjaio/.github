@@ -1,6 +1,12 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.32.1...26.x)
+## [Unreleased](https://github.com/valkyrjaio/.github/compare/v26.33.0...26.x)
+
+## [v26.33.0](https://github.com/valkyrjaio/.github/compare/v26.32.1...v26.33.0) - 2027-01-01
+
+* [Workflow] fix: Stop a release below the major version of its branch by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/441
+* [Workflow] fix: Run the full Java checks, with the coverage minimum and the tests by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/442
+* [Git] feat: Test a cherry-pick before it lands by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/.github/pull/440
 
 ## [v26.32.1](https://github.com/valkyrjaio/.github/compare/v26.32.0...v26.32.1) - 2027-01-01
 
