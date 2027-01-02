@@ -58,6 +58,7 @@ jobs:
       repository: valkyrja-ts
       ref: master
       source-directory: src/Valkyrja
+      node-version: '24'
       dry_run: ${{ inputs.dry_run || false }}
     secrets:
       VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
