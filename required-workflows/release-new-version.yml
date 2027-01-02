@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   release:
-    uses: valkyrjaio/.github/.github/workflows/_create-release.yml@d6b85fd725bf48632988040ac3ed6e3fea798e8b
+    uses: valkyrjaio/.github/.github/workflows/_create-release.yml@a4131e94126445bbd350f83e099e10897a831700
     secrets:
       VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
       VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
