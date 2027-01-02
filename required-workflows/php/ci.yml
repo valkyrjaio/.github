@@ -27,7 +27,7 @@ jobs:
   trailing-newline-check:
     name: Trailing Newline Check
     if: github.event_name == 'pull_request'
-    uses: valkyrjaio/.github/.github/workflows/_trailing-newline-check.yml@a4131e94126445bbd350f83e099e10897a831700
+    uses: valkyrjaio/.github/.github/workflows/_trailing-newline-check.yml@21556c392e30116b59389ee72464e4a7b08f5778
     permissions:
       pull-requests: write
       contents: read
@@ -38,7 +38,7 @@ jobs:
   markdown-check:
     name: Markdown Check
     if: github.event_name == 'pull_request'
-    uses: valkyrjaio/.github/.github/workflows/_markdown-check.yml@a4131e94126445bbd350f83e099e10897a831700
+    uses: valkyrjaio/.github/.github/workflows/_markdown-check.yml@21556c392e30116b59389ee72464e4a7b08f5778
     permissions:
       pull-requests: write
       contents: read
@@ -50,7 +50,7 @@ jobs:
   # `CI / Tools / <Tool> / PHP <version>`.
   tools:
     name: Tools
-    uses: valkyrjaio/.github/.github/workflows/_php-ci-tools.yml@a4131e94126445bbd350f83e099e10897a831700
+    uses: valkyrjaio/.github/.github/workflows/_php-ci-tools.yml@21556c392e30116b59389ee72464e4a7b08f5778
     with:
       php-version: '8.4'
       php-versions: '["8.4", "8.5", "8.6"]'
